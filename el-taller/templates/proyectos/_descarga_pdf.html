@@ -104,12 +104,13 @@ bajarlo; tras bajar, «Ver aquí» usa el mismo archivo. El script se rootea por
   ver.addEventListener('click', ensenar);
   bajar.addEventListener('click', guardar);
   reintento.addEventListener('click', function (e) { e.preventDefault(); pedir(ultimo, ESPERA); });
-  document.querySelectorAll('[data-pdf-cot]').forEach(function (b) {
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      pedir(b.dataset.pdfCot, ESPERA);
-      caja.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    });
+  // Delegado: los botones van en la barra de abajo, después de este script.
+  if (manual) document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pdf-cot]');
+    if (!b || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    pedir(b.dataset.pdfCot, ESPERA);
+    caja.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
   if (!manual) pedir('bajar');
 })();
