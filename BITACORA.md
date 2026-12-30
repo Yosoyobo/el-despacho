@@ -13719,3 +13719,11 @@ Oscar mandó una lista de transiciones, aprobó la maqueta y se pusieron nueve e
 corrigieron tres defectos propios: el indicador de pestañas corrido 4 px, tres avisos de
 carga a la vez en las versiones de cotización y la lista que tapaba su campo al abrir
 hacia arriba. Sin migraciones.
+
+## 2026-12-30 — S-Pendientes-Dic30 (VERSION 2026.12.03)
+
+Los pendientes documentados: 15 tickets del Buzón hechos, el #135 ya estaba y el #141 se
+descartó. Migraciones al día con los modelos, estáticos con huella y librerías servidas
+desde el propio sistema. ApexCharts regresó a la 3.54.1 porque la 8 cambió de licencia. El
+dictado de ingresos ya separa el IVA igual que la pantalla. Quedan decisiones de Oscar en
+el historial.
