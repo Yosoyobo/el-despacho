@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from apps.el_catalogo.widgets import SelectProveedorBuscable
 from django import forms
 
 from .models import OrdenCompra, OrdenCompraItem
@@ -12,6 +13,7 @@ class OrdenCompraForm(forms.ModelForm):
         model = OrdenCompra
         fields = ["proveedor", "proyecto", "fecha", "fecha_entrega", "moneda", "condiciones", "notas"]
         widgets = {
+            "proveedor": SelectProveedorBuscable,
             # Fechas ISO: el `es-mx` las localizaría y el input de fecha no las lee.
             "fecha": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "fecha_entrega": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),

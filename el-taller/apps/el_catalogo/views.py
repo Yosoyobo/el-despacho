@@ -17,7 +17,7 @@ import json
 from decimal import Decimal
 
 from django.contrib import messages
-from django.db.models import Case, DecimalField, F, Value, When
+from django.db.models import Case, Count, DecimalField, F, Q, Value, When
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -1096,7 +1096,8 @@ def proveedor_quick_create(request):
 
 def proveedor_buscar(request):
     """Autocomplete de proveedores para el disparador @ en gastos/procesos del
-    proyecto (ticket UX 2026-07). GET ?q=<prefijo> → {resultados:[{id,nombre}]}.
+    proyecto (ticket UX 2026-07). GET ?q=<texto> → {resultados:[{id,nombre}]}.
+    Encuentra por nombre o por un producto que surte (Buzón #151).
     Solo requiere sesión: los nombres de proveedor ya se exponen en la tarjeta
     de producto (select de impresión) a quien edita el proyecto."""
     from django.http import JsonResponse
@@ -1105,8 +1106,13 @@ def proveedor_buscar(request):
     q = (request.GET.get("q") or "").strip()
     qs = Proveedor.objects.filter(activo=True)
     if q:
-        qs = qs.filter(q_texto(q, "razon_social"))
-    qs = qs.order_by("razon_social")[:8]
+        # Primero los que se llaman así; luego los que surten algo que se llama así.
+        qs = qs.filter(
+            q_texto(q, "razon_social") | (q_texto(q, "servicios__nombre") & Q(servicios__activo=True))
+        ).annotate(por_nombre=Case(When(q_texto(q, "razon_social"), then=0), default=1)).distinct()
+        qs = qs.order_by("por_nombre", "razon_social")[:8]
+    else:
+        qs = qs.order_by("razon_social")[:8]
     return JsonResponse({"resultados": [
         {"id": p.pk, "nombre": p.razon_social} for p in qs
     ]})
