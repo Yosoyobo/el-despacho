@@ -1,13 +1,12 @@
 {% load forms_helpers %}
 {% comment %}Form-in-modal "Nuevo producto" (revisión buzón R2 — render de Oscar).
-Se inyecta en #modal-slot. En alta la imagen NO se puede subir todavía (Drive
-necesita el producto guardado) — se avisa y queda disponible al editar, igual
-que la página completa. Proveedores: pills + quick-create inline + 🤖 Sugerir
+Se inyecta en #modal-slot. La imagen viaja con el guardado (Buzón #146).
+Proveedores: pills + quick-create inline + 🤖 Sugerir
 (scripts rooteados por id → corren al inyectarse). POST HTMX → 204 +
 HX-Redirect; inválido → re-render del modal. Ver vista `nuevo`.{% endcomment %}
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm dark:bg-gray-900/80">
     <div data-modal-producto class="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-gray-900">
-        <form hx-post="{% url 'catalogo-nuevo' %}" hx-target="#modal-slot" hx-swap="innerHTML" class="campo-form flex min-h-0 flex-col">
+        <form hx-post="{% url 'catalogo-nuevo' %}" hx-encoding="multipart/form-data" hx-target="#modal-slot" hx-swap="innerHTML" class="campo-form flex min-h-0 flex-col">
             {% csrf_token %}
             <header class="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Nuevo producto</h2>
@@ -67,9 +66,9 @@ HX-Redirect; inválido → re-render del modal. Ver vista `nuevo`.{% endcomment 
                     {% include "_componentes_tailadmin/_ia_bar.html" with target="#"|add:form.descripcion_default.id_for_label instruccion_ph="Ej. describe este producto para una cotización" %}
                 </div>
 
-                {# Imagen: solo al editar (Drive necesita el producto guardado). #}
-                <div class="rounded-xl border border-dashed border-gray-300 p-3 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
-                    🖼️ Guarda el producto primero; luego, al editarlo, podrás pegar (Ctrl/Cmd+V) o subir su imagen.
+                <div>
+                    <h3 class="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">Imagen</h3>
+                    {% include "catalogo/_imagen_alta.html" %}
                 </div>
 
                 {# Proveedores aplicables — pills + quick-create + 🤖 Sugerir #}

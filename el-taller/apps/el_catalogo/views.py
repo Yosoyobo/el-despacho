@@ -398,12 +398,18 @@ def nuevo(request):
     if (r := _gate(request, "crear")) is not None:
         return r
     # Revisión buzón R2: form-in-modal si es HTMX (#modal-slot); POST HTMX → 204
-    # + HX-Redirect. La imagen sigue disponible solo al editar (Drive necesita
-    # el producto guardado). La página full queda de fallback.
+    # + HX-Redirect. La página full queda de fallback.
     es_htmx = request.headers.get("HX-Request") == "true"
+    foto = request.FILES.get("imagen")  # Buzón #146: la foto desde el alta
     if request.method == "POST":
+        from lib.adjuntos import validar
+
         form = ServicioForm(request.POST)
-        if form.is_valid():
+        valido = form.is_valid()
+        if foto and (error := validar(foto)):
+            form.add_error(None, error)
+            valido = False
+        if valido:
             srv = form.save(commit=False)
             srv.creado_por = request.user
             # LC 2026-07-25: impresión + procesos adicionales (plantilla).
@@ -431,6 +437,8 @@ def nuevo(request):
                 payload={"servicio_id": srv.pk, "nombre": srv.nombre, "categoria": srv.categoria.nombre},
             ))
             messages.success(request, f"Producto «{srv.nombre}» creado.")
+            if foto and (error := _guardar_foto(srv, foto, request.user)):
+                messages.warning(request, f"La foto no se guardó: {error} Súbela desde aquí.")
             # LC 2026-07-25 (Oscar): al crear se abre la PÁGINA DEL PRODUCTO
             # (para seguir con imagen, procesos, proveedores), no la lista.
             destino = reverse("catalogo-editar", args=[srv.pk])
@@ -441,7 +449,7 @@ def nuevo(request):
     else:
         form = ServicioForm()
     ctx = {
-        "form": form, "modo": "nuevo",
+        "form": form, "modo": "nuevo", "repetir_imagen": bool(foto),
         "precio_readonly": not puede(request.user, "catalogo", "editar_precios"),
         "ve_precios": puede(request.user, "catalogo", "ver_precios"),
         # Impresión + procesos adicionales (la página completa los captura; el
@@ -1598,6 +1606,23 @@ def subcategoria_proveedor_editar(request, pk: int):
 
 # ── Imagen de producto (Drive) — pegar/subir (LC 2026-07) ────────────────────
 
+def _guardar_foto(srv, archivo, actor) -> str:
+    """Guarda la foto del producto en El Almacén. Devuelve el error, o ""."""
+    from lib.adjuntos import subir
+    res = subir(archivo, subcarpeta="Productos")
+    if not res.ok:
+        return res.error
+    srv.imagen_file_id = res.data.get("id", "")
+    srv.imagen_url = res.data.get("webViewLink", "") or res.data.get("thumbnailLink", "")
+    srv.save(update_fields=["imagen_file_id", "imagen_url", "actualizado_en"])
+    emitir(EventoPortavoz(
+        tipo="catalogo.servicio_imagen",
+        actor_id=actor.pk, actor_email=actor.email,
+        payload={"servicio_id": srv.pk, "file_id": srv.imagen_file_id},
+    ))
+    return ""
+
+
 @require_http_methods(["POST"])
 def servicio_imagen(request, pk: int):
     """Sube (o reemplaza) la imagen del producto a Drive (subcarpeta «Productos»).
@@ -1630,18 +1655,8 @@ def servicio_imagen(request, pk: int):
     if not archivo:
         return JsonResponse({"ok": False, "error": "No llegó ninguna imagen."}, status=400)
     from lib import almacen
-    from lib.adjuntos import subir
-    res = subir(archivo, subcarpeta="Productos")
-    if not res.ok:
-        return JsonResponse({"ok": False, "error": res.error})
-    srv.imagen_file_id = res.data.get("id", "")
-    srv.imagen_url = res.data.get("webViewLink", "") or res.data.get("thumbnailLink", "")
-    srv.save(update_fields=["imagen_file_id", "imagen_url", "actualizado_en"])
-    emitir(EventoPortavoz(
-        tipo="catalogo.servicio_imagen",
-        actor_id=request.user.pk, actor_email=request.user.email,
-        payload={"servicio_id": srv.pk, "file_id": srv.imagen_file_id},
-    ))
+    if error := _guardar_foto(srv, archivo, request.user):
+        return JsonResponse({"ok": False, "error": error})
     # `imagen_url` de Drive es una PÁGINA, no una imagen: la miniatura se sirve
     # por el proxy autenticado.
     return JsonResponse({

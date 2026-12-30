@@ -148,3 +148,68 @@ def test_145_la_miga_termina_en_el_producto_y_sobrevive_a_la_pregunta(client, ad
                        HTTP_HX_REQUEST="true",
                        HTTP_HX_CURRENT_URL=f"https://taller.test/catalogo/{srv.pk}/editar?{cola}")
     assert resp["HX-Redirect"] == f"/catalogo/{srv.pk}/editar?{cola}"
+
+
+# ── #146: la foto desde el alta ─────────────────────────────────────────────
+
+def _alta(client, archivo, **headers):
+    from apps.el_catalogo.models import CategoriaServicio
+    cat, _ = CategoriaServicio.objects.get_or_create(nombre="Textil Dic30")
+    return client.post("/catalogo/nuevo", {
+        "nombre": "Playera con foto", "categoria": cat.pk, "precio_base": "100", "costo": "40",
+        "activo": "on", "imagen": archivo}, **headers)
+
+
+def _png(nombre="foto.png", tipo="image/png"):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    return SimpleUploadedFile(nombre, b"\x89PNG\r\n\x1a\nx", content_type=tipo)
+
+
+@pytest.fixture
+def subidas(monkeypatch):
+    from lib.adjuntos import ResultadoAdjunto
+    hechas = []
+
+    def _subir(archivo, subcarpeta=None):
+        hechas.append((archivo.name, subcarpeta))
+        return ResultadoAdjunto(ok=True, data={"id": "foto-1", "webViewLink": "https://x/1"})
+
+    monkeypatch.setattr("lib.adjuntos.subir", _subir)
+    return hechas
+
+
+def test_146_el_alta_guarda_la_foto(client, admin, subidas):
+    from apps.el_catalogo.models import Servicio
+    resp = _alta(client, _png(), HTTP_HX_REQUEST="true")
+    assert resp.status_code == 204
+    assert Servicio.objects.get(nombre="Playera con foto").imagen_file_id == "foto-1"
+    assert subidas == [("foto.png", "Productos")]
+
+
+def test_146_un_archivo_invalido_no_crea_el_producto(client, admin, subidas):
+    from apps.el_catalogo.models import Servicio
+    resp = _alta(client, _png("virus.exe", "application/x-msdownload"))
+    assert resp.status_code == 200 and resp.context["form"].non_field_errors()
+    assert "vuelve a poner la foto" in resp.content.decode()
+    assert not Servicio.objects.filter(nombre="Playera con foto").exists()
+    assert subidas == []
+
+
+def test_146_si_la_subida_falla_el_producto_queda_y_se_avisa(client, admin, monkeypatch):
+    from apps.el_catalogo.models import Servicio
+    from django.contrib.messages import get_messages
+
+    from lib.adjuntos import ResultadoAdjunto
+    monkeypatch.setattr("lib.adjuntos.subir",
+                        lambda archivo, subcarpeta=None: ResultadoAdjunto(ok=False, error="Sin disco."))
+    resp = _alta(client, _png())
+    assert resp.status_code == 302
+    assert Servicio.objects.get(nombre="Playera con foto").imagen_file_id == ""
+    assert any("Sin disco." in str(m) for m in get_messages(resp.wsgi_request))
+
+
+@pytest.mark.parametrize("htmx,multipart", [
+    (True, 'hx-encoding="multipart/form-data"'), (False, 'enctype="multipart/form-data"')])
+def test_146_las_dos_altas_traen_el_recuadro(client, admin, htmx, multipart):
+    html = client.get("/catalogo/nuevo", **({"HTTP_HX_REQUEST": "true"} if htmx else {})).content.decode()
+    assert "data-img-local" in html and 'name="imagen"' in html and multipart in html
