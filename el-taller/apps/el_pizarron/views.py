@@ -375,6 +375,12 @@ def kanban_tareas(request):
         "url_limpiar": "?f=1" + ("&cat=" + cat if cat != "todas" else ""),
         "hay_filtros": bool(estados_sel or personas_sel),
         "total": len(tareas),
+        # Archivar pide ver el proyecto (`puede_ver_tarea`); aquí también salen
+        # tareas de proyectos ajenos (las que uno lleva), que no lo permiten.
+        "archiva_todo": puede_ver_todos_proyectos(user),
+        "proyectos_archivables": (
+            set(user.asignaciones_proyecto.values_list("proyecto_id", flat=True))
+            if puede_ver_proyectos_asignados(user) else set()),
         # LC #154: toggle «Ver archivadas» + contador.
         "mostrar_archivadas": mostrar_archivadas,
         "archivadas_count": archivadas_count,
