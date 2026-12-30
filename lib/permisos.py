@@ -220,6 +220,12 @@ def puede_ver_cartera(user) -> bool:
     return es_super_admin(user) or puede(user, "cartera", "ver")
 
 
+def puede_crear_proveedor(user) -> bool:
+    """Dar de alta proveedores: `catalogo.crear` (el dueño no gestiona categorías
+    pero sí da de alta). Quien ya podía por `gestionar_categorias` lo conserva."""
+    return puede(user, "catalogo", "crear") or puede(user, "catalogo", "gestionar_categorias")
+
+
 def puede_editar_cartera(user) -> bool:
     """Crear/editar/archivar clientes. Antes: super_admin/dueño."""
     return es_super_admin(user) or puede(user, "cartera", "editar")
@@ -326,8 +332,8 @@ def puede_eliminar_catalogo(user) -> bool:
 
 
 def puede_editar_proveedores(user) -> bool:
-    """Editar la ficha de un proveedor. La pantalla (alta, edición y ficha en
-    línea) la gatea con `catalogo.gestionar_categorias`, no con `editar`, así
+    """Editar la ficha de un proveedor (el ALTA es `puede_crear_proveedor`). La
+    pantalla (edición y ficha en línea) la gatea con `catalogo.gestionar_categorias`, no con `editar`, así
     que El Chalán pide lo mismo: lo que no se puede con clicks no se puede
     dictando (sprint de pendientes 2026-09-28)."""
     return puede(user, "catalogo", "gestionar_categorias")

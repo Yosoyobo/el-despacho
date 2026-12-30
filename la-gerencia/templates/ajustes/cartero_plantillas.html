@@ -70,10 +70,9 @@
             </div>
             <div class="flex shrink-0 items-center gap-2">
                 <a href="{% url 'ajustes-cartero-plantilla-editar' pl.slug %}" class="btn-secundario">Editar →</a>
-                <form method="post" action="{% url 'ajustes-cartero-plantilla-borrar' pl.slug %}"
-                      onsubmit="return confirm('¿Borrar la plantilla «{{ pl.nombre|escapejs }}»? No se puede deshacer.');">
+                <form method="post" action="{% url 'ajustes-cartero-plantilla-borrar' pl.slug %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-secundario text-error-600" title="Borrar plantilla">✕</button>
+                    <button type="button" data-mantener="¿Borrar la plantilla «{{ pl.nombre }}»? No se puede deshacer." class="btn-secundario text-error-600">Mantén para borrar</button>
                 </form>
             </div>
         </li>

@@ -114,10 +114,6 @@ def _pagado(egreso) -> bool:
     )
 
 
-def _nombre_base(pp) -> str:
-    return pp.variacion.nombre if pp.variacion_id else pp.servicio.nombre
-
-
 def _label_produccion(pp) -> str:
     """Etiqueta del gasto del producto con las piezas a PRODUCIR (cantidad +
     merma), no la cantidad vendida.
@@ -125,7 +121,7 @@ def _label_produccion(pp) -> str:
     LC 2026-07-25 (Oscar): siempre en el formato «× 35 pz» — sin el desglose
     «(30 + 5 merma)», que confundía en la lista de pagos pendientes.
     """
-    return f"{_nombre_base(pp)} · × {pp.piezas_efectivas} pz"
+    return f"{pp.nombre_visible} · × {pp.piezas_efectivas} pz"
 
 
 def _monto_proceso(proc, pp) -> Decimal:
@@ -141,7 +137,7 @@ def _label_proceso(proc, pp) -> str:
     # Mismo formato «× N pz» que el gasto del producto (LC 2026-07-25). El
     # proceso fijo no lleva piezas: su costo no depende de la producción.
     suf = f" · × {pp.piezas_efectivas} pz" if proc.por_pieza_efectivo else ""
-    return f"{_nombre_base(pp)} · {proc.etiqueta}{suf}"
+    return f"{pp.nombre_visible} · {proc.etiqueta}{suf}"
 
 
 TOLERANCIA = Decimal("0.01")

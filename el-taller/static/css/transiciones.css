@@ -1,0 +1,75 @@
+/* Transiciones del UI (Dic 2026). Copia idéntica en El Taller y La Gerencia;
+   el comportamiento está en js/transiciones.js. */
+:root { --t-resorte: cubic-bezier(.34, 1.56, .64, 1); --t-suave: cubic-bezier(.2, .8, .2, 1); }
+
+/* Interruptor: se estira al presionar, se aplasta al llegar */
+.interruptor-bola { transition: transform .32s var(--t-resorte), width .16s ease-out, margin .16s ease-out; }
+label:active .peer:not(:disabled) ~ .interruptor-bola { width: 1.65rem; }
+label:active .peer:checked:not(:disabled) ~ .interruptor-bola { margin-left: -.4rem; }
+label:active .peer:not(:disabled) ~ .interruptor-chica { width: 1.3rem; }
+label:active .peer:checked:not(:disabled) ~ .interruptor-chica { margin-left: -.3rem; }
+.interruptor-bola.salta { animation: bola-aplasta .36s ease-out; }
+@keyframes bola-aplasta { 35% { scale: 1.28 .76; } 70% { scale: .93 1.07; } }
+
+/* Mantener presionado para confirmar */
+[data-mantener] { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: scale .15s; }
+[data-mantener]:active { scale: .98; }
+.mantener-capa { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .25rem; background: #d92d20; color: #fff; pointer-events: none; }
+
+/* El botón se vuelve la barra. Se recorta, no cambia de tamaño: nada brinca. */
+.boton-barra, .boton-barra:disabled { position: relative; opacity: 1; color: transparent; background: #d0d5dd; box-shadow: none; clip-path: inset(calc(50% - 5px) 0 round 99px); transition: clip-path .32s var(--t-suave), background .25s; }
+.dark .boton-barra { background: #3f3f3f; }
+.boton-barra > * { visibility: hidden; }
+.boton-barra::before { content: ''; position: absolute; inset: 0; background: #465fff; transform-origin: left; scale: var(--avance, 0) 1; transition: scale .25s ease-out; }
+.boton-barra.boton-barra-lista { background: #027a48; clip-path: inset(0 round 8px); }
+.boton-barra-lista::before { opacity: 0; }
+.boton-barra-lista::after { content: ''; position: absolute; inset: 0; background: center / 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 5 5 9-11'/%3E%3C/svg%3E"); animation: palomita .35s .12s ease-out backwards; }
+@keyframes palomita { from { clip-path: inset(0 60% 0 40%); } }
+
+/* La pestaña activa se desliza */
+[data-desliza] { position: relative; }
+.desliza-listo > * { position: relative; }
+.desliza-listo > .desliza-ind { position: absolute; pointer-events: none; transition-timing-function: var(--t-suave) !important; }
+.desliza-linea.desliza-listo > [aria-current] { border-color: transparent; }
+.desliza-linea > .desliza-ind { border-bottom: 2px solid #465fff; }
+.desliza-pastilla.desliza-listo { padding: 4px; border-radius: 22px; background: #f2f4f7; }
+.dark .desliza-pastilla.desliza-listo { background: #272727; }
+.desliza-pastilla.desliza-listo > .pill-filtro { border-color: transparent; background: transparent; }
+.desliza-pastilla > .desliza-ind { border: 1px solid #465fff; border-radius: 99px; background: #fff; }
+.dark .desliza-pastilla > .desliza-ind { background: #171717; }
+
+/* Del esqueleto al dato */
+.llega > * { animation: llega .34s ease-out backwards; }
+.llega > :nth-child(2) { animation-delay: 55ms; }
+.llega > :nth-child(3) { animation-delay: 110ms; }
+.llega > :nth-child(n+4) { animation-delay: 165ms; }
+@keyframes llega { from { opacity: 0; filter: blur(5px); } }
+
+/* El menú nace de donde lo picas */
+.nace, [data-color-popover]:not([hidden]), [data-rol-panel]:not(.hidden) { animation: nace .22s var(--t-suave); }
+[data-color-popover], [data-rol-panel] { transform-origin: 1.25rem top; }
+@keyframes nace { from { opacity: 0; scale: .7; } }
+
+/* El buscador del Inicio se abre. En celular ya tiene su propio renglón. */
+.busca-abre { position: relative; }
+.busca-abre > svg { display: none; }
+@media (min-width: 640px) {
+  .busca-abre { flex: 0 1 2.5rem; min-width: 2.5rem; transition: flex-grow .34s var(--t-suave); }
+  .busca-abre:focus-within, .busca-abre:has(input:not(:placeholder-shown)) { flex-grow: 1; }
+  .busca-abre > svg { display: block; position: absolute; left: .6875rem; top: 50%; translate: 0 -50%; pointer-events: none; }
+  .busca-abre > input { padding-left: 2.375rem; }
+  .busca-abre:not(:focus-within) > input:placeholder-shown { cursor: pointer; padding-right: 0; }
+  .busca-abre:not(:focus-within) > input:placeholder-shown::placeholder { color: transparent; }
+}
+
+/* La tarjeta se inclina con la velocidad (arrastrar.js) */
+.arr-vuela { position: fixed !important; left: 0; top: 0; z-index: 70; margin: 0 !important; pointer-events: none; transition: none !important; box-shadow: 0 12px 24px -6px rgb(16 24 40 / .28); }
+
+/* El botón principal atrae al ratón */
+.iman { transition: translate .4s var(--t-resorte), background-color .15s; }
+.iman-cerca { transition: translate .1s ease-out, background-color .15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .interruptor-bola, [data-mantener], .boton-barra, .boton-barra::before, .desliza-ind, .busca-abre { transition: none !important; }
+  .salta, .boton-barra-lista::after, .llega > *, .nace, [data-color-popover], [data-rol-panel] { animation: none !important; }
+}

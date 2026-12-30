@@ -11501,3 +11501,64 @@ Python 3.13/3.14, Tailwind v4, Postgres 17+, Redis 8 (fuera de alcance).
 - ApexCharts 8: los 9 tipos de `site_charts.js` se pintaron bien en claro/oscuro; tooltips y
   hover sin probar. ApexCharts y htmx vienen de unpkg sin tests automáticos.
 - `uv.lock` es un stub vacío (`requires-python >=3.13`, sin paquetes): no se tocó.
+
+### S-Fixes-Dic26 ✅ — VERSION 2026.12.01 (2026-12-30)
+
+Plan «Plan Maestro de Sprints dic 2026» de Oscar: «aplica solo los arreglos, ignora
+las mejoras». El plan partía de 2026.09.01; se contrastó contra `main` (2026.10.06).
+Los FEAT-1…10 NO se construyeron.
+
+- **FIX-1 / FIX-4 — «+ Nuevo proveedor».** Una sola causa: el Dashboard pintaba el
+  botón con `permisos_modulos.catalogo` (ver el catálogo), la vista pedía
+  `gestionar_categorias` y el 403 en HTMX no se ve. En `/catalogo/proveedores/` el
+  botón existía desde junio, escondido por ese permiso (el rol dueño no lo trae). Ahora
+  `lib.permisos.puede_crear_proveedor` = `catalogo.crear` **o** `gestionar_categorias`,
+  y lo usan vista, Dashboard, lista y su estado vacío (que no revisaba nada). El
+  quick-create y El Chalán ya pedían `crear`. «Nuevo cliente» y «Nuevo producto» del
+  Dashboard preguntan por el permiso de su vista. Editar la ficha sigue en
+  `gestionar_categorias` (sin cambio).
+- **Avisos de falla (`ui.js`, dual-copy):** `htmx:responseError`/`sendError` pintan un
+  aviso sólo en acciones del usuario (no sondeos ni autoguardado; se respeta
+  `X-Edicion-Choque`). Con la sesión vencida HTMX seguía el 302 y metía `/sign-in`
+  entero en el hueco del modal: ahora no se pinta y se avisa, sin perder lo capturado.
+- **FIX-2 — modales:** cierran por fondo sólo si el clic EMPEZÓ en el fondo
+  (`pointerdown` en captura). Dos modales del calendario llevaban
+  `data-modal-slot-close` en el fondo y `stopPropagation()` en el panel: el arrastre
+  los cerraba y su ✕ no hacía nada (parte de #140).
+- **FIX-3 — correo de la cotización:** `campo-form` en el modal. Además decía
+  «registra el envío manual» cuando SÍ manda el correo con PDF; se corrigió el texto y
+  el botón («Enviar por correo»).
+- **FIX-5 — alias:** los conceptos por pagar usan `pp.nombre_visible`. El panel
+  «Proveedores» ya lo hacía. Los egresos ya registrados conservan su descripción.
+- **Pruebas:** `tests/taller/test_fixes_dic26.py` y
+  `tests/taller/test_modales_navegador_dic26.py` (Chromium; se salta en CI),
+  verificadas contra código mutado.
+
+**Deuda diseñada:** no se reprodujo en la laptop de Alex; las causas salen del código.
+
+### S-Transiciones ✅ — VERSION 2026.12.02 (2026-12-30)
+
+Nueve transiciones que Oscar eligió de una lista («donde quepan») y aprobó en maqueta.
+Vanilla, sin librerías nuevas. `static/js/transiciones.js` + `static/css/transiciones.css`,
+dual-copy (candado en `tests/taller/test_transiciones.py`), todo por atributos:
+
+- `data-mantener="¿…?"` mantener para eliminar (5 botones). Son `type="button"`: sin JS
+  un clic no borra. Un clic sin puntero (lector de pantalla, voz) cae al `confirm`.
+  Los borrados que ya abren un modal de confirmación no cambiaron.
+- Subida clásica (`data-upload-progress`): `ui.js` emite `subida:avance|lista|fallo` y el
+  botón se vuelve barra. La barra de arriba se conserva: en formularios largos el botón
+  puede quedar fuera de la pantalla.
+- `data-desliza` indicador que viaja entre pestañas; se recoloca con `ResizeObserver`
+  porque la fuente llega tarde y cambia los anchos.
+- `data-esqueleto` silueta mientras carga un hueco de HTMX. `ui.js` omite ahí
+  el logo y la ruedita (serían tres avisos a la vez), pero el aviso de falla sí sale.
+- `data-arr-inclina` (`arrastrar.js`) la tarjeta vuela como copia inclinada; la copia no
+  lleva `data-arr-item`, así que no cuenta como tarjeta.
+- `fwUbicar` (`form_widgets.js`) las listas abren hacia donde haya espacio.
+- `.busca-abre`, `.interruptor-bola` y `data-iman-auto` (sólo el `<main>` del Taller).
+
+Todo respeta `prefers-reduced-motion`. La Gerencia lleva interruptores, mantener y
+listas; no tiene formulario con barra de subida. **Fuera:** el corazón líquido (lo
+descartó Oscar). **Sin probar:** Safari y arrastre táctil en un teléfono real.
+**Trampa de pruebas:** las `transaction=True` vacían lo que sembraron las migraciones;
+sin `EstadoTarea` el tablero sale sin columnas.

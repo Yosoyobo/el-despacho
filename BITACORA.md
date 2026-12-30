@@ -13703,3 +13703,19 @@ cryptography 50, Pillow 13, ApexCharts 8, htmx 2.0.11, Tailwind CLI 3.4.19 y las
 del CI), en un deploy aparte del de los 15 tickets para poder revertirlo solo. Lo que no se
 subió (GrapesJS por telemetría, n8n/Paperless/OSRM por migraciones, Python/Tailwind/Postgres
 mayores) y por qué quedó en el historial.
+
+## 2026-12-30 — S-Fixes-Dic26 (VERSION 2026.12.01)
+
+Sólo los 5 arreglos del plan de diciembre; las 10 mejoras quedaron fuera por
+instrucción de Oscar. «Nuevo proveedor» era un problema de permisos (botón y vista
+pedían cosas distintas): se alineó y se documentó en el manual y en `ROLES.md`. Los
+modales ya no se cierran al arrastrar texto, las fallas de HTMX se avisan, el modal de
+correo se lee en oscuro y los pagos pendientes muestran el alias.
+
+## 2026-12-30 — S-Transiciones (VERSION 2026.12.02)
+
+Oscar mandó una lista de transiciones, aprobó la maqueta y se pusieron nueve en El Taller
+(las que aplican, también en La Gerencia). Al revisar en pantallas reales salieron y se
+corrigieron tres defectos propios: el indicador de pestañas corrido 4 px, tres avisos de
+carga a la vez en las versiones de cotización y la lista que tapaba su campo al abrir
+hacia arriba. Sin migraciones.

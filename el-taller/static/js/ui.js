@@ -244,6 +244,10 @@
   });
 
   // --- Modales (S-TailAdmin-Sweep wave 1) ---
+  // Seleccionar texto dentro del modal y soltar afuera dispara un `click` cuyo
+  // target es el fondo: sólo se cierra si el clic también EMPEZÓ en el fondo.
+  var inicioClic = null;
+  document.addEventListener('pointerdown', function (e) { inicioClic = e.target; }, true);
   function abrirModal(modal) {
     if (!modal) return;
     modal.classList.remove('hidden');
@@ -265,7 +269,7 @@
   });
   document.querySelectorAll('[data-modal]').forEach(function (modal) {
     modal.addEventListener('click', function (e) {
-      if (e.target === modal) cerrarModal(modal);  // backdrop
+      if (e.target === modal && inicioClic === modal) cerrarModal(modal);  // backdrop
     });
   });
   document.body.addEventListener('click', function (e) {
@@ -282,7 +286,7 @@
   document.body.addEventListener('click', function (e) {
     if (e.target.closest('[data-modal-slot-close]')) cerrarSlotModal();
     var slot = document.getElementById('modal-slot');
-    if (slot && e.target === slot.firstElementChild) cerrarSlotModal();  // backdrop
+    if (slot && e.target === slot.firstElementChild && inicioClic === e.target) cerrarSlotModal();  // backdrop
   });
   document.addEventListener('keydown', function (e) {
     // Sin esto, Esc para cancelar un acento a medias vaciaba el modal y se
@@ -691,6 +695,8 @@
 
   document.body.addEventListener('htmx:beforeRequest', function (evt) {
     if (esSilenciosa(evt)) return;
+    var hueco = evt.detail && evt.detail.target;
+    if (hueco && hueco.hasAttribute && hueco.hasAttribute('data-esqueleto')) return;  // su silueta ya avisa
     var xhr = evt.detail && evt.detail.xhr;
     if (ruidosas && xhr) ruidosas.add(xhr);
     // Deshabilita el botón HTMX que disparó (hx-get/hx-post fuera de form) para
@@ -713,6 +719,50 @@
   document.body.addEventListener('htmx:afterRequest', fin);
   document.body.addEventListener('htmx:responseError', fin);
   document.body.addEventListener('htmx:sendError', fin);
+
+  // --- Una acción que falla se dice (Dic 2026) ---
+  // HTMX no pinta un 4xx/5xx ni un corte de red: el botón parecía muerto.
+  // Sólo acciones del usuario; sondeos y autoguardados tienen su propio aviso.
+  function avisarFallo(texto) {
+    document.querySelectorAll('[data-toast-fallo]').forEach(function (t) { t.remove(); });
+    var t = document.createElement('div');
+    t.setAttribute('role', 'alert');
+    t.setAttribute('data-toast', '');
+    t.setAttribute('data-toast-fallo', '');
+    t.className = 'fixed top-6 right-6 z-[60] flex w-80 items-start gap-3 rounded-2xl border border-error-200 bg-white p-4 shadow-theme-lg dark:border-error-500/30 dark:bg-gray-900';
+    var p = document.createElement('p');
+    p.className = 'flex-1 text-sm text-gray-800 dark:text-gray-100';
+    p.textContent = texto;
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('data-toast-close', '');
+    x.setAttribute('aria-label', 'Cerrar');
+    x.className = 'rounded p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200';
+    x.textContent = '✕';
+    t.appendChild(p); t.appendChild(x);
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 8000);
+  }
+  document.body.addEventListener('htmx:responseError', function (evt) {
+    var xhr = evt.detail && evt.detail.xhr;
+    if (!xhr || esSilenciosa(evt)) return;
+    if (xhr.getResponseHeader('X-Edicion-Choque')) return;  // trae su propio aviso
+    avisarFallo(xhr.status === 403
+      ? 'No se pudo completar: no tienes permiso para esta acción, o tu sesión cambió. Recarga la página.'
+      : 'No se pudo completar la acción (error ' + xhr.status + '). Recarga la página e inténtalo de nuevo.');
+  });
+  document.body.addEventListener('htmx:sendError', function (evt) {
+    if (!esSilenciosa(evt)) avisarFallo('No se pudo conectar. Revisa tu internet e inténtalo de nuevo.');
+  });
+  // Sesión vencida: el servidor redirige a /sign-in y HTMX metía esa página
+  // entera en el hueco del modal. No se pinta, para no perder lo capturado.
+  document.body.addEventListener('htmx:beforeSwap', function (evt) {
+    var xhr = evt.detail && evt.detail.xhr;
+    var url = (xhr && xhr.responseURL) || '';
+    if (!url || new URL(url).pathname !== '/sign-in' || location.pathname === '/sign-in') return;
+    evt.detail.shouldSwap = false;
+    if (!esSilenciosa(evt)) avisarFallo('Tu sesión expiró. Recarga la página para volver a entrar.');
+  });
 
   // --- Navegación de página completa (cambiar de sección con un link) ---
   // El usuario hace clic en un item del menú / un link y la página tarda en
@@ -885,22 +935,31 @@
     var xhr = new XMLHttpRequest();
     xhr.open(form.method || 'POST', form.action || window.location.href, true);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-    mostrar(); set(3);
+    // El propio botón también se vuelve la barra (transiciones.js). La de arriba se
+    // queda: en formularios largos ese botón puede estar fuera de la pantalla.
+    var boton = e.submitter || form.querySelector('button[type="submit"]');
+    function contar(nombre, p) {
+      if (boton) form.dispatchEvent(new CustomEvent('subida:' + nombre, { bubbles: true, detail: { boton: boton, p: p } }));
+    }
+    mostrar(); set(3); contar('avance', 3);
     xhr.upload.addEventListener('progress', function (ev) {
-      if (ev.lengthComputable) set(Math.round((ev.loaded / ev.total) * 100));
+      if (!ev.lengthComputable) return;
+      var p = Math.round((ev.loaded / ev.total) * 100);
+      set(p); contar('avance', p);
     });
     xhr.onload = function () {
       terminar();
       var destino = xhr.responseURL || '';
       var origen = form.action || window.location.href;
       if (destino && destino !== origen) {
+        contar('lista');
         window.location.href = destino;            // POST→redirect→GET (éxito)
       } else {
         document.open(); document.write(xhr.responseText); document.close(); // form con errores
       }
     };
     xhr.onerror = function () {
-      reset();
+      reset(); contar('fallo');
       form.setAttribute('data-upload-omitir', '1');
       form.removeAttribute('data-enviando');
       form.submit();                                // fallback: submit nativo (no re-intercepta)

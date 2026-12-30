@@ -5,6 +5,50 @@
 
 ---
 
+## Novedades — Borrar manteniendo picado, buscador que se abre y tableros más vivos (30 de diciembre de 2026)
+
+**Para borrar, mantén picado el botón.** En tareas, clientes archivados, categorías
+de productos, mensajes del Buzón y plantillas de correo, el botón rojo se va
+llenando mientras lo mantienes; si lo sueltas antes, no se borra nada.
+
+**El botón se vuelve la barra de avance** al subir archivos en los formularios que
+ya mostraban el avance: ves cuánto falta ahí mismo, y al terminar sale una palomita.
+
+**El buscador del tablero de proyectos en el Inicio es una lupa.** Pícala y se abre;
+si la dejas vacía se vuelve a guardar. En el celular sigue siempre abierto.
+
+**Las tarjetas se levantan y se inclinan** cuando las arrastras en los tableros de
+proyectos y de tareas.
+
+**Al cambiar de versión de cotización** en un proyecto ves la silueta de los
+productos mientras cargan. Las pestañas, los interruptores y las listas con buscador
+también se mueven más suave, y esas listas abren hacia arriba si abajo no caben.
+
+Si en tu equipo tienes activado «reducir movimiento», casi todo esto se queda quieto.
+Son cambios de la pantalla: El Chalán funciona igual.
+
+## Novedades — Nuevo proveedor ya abre siempre, y las ventanas no se cierran solas (30 de diciembre de 2026)
+
+**«+ Nuevo proveedor» ya funciona para quien puede dar de alta productos.** A
+algunas personas el botón del Inicio no les hacía nada, y en la página de
+Proveedores ni siquiera les salía: el sistema pedía un permiso distinto al del
+botón. Ahora basta el permiso **Crear** del Catálogo. Y los botones de alta de
+cliente, producto y proveedor del Inicio sólo salen si puedes usarlos.
+
+**Las ventanas ya no se cierran al seleccionar texto.** Si marcabas el texto de un
+campo y soltabas el mouse afuera, la ventana se cerraba y perdías lo escrito. Ahora
+sólo se cierra si picas el fondo, la ✕ o la tecla Escape. La **✕** de las ventanas
+del Calendario, que no respondía, ya cierra.
+
+**Si algo falla, te lo dice.** Cuando un botón no puede completar su trabajo (sin
+internet, sin permiso o con la sesión vencida) sale un aviso arriba a la derecha.
+
+**Enviar una cotización por correo:** el campo del correo ya se lee bien en modo
+oscuro, y la ventana dice lo que de verdad hace: manda el correo con el PDF.
+
+**Lo que falta por pagar a proveedores** ahora muestra el nombre que le pusiste al
+producto en el proyecto, no el genérico del catálogo.
+
 ## Novedades — Actualizamos por dentro todo el sistema (16 de octubre de 2026)
 
 **El sistema se actualizó a sus versiones más recientes.** No cambia cómo trabajas:
@@ -6060,14 +6104,14 @@ El Chalán los consulta (y en el constructor, te llena el formulario).
 
 Lo primero que ves al entrar, ordenado de arriba hacia abajo:
 
-- **Acciones rápidas:** cinco botones grandes (uno por color) para crear lo más común sin perderte navegando — Nuevo proyecto, Nuevo producto, Nuevo proveedor, Nuevo ingreso, Nuevo egreso.
+- **Acciones rápidas:** botones grandes (uno por color) para crear lo más común sin perderte navegando — Nueva tarea, Nuevo cliente, Nuevo proyecto, Nuevo producto, Nuevo proveedor, Nuevo ingreso, Nuevo egreso. Sólo ves los que tus permisos te dejan usar.
 - **Tareas pendientes:** las tareas abiertas **de todo el equipo** (no sólo las tuyas), con su fecha y de quién es cada una; arriba el total. Picas el recuadro y te lleva a **Tareas**. Si tus permisos sólo alcanzan lo tuyo, sigues viendo sólo lo tuyo.
 - **Próximos eventos:** las siguientes entregas y tareas con fecha; cada una te lleva a su proyecto o a su tarea. **Nada de proyectos cancelados** — ni aquí ni en el calendario. Y de las **entregas de proyecto** sólo salen las de proyectos que ya van en serio: **de "En proceso de diseño" en adelante**. Uno por cotizar o esperando respuesta todavía no tiene compromiso real, así que no ocupa lugar (en la página del **Calendario** se siguen viendo todas).
 - **El Chalán (recuadro azul):** una caja de texto donde le reportas updates, le consultas finanzas, le pides crear proyectos o asignar pendientes (usa `@persona`, `#proyecto` y `$cliente`). Él te responde en el chat o te prepara las acciones a un clic de confirmar. Abajo, en un solo renglón, están el botón **📎** (adjuntar una foto al mensaje — un recibo, la muestra de un producto; solo aparece si el Chalán configurado sabe leer imágenes), **Resumir pendientes** y **Enviar** (manda lo que escribiste). El chat completo vive en «El Chalán», en el menú de la izquierda.
   - **Resumir pendientes:** abre una ventana con **lo que viene** en el taller, en texto simple y listo para copiar. Hasta arriba el **día, la fecha y la hora** en que lo generaste, y luego: **URGENTES** (prioridad alta y todo lo que no tiene fecha, de todo el equipo, con lo más próximo hasta arriba), **una sección por persona** con lo suyo, **MISIONES** (entregas y recolecciones abiertas, con su runner), **TIZAYUCA** (un renglón por producto de Simil Cuero Plymouth: proyecto · cliente · fecha · producto x piezas contando la merma; **solo de proyectos vivos** — lo que está en pausa, entregado, cerrado o cancelado ya no se produce, así que no aparece), **FACTURAS X EMITIR** (proyectos confirmados sin factura ligada; **los que no llevan IVA no cuentan**, porque no se facturan), **COTIZACIONES** (proyectos por cotizar) y **CUENTAS X COBRAR** (todo lo pendiente de cobro: facturas con saldo, anticipos aprobados por facturar y proyectos con saldo sin factura ligada). **Solo lista lo de hoy y lo que viene** — lo que ya se pasó de fecha no aparece, con UNA excepción: **CUENTAS X COBRAR sale completa** (vencidas incluidas) hasta que se cobren. Las fechas se leen completas («sábado 26 de julio»). Sale de los datos del sistema —las listas son exactas, no una opinión de la IA— y solo trae las secciones que tus permisos alcanzan. **Arriba del reporte, El Chalán te pone dos frases** con lo que más urge hoy y qué conviene destrabar; si no responde, el reporte se muestra igual.
   - **Con El Chalán:** este resumen es un **botón**, no un comando del chat (las listas se arman con datos; la IA solo agrega la lectura de arriba). Si lo quieres conversando, pregúntale al Chalán por los pendientes de un proyecto o de una persona: eso sí lo consulta él.
 - **Tarjetas grandes:** cinco indicadores destacados — Proyectos activos, En producción, Tareas urgentes y (si tienes acceso a finanzas) Ingresos y Utilidad bruta del mes. Cada una se puede ocultar desde "Mi tablero → Tarjetas del header".
-- **Kanban de proyectos activos:** las cuatro columnas en marcha (Por cotizar, Esperando respuesta, En proceso de diseño, En proceso de producción). Arrastra una tarjeta entre columnas para cambiar su estado. El **buscador** va en el mismo renglón del título (largo, con letra normal: busca por nombre, cliente, código, producto, proveedor, equipo o contacto). Aquí también puedes **arrastrar las tarjetas dentro de su columna** para acomodarlas. "Ver tablero completo" abre el tablero con todas las columnas.
+- **Kanban de proyectos activos:** las cuatro columnas en marcha (Por cotizar, Esperando respuesta, En proceso de diseño, En proceso de producción). Arrastra una tarjeta entre columnas para cambiar su estado. El **buscador** va en el mismo renglón del título: en computadora es una **lupa** que se abre al picarla y se cierra sola si la dejas vacía; en el celular está siempre abierto (busca por nombre, cliente, código, producto, proveedor, equipo o contacto). Aquí también puedes **arrastrar las tarjetas dentro de su columna** para acomodarlas. "Ver tablero completo" abre el tablero con todas las columnas.
   - **Lo que buscas y ya no está en el tablero:** si tu búsqueda encuentra proyectos **fuera** de esas cuatro columnas, aparece abajo un segundo tablero, **«Fuera del tablero»**, con las otras cuatro columnas (**En pausa, Entregado, Cerrado, Cancelado**) y su contador cada una — así ves de un vistazo "0, 0, 1 y 0". Son resultados de búsqueda: se pican para abrirlos, pero no se arrastran ni cambian de estado desde ahí.
   - **Y no sólo proyectos:** debajo de ese tablero salen también **Clientes**, **Productos** y **Proveedores** que empaten con lo que escribiste, cada bloque con su contador y un enlace para verlos todos en su pantalla. Busca con los mismos criterios de cada módulo, así que un **cliente** aparece aunque todavía no tenga proyectos (y también por su razón social de facturación, su RFC o el nombre de un contacto), y un **producto** se encuentra por el nombre con el que se vendió en algún proyecto, aunque en el catálogo se llame distinto. Si no tienes acceso a Clientes o a Productos, ese bloque simplemente no aparece.
 - **Calendario:** el mes actual y el siguiente lado a lado, igual que la página de Calendario, con los eventos del día visibles.
@@ -6140,7 +6184,7 @@ Tus clientes B2B (restaurantes, heladerías, cafeterías, etc.).
 
 - **Lista:** arriba hay cinco contadores que también son filtros: **con proyectos activos**, **activos**, **prospectos**, **inactivos** y **archivados**. Cada número es lo que ves al picarlo; picarlo otra vez quita el filtro. Los archivados también están en el desplegable al final de la lista. La tabla incluye una columna de **Teléfono**.
 - **Edición rápida:** el botón **"✎ Edición rápida"** de la lista te deja editar **Nombre**, **Razón social**, **Teléfono** y **Estado** (pastillas de color) de cada cliente directo en la tabla; cada cambio se guarda solo. El teléfono que capturas aquí también actualiza el del contacto principal. Se quitó el botón "Ver" (la fila entera ya abre el cliente).
-- **Eliminar archivados:** en la sección de clientes archivados hay una **✕** para borrar un cliente **permanentemente** (solo super admin; bloqueado si tiene proyectos o facturas ligadas).
+- **Eliminar archivados:** en la sección de clientes archivados hay un botón **Mantén para eliminar** que borra un cliente **permanentemente**: se deja presionado cerca de un segundo hasta que se llena de rojo, y si sueltas antes no pasa nada (solo super admin; bloqueado si tiene proyectos o facturas ligadas).
 - **Nuevo cliente:** nombre, contacto, email y teléfono.
 - **Nombre vs. Razón social:** el **"Nombre"** es con el que operas día a día; las **razones sociales** son los nombres legales para el CFDI.
 - **Datos de facturación (varias razones sociales):** al editar el cliente hay una sección donde agregas **todas las razones sociales con las que factura**, cada una con **su RFC en la misma línea**, y su **régimen fiscal** y **código postal fiscal** (los pide la factura electrónica; El Chalán puede llenarlos desde la constancia fiscal que sube el cliente, ver «Documentos del cliente»). Marca una como **Principal**: es la que se usa por default y la que aparece en su ficha. Una misma razón social puede aplicar para **dos clientes distintos** (el caso de Grupo Lazanto con Cueva y Kari Kari) — el sistema ya no lo bloquea.
@@ -6694,7 +6738,7 @@ Mensajes que reciben los admins:
 
 Cada mensaje tiene **prioridad 0-10** (slider al crearlo). La bandeja se ordena por prioridad descendente por default; puedes cambiar a "por fecha" desde el header.
 
-**Acciones masivas:** marca varios con checkbox y aplica de una: Marcar leído / Marcar respondido / Archivar / Eliminar.
+**Acciones masivas:** marca varios con checkbox y aplica de una: Marcar leído / Marcar respondido / Archivar / Eliminar. **Eliminar** se mantiene presionado para que no se vaya por accidente.
 
 ---
 
@@ -7026,7 +7070,9 @@ CRM de quién te surte. Razón social, contacto, email, teléfono, RFC, direcci�
 
 Si prefieres preguntarle a El Chalán: «háblame de Simil Cuero Plymouth» o «¿cuánto le debemos a Telas del Norte?» te devuelve la misma ficha en texto (el dinero, sólo si tienes permiso de finanzas).
 
-Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+ Nuevo proveedor", lo creas y queda marcado como pastilla. También hay un acceso directo "Nuevo proveedor" en el Dashboard.
+Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+ Nuevo proveedor", lo creas y queda marcado como pastilla. También hay un botón **"+ Nuevo proveedor"** en la página de Proveedores y otro en el Dashboard. Con El Chalán: «da de alta al proveedor Telas del Norte».
+
+**Quién puede qué.** Dar de alta un proveedor pide el permiso **Crear** del Catálogo (El Directorio → la persona → Permisos). Cambiar la ficha de uno que ya existe y administrar las categorías pide **Gestionar categorías**. Si no ves el botón, es que te falta el permiso: pídeselo a quien administra El Directorio.
 
 **Cambiar el proveedor principal (★) de un producto.** Al guardar, si hay
 proyectos abiertos que usan ese producto con el proveedor anterior, sin gasto
@@ -7286,6 +7332,9 @@ Propuestas comerciales para tus clientes.
 - Impuestos: marca los que aplican (IVA, retenciones)
 - Anticipo: porcentaje o monto fijo
 - Estados: Borrador → Enviada → Aprobada / Rechazada / Anulada
+- **Enviar por correo** manda el correo al cliente con el PDF adjunto y la deja como
+  enviada. Si la mandaste por WhatsApp o en mano, usa **«Ya la mandé por fuera»** en
+  el proyecto: la marca como enviada sin mandar correo.
 
 ### La lista de Cotizaciones
 

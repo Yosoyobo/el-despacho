@@ -60,7 +60,7 @@ runners (solo ven sus mandados). {% endcomment %}
             <span class="text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ col.tareas|length }}</span>
         </div>
         <div class="kanban-dropzone-tarea min-h-[60px] space-y-2"
-             data-arr-zona data-arr-grupo="tareas"
+             data-arr-zona data-arr-inclina data-arr-grupo="tareas"
              data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}"
              data-arr-mover-url="/tareas/{id}/cambiar-estado"
              data-arr-mover-campo="estado" data-arr-mover-valor="{{ col.slug }}">
@@ -87,7 +87,7 @@ lo abierto es la razón de entrar aquí.{% endcomment %}
             <span class="text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ col.tareas|length }}</span>
         </div>
         <div class="kanban-dropzone-tarea min-h-[60px] space-y-2"
-             data-arr-zona data-arr-grupo="tareas"
+             data-arr-zona data-arr-inclina data-arr-grupo="tareas"
              data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}"
              data-arr-mover-url="/tareas/{id}/cambiar-estado"
              data-arr-mover-campo="estado" data-arr-mover-valor="{{ col.slug }}">

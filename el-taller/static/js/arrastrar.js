@@ -19,6 +19,9 @@
  *     </article>
  *   </div>
  *
+ * Con `data-arr-inclina` en la zona, una copia sigue al puntero y se inclina
+ * según la velocidad; el elemento real se queda marcando dónde va a caer.
+ *
  * Dos zonas se intercambian elementos sólo si comparten `data-arr-grupo`.
  * En `data-arr-mover-url`, `{id}` se sustituye por el `data-arr-item`.
  *
@@ -225,11 +228,54 @@
         activo = true;
         esperando = null;
         try { asa.setPointerCapture(punteroId); } catch (_) {}
+        despegar();
         item.classList.add('opacity-50');
         document.body.classList.add('select-none');
         // Un tirón corto avisa que ya quedó agarrada — sin él, en el celular no
         // se sabe si el «mantén presionado» prendió.
         if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+    }
+
+    /* ── La copia que vuela (data-arr-inclina) ──────────────────────────── */
+
+    var quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var vuelo = null;      // { el, dx, dy, px, angulo, cuadro }
+    var ux = 0, uy = 0;    // última posición del puntero
+
+    function despegar() {
+        if (!zonaOrigen.hasAttribute('data-arr-inclina')) return;
+        var r = item.getBoundingClientRect();
+        var copia = item.cloneNode(true);
+        // Sin sus atributos: la copia no es un elemento más del tablero.
+        [copia].concat(Array.prototype.slice.call(copia.querySelectorAll('*'))).forEach(function (n) {
+            n.removeAttribute('id'); n.removeAttribute('data-arr-item');
+        });
+        copia.setAttribute('aria-hidden', 'true');
+        copia.classList.remove('opacity-50');
+        copia.classList.add('arr-vuela');
+        copia.style.width = r.width + 'px';
+        var v = vuelo = { el: copia, dx: x0 - r.left, dy: y0 - r.top, px: ux, angulo: 0 };
+        copia.style.transformOrigin = v.dx + 'px ' + v.dy + 'px';
+        document.body.appendChild(copia);
+        (function cuadro() {
+            var meta = quieto.matches ? 0 : Math.max(-14, Math.min(14, (ux - v.px) * 0.9));
+            v.px = ux;
+            v.angulo += (meta - v.angulo) * 0.16;
+            copia.style.transform = 'translate(' + (ux - v.dx) + 'px,' + (uy - v.dy) + 'px) rotate(' + v.angulo + 'deg)';
+            v.cuadro = requestAnimationFrame(cuadro);
+        })();
+    }
+
+    function aterrizar(el) {
+        if (!vuelo) return;
+        var v = vuelo; vuelo = null;
+        cancelAnimationFrame(v.cuadro);
+        var r = el.getBoundingClientRect();
+        el.style.opacity = '0.35';
+        v.el.animate(
+            [{ transform: v.el.style.transform }, { transform: 'translate(' + r.left + 'px,' + r.top + 'px) rotate(0deg)' }],
+            { duration: quieto.matches ? 0 : 240, easing: 'cubic-bezier(.2,.9,.3,1.15)', fill: 'forwards' }
+        ).onfinish = function () { v.el.remove(); el.style.opacity = ''; };
     }
 
     function cancelarEspera() {
@@ -244,7 +290,7 @@
         if (!zona) return;
         item = el; zonaOrigen = zona; punteroId = e.pointerId;
         asa = e.target.closest('[data-arr-asa]') || el;
-        x0 = e.clientX; y0 = e.clientY; activo = false;
+        x0 = ux = e.clientX; y0 = uy = e.clientY; activo = false;
         cancelarEspera();
         // Con el dedo y sin asa: hay que SOSTENER. Mientras tanto no se toca el
         // gesto, así que la página scrollea como siempre; si el dedo se mueve
@@ -256,6 +302,7 @@
 
     document.addEventListener('pointermove', function (e) {
         if (!item || e.pointerId !== punteroId) return;
+        ux = e.clientX; uy = e.clientY;
         if (esperando) {
             // Se movió mientras esperábamos: era una deslizada para scrollear.
             if (Math.abs(e.clientX - x0) > TOLERANCIA || Math.abs(e.clientY - y0) > TOLERANCIA) {
@@ -294,6 +341,7 @@
         el.classList.remove('opacity-50');
         document.body.classList.remove('select-none');
         resaltar(null);
+        aterrizar(el);
         if (asa) { try { asa.releasePointerCapture(e.pointerId); } catch (_) {} asa = null; }
         if (!hubo) return;   // fue un clic: que siga su camino
 

@@ -11,6 +11,19 @@ function fwComponiendo(e) {
   return !!(e && (e.isComposing || e.keyCode === 229));
 }
 
+// Pega la lista flotante a su campo, abajo o arriba según el espacio, y la hace
+// crecer desde ahí (`.nace` en transiciones.css).
+function fwUbicar(panel, r) {
+  var abajo = window.innerHeight - r.bottom;
+  var arriba = abajo < 300 && r.top > abajo;   // 300: buscador + lista (max-h-60)
+  panel.classList.add('nace');
+  panel.style.left = r.left + 'px';
+  panel.style.top = arriba ? 'auto' : (r.bottom + 4) + 'px';
+  panel.style.bottom = arriba ? (window.innerHeight - r.top + 4) + 'px' : 'auto';
+  panel.style.width = Math.max(r.width, 220) + 'px';
+  panel.style.transformOrigin = arriba ? 'bottom' : 'top';
+}
+
 (function () {
   'use strict';
 
@@ -266,9 +279,7 @@ function fwComponiendo(e) {
 
     function repos() {
       var r = select.getBoundingClientRect();
-      panel.style.left = r.left + 'px';
-      panel.style.top = (r.bottom + 4) + 'px';
-      panel.style.width = Math.max(r.width, 220) + 'px';
+      fwUbicar(panel, r);
     }
 
     document.body.appendChild(panel);
@@ -533,9 +544,7 @@ function fwComponiendo(e) {
     function repos() {
       var b = root.multiCaja.querySelector('[data-multi-abrir]');
       var r = b.getBoundingClientRect();
-      panel.style.left = r.left + 'px';
-      panel.style.top = (r.bottom + 4) + 'px';
-      panel.style.width = Math.max(r.width, 220) + 'px';
+      fwUbicar(panel, r);
     }
 
     document.body.appendChild(panel);

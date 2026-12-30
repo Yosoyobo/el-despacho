@@ -20,10 +20,10 @@
     {% if not c.activo and puede_eliminar %}
     {# Solo en archivados: X para eliminar PERMANENTEMENTE (destructivo). #}
     <td class="px-5 py-3 text-right" data-no-row-click>
-        <form method="post" action="{% url 'cartera-cliente-eliminar' c.pk %}" onsubmit="return confirm('¿Eliminar PERMANENTEMENTE a «{{ c.razon_social|escapejs }}»? No se puede deshacer.');" class="inline">
+        <form method="post" action="{% url 'cartera-cliente-eliminar' c.pk %}" class="inline">
             {% csrf_token %}
-            <button type="submit" title="Eliminar permanentemente" class="inline-flex h-7 w-7 items-center justify-center rounded-full text-error-500 transition hover:bg-error-50 hover:text-error-700 dark:hover:bg-error-500/10">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+            <button type="button" data-mantener="¿Eliminar PERMANENTEMENTE a «{{ c.razon_social }}»? No se puede deshacer." title="Elimina a «{{ c.razon_social }}» para siempre" class="whitespace-nowrap rounded-lg border border-error-300 px-3 py-1.5 text-xs font-medium text-error-600 dark:border-error-500/40 dark:text-error-400">
+                Mantén para eliminar
             </button>
         </form>
     </td>
