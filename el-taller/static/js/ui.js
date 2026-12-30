@@ -933,22 +933,29 @@
     var xhr = new XMLHttpRequest();
     xhr.open(form.method || 'POST', form.action || window.location.href, true);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-    mostrar(); set(3);
+    // El propio botón se vuelve la barra (transiciones.js); sin botón, la de arriba.
+    var boton = e.submitter || form.querySelector('button[type="submit"]');
+    function contar(nombre, p) {
+      if (boton) form.dispatchEvent(new CustomEvent('subida:' + nombre, { bubbles: true, detail: { boton: boton, p: p } }));
+      else if (nombre === 'avance') { mostrar(); set(p); }
+    }
+    contar('avance', 3);
     xhr.upload.addEventListener('progress', function (ev) {
-      if (ev.lengthComputable) set(Math.round((ev.loaded / ev.total) * 100));
+      if (ev.lengthComputable) contar('avance', Math.round((ev.loaded / ev.total) * 100));
     });
     xhr.onload = function () {
-      terminar();
+      if (!boton) terminar();
       var destino = xhr.responseURL || '';
       var origen = form.action || window.location.href;
       if (destino && destino !== origen) {
+        contar('lista');
         window.location.href = destino;            // POST→redirect→GET (éxito)
       } else {
         document.open(); document.write(xhr.responseText); document.close(); // form con errores
       }
     };
     xhr.onerror = function () {
-      reset();
+      reset(); contar('fallo');
       form.setAttribute('data-upload-omitir', '1');
       form.removeAttribute('data-enviando');
       form.submit();                                // fallback: submit nativo (no re-intercepta)

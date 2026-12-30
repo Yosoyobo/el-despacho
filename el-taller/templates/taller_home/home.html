@@ -247,8 +247,8 @@ por HTMX y se refresca solo cada minuto — el endpoint está en
 lib.presencia.URL_NAMES_SONDEO, así que tener el Dashboard abierto NO hace que
 alguien salga «en línea». Gateado por (equipo, ver_actividad).{% endcomment %}
 {% if permisos_modulos.equipo %}
-<section class="mb-6" hx-get="{% url 'directorio-en-linea' %}" hx-trigger="load, every 60s" hx-swap="innerHTML">
-    <div class="ta-card"><p class="text-xs text-gray-400 dark:text-gray-500">Viendo quién está conectado…</p></div>
+<section class="mb-6" hx-get="{% url 'directorio-en-linea' %}" hx-trigger="load, every 60s" hx-swap="innerHTML" data-llega>
+    <div class="ta-card"><p class="sr-only">Viendo quién está conectado…</p><div class="mb-3 h-4 w-40 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>{% include "_componentes_tailadmin/_skeleton.html" with tipo="avatar" %}</div>
 </section>
 {% endif %}
 
@@ -274,19 +274,23 @@ alguien salga «en línea». Gateado por (equipo, ver_actividad).{% endcomment %
         cuatro columnas son las activas, así que un proyecto entregado o cerrado
         ni siquiera está en la página (LC 2026-08-12). El filtro instantáneo de
         las columnas visibles se conserva — la red no le estorba.{% endcomment %}
-        <input type="search" id="kanban-buscar" autocomplete="off" name="q"
+        <div class="busca-abre order-last w-full sm:order-none sm:w-auto">
+        <svg class="h-[18px] w-[18px] text-gray-500 dark:text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" id="kanban-buscar" aria-label="Buscar proyectos" autocomplete="off" name="q"
                placeholder="Buscar por nombre, cliente, código, producto, proveedor, equipo o contacto…"
                hx-get="{% url 'taller-buscar-proyectos' %}"
                hx-trigger="input changed delay:300ms"
                hx-target="#kanban-fuera" hx-swap="innerHTML"
-               class="order-last w-full rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 sm:order-none sm:w-auto sm:min-w-[16rem] sm:flex-1">
-        <a href="{% url 'proyectos-kanban' %}" class="ml-auto shrink-0 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 sm:ml-0">Ver tablero completo →</a>
+               class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+        </div>
+        <a href="{% url 'proyectos-kanban' %}" class="ml-auto shrink-0 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">Ver tablero completo →</a>
     </div>
     <div id="kanban-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {% for col in kanban_cols %}{% include "proyectos/_kanban_columna.html" with col=col %}{% endfor %}
     </div>
     <p id="kanban-sin-resultados" class="hidden mt-3 text-sm text-gray-400 dark:text-gray-500">Ninguno del tablero coincide con la búsqueda.</p>
-    <div id="kanban-fuera"></div>
+    <div id="kanban-fuera" data-esqueleto="molde-busqueda" data-esqueleto-espera="200"></div>
+    <template id="molde-busqueda"><div class="mt-3">{% include "_componentes_tailadmin/_skeleton.html" with tipo="fila" filas=2 %}</div></template>
 </section>
 {% include "proyectos/_kanban_script.html" %}
 

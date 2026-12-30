@@ -97,8 +97,8 @@ En móvil colapsa a una columna: lista arriba, detalle abajo.{% endcomment %}
         </div>
         {% if puede_eliminar_buzon %}
         <span class="mx-0.5 h-5 w-px bg-brand-200 dark:bg-brand-500/30"></span>
-        <button type="submit" name="accion" value="eliminar" class="rounded-lg bg-error-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-error-600"
-                onclick="return confirm('¿Eliminar los mensajes seleccionados? Esta acción no se puede deshacer.');">Eliminar</button>
+        <button type="button" name="accion" value="eliminar" data-mantener="¿Eliminar los mensajes seleccionados? Esta acción no se puede deshacer."
+                class="rounded-lg border border-error-300 bg-white px-3 py-1.5 text-xs font-medium text-error-600 dark:border-error-500/40 dark:bg-gray-900 dark:text-error-400">Mantén para eliminar</button>
         {% endif %}
     </div>
 </form>

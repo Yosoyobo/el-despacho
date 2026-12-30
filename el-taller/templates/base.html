@@ -39,6 +39,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+<link rel="stylesheet" href="{% static 'css/transiciones.css' %}">
     <link rel="manifest" href="{% static 'manifest.json' %}">
     <meta name="theme-color" content="#465fff">
     <link rel="icon" href="{% static 'branding/Icono_LC-32.png' %}" sizes="32x32" type="image/png">
@@ -79,7 +80,7 @@ allá el Guardar sigue apareciendo sólo al salirse de la pantalla.{% endcomment
         {% comment %}La barra de pestañas: la arma pestanas.js y sólo aparece en escritorio.{% endcomment %}
         <div id="barra-pestanas" data-fuera-de-pestana class="hidden"></div>{% endif %}
         {% block principal %}
-        <main class="flex-1 px-[max(env(safe-area-inset-left),1rem)] py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main data-iman-auto class="flex-1 px-[max(env(safe-area-inset-left),1rem)] py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
             <div class="mx-auto max-w-7xl">
                 {% include "_componentes_tailadmin/alertas_mensajes.html" %}
                 {% block contenido %}{% endblock %}
@@ -117,6 +118,7 @@ allá el Guardar sigue apareciendo sólo al salirse de la pantalla.{% endcomment
 <script src="{% static 'js/tema.js' %}" defer></script>
 <script src="{% static 'js/ui.js' %}" defer></script>
 <script src="{% static 'js/form_widgets.js' %}" defer></script>
+<script src="{% static 'js/transiciones.js' %}" defer></script>
 <script src="{% static 'js/referencias.js' %}" defer></script>
 <script src="{% static 'js/mapa_tiles.js' %}" defer></script>
 <script src="{% static 'js/geo_picker.js' %}" defer></script>
