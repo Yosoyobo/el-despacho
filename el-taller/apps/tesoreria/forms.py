@@ -73,6 +73,14 @@ def desglosar_ingreso(capturado, regimen: str) -> dict:
             "ret_isr": _CERO, "ret_iva": _CERO, "retenciones": _CERO, "detalle": []}
 
 
+def regimen_de_proyecto(proyecto) -> str:
+    """Esquema fiscal del proyecto en las llaves de «Nuevo ingreso»
+    (mismas reglas que `Proyecto.desglose_fiscal`: el flag `iva_exento` gana)."""
+    if getattr(proyecto, "iva_exento", False) or proyecto.regimen_fiscal == "exento":
+        return "exento"
+    return "honorarios" if proyecto.regimen_fiscal == "honorarios" else "iva"
+
+
 CSS_INPUT = (
     "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm "
     "text-gray-900 placeholder-gray-400 focus:border-brand-500 focus:outline-none "
@@ -246,7 +254,7 @@ class EgresoForm(forms.ModelForm):
         from apps.los_proyectos.models import Proyecto
 
         from cuentas.models.usuario import Usuario
-        self.fields["centro_de_costo"].queryset = CentroDeCosto.objects.filter(activo=True)
+        self.fields["centro_de_costo"].queryset = CentroDeCosto.por_uso()
         proyectos_mgr = getattr(Proyecto, "activos", Proyecto.objects)
         self.fields["proyecto"].queryset = proyectos_mgr.exclude(estado__in=["cancelado", "cerrado"])
         # LC 2026-07: TODO egreso debe ir ligado a un proveedor (obligatorio).

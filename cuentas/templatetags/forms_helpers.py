@@ -233,6 +233,21 @@ def color_hash(valor) -> str:
     return _PALETA_HASH[n % len(_PALETA_HASH)]
 
 
+# Explícito y no `color_hash`: con el hash, Transferencia y Tarjeta empresa (las
+# dos más usadas) salían del mismo color.
+_COLOR_METODO = {
+    "transferencia": "#465fff", "tarjeta": "#7a5af8", "tarjeta_empresa": "#7a5af8",
+    "tarjeta_personal": "#ee46bc", "efectivo": "#12b76a", "efectivo_personal": "#f79009",
+    "deposito": "#0ba5ec", "cheque": "#eaaa08", "stripe": "#4e5ba6", "mercadopago": "#15b79e",
+}
+
+
+@register.filter
+def color_metodo(valor) -> str:
+    """Color fijo del método de pago, el mismo en Ingresos y Egresos. Otro → gris."""
+    return _COLOR_METODO.get(valor, "#667085")
+
+
 @register.filter
 def fecha_corta(valor) -> str:
     """Fecha legible en español: `Vie 26 Jun 2026` (día de semana + día + mes + año).

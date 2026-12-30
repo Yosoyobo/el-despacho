@@ -64,7 +64,7 @@
                 <td class="px-3 py-2 font-mono">
                     <a href="{{ f.url_detalle }}" class="text-brand-600 hover:underline dark:text-brand-400">{{ f.codigo }}</a>
                 </td>
-                <td class="px-3 py-2 text-gray-700 dark:text-gray-200">{{ f.cliente }}</td>
+                <td class="px-3 py-2 text-gray-700 dark:text-gray-200"><span class="badge badge-hex max-w-[220px] truncate align-middle" style="--ec: {{ f.cliente_id|color_hash }}">{{ f.cliente }}</span></td>
                 {% comment %}LC 2026-07-25 (Oscar): el NOMBRE del proyecto es lo
                 que se lee; el código queda como referencia pequeña.{% endcomment %}
                 <td class="px-3 py-2 text-gray-700 dark:text-gray-200">

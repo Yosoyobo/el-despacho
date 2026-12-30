@@ -32,7 +32,7 @@ tapa el hueco sin teclear el número.{% endcomment %}
         <div class="mt-0.5 font-mono text-[11px] text-gray-400 dark:text-gray-500">{{ f.codigo }}</div>
     </td>
     <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{{ f.fecha_emision|date:"Y-m-d" }}</td>
-    <td class="px-5 py-3 text-gray-700 dark:text-gray-200">{{ f.cliente.razon_social|truncatechars:40 }}</td>
+    <td class="px-5 py-3 text-gray-700 dark:text-gray-200"><span class="badge badge-hex max-w-[220px] truncate align-middle" style="--ec: {{ f.cliente_id|color_hash }}">{{ f.cliente.razon_social|truncatechars:40 }}</span></td>
     <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{{ f.concepto|default:f.titulo|truncatechars:40 }}</td>
     <td class="px-5 py-3 text-center" title="{% if f.pdf_file_id %}PDF del CFDI almacenado{% else %}Falta el PDF del CFDI{% endif %}">
         {% if f.pdf_file_id %}<span class="text-success-600 dark:text-success-400">&#10004;</span>{% else %}<span class="text-error-500 dark:text-error-400">&#10008;</span>{% endif %}
