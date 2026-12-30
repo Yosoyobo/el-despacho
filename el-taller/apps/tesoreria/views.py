@@ -30,7 +30,13 @@ from lib.portavoz import emitir
 from lib.portavoz_eventos import EventoPortavoz
 
 from . import exports, services
-from .forms import AnularForm, EgresoForm, IngresoForm, ReembolsarEgresoForm
+from .forms import (
+    AnularForm,
+    EgresoForm,
+    IngresoForm,
+    ReembolsarEgresoForm,
+    regimen_de_proyecto,
+)
 from .models import Egreso, Ingreso
 from .push_handlers import notificar_reembolso_pendiente
 
@@ -277,14 +283,6 @@ def _facturas_opciones(proyecto, cliente=None) -> list[dict]:
     ]
 
 
-def _regimen_de_proyecto(proyecto) -> str:
-    """Esquema fiscal del proyecto en las llaves de «Nuevo ingreso»
-    (mismas reglas que `Proyecto.desglose_fiscal`: el flag `iva_exento` gana)."""
-    if getattr(proyecto, "iva_exento", False) or proyecto.regimen_fiscal == "exento":
-        return "exento"
-    return "honorarios" if proyecto.regimen_fiscal == "honorarios" else "iva"
-
-
 def _es_desde_proyecto(request) -> bool:
     return (request.GET.get("desde") or request.POST.get("desde")) == "proyecto"
 
@@ -344,7 +342,7 @@ def ingreso_nuevo(request):
             # retenciones, IVA 16% o exento), no siempre IVA 16%.
             _p = _proyecto_desde_request(request)
             if _p is not None:
-                initial["regimen_fiscal"] = _regimen_de_proyecto(_p)
+                initial["regimen_fiscal"] = regimen_de_proyecto(_p)
         form = IngresoForm(initial=initial, puede_ligar_factura=puede_ligar)
     # S-Finanzas-UX: si se abre desde un proyecto, ocultamos el cliente y damos
     # el saldo por cobrar para los botones rápidos [100%]/[50%].
@@ -1302,7 +1300,7 @@ def api_proyecto_datos(request, pk):
         "saldo_por_cobrar": str(saldo_cobrar if saldo_cobrar > 0 else 0),
         "saldo_por_pagar": str(saldo_pagar if saldo_pagar > 0 else 0),
         "descripcion_sugerida": f"Cobro de {proyecto.codigo} · {proyecto.nombre}",
-        "regimen_fiscal": _regimen_de_proyecto(proyecto),
+        "regimen_fiscal": regimen_de_proyecto(proyecto),
         # Lo ya cobrado: habilita «Registrar lo que falta» en el modal de ingreso.
         "total_cobrado": str(proyecto.total_cobrado_ingresos),
     })

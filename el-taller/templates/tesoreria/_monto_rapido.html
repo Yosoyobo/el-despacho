@@ -56,6 +56,7 @@ el fetch del proyecto (MutationObserver repinta). Script rooteado por selector
     const set = (v) => {
       if (!inp) return;
       inp.value = (Math.round(v * 100) / 100).toFixed(2);
+      delete inp.dataset.autollenado;  // lo eligió la persona
       inp.dispatchEvent(new Event('input'));
     };
     box.querySelectorAll('[data-mr-pct]').forEach((b) =>

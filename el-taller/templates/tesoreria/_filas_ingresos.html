@@ -8,8 +8,8 @@ a su detalle).{% endcomment %}
     data-href="{% if i.anulado %}{% url 'tesoreria:ingreso-detalle' i.pk %}{% else %}{% url 'tesoreria:ingreso-editar' i.pk %}{% endif %}?volver={{ request.get_full_path|urlencode }}">
     <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300">{{ i.fecha|fecha_corta }}</td>
     <td class="whitespace-nowrap px-5 py-3 text-right font-semibold text-success-600 dark:text-success-400">{{ i.monto|dinero }}</td>
-    <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{% if i.cliente %}{{ i.cliente.razon_social }}{% endif %}{% if i.proyecto %} · <span class="text-brand-600 dark:text-brand-400">{{ i.proyecto.nombre|default:i.proyecto.codigo|truncatechars:32 }}</span>{% endif %}{% if not i.cliente and not i.proyecto %}—{% endif %}</td>
-    <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300">{{ i.get_metodo_display }}</td>
+    <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{% if i.cliente %}<span class="badge badge-hex max-w-[220px] truncate align-middle" style="--ec: {{ i.cliente_id|color_hash }}">{{ i.cliente.razon_social }}</span>{% endif %}{% if i.proyecto %} · <span class="text-brand-600 dark:text-brand-400">{{ i.proyecto.nombre|default:i.proyecto.codigo|truncatechars:32 }}</span>{% endif %}{% if not i.cliente and not i.proyecto %}—{% endif %}</td>
+    <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300"><span class="badge badge-hex" style="--ec: {{ i.metodo|color_metodo }}">{{ i.get_metodo_display }}</span></td>
     <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{{ i.descripcion|truncatechars:60|default:"—" }}</td>
     <td class="px-5 py-3">{% if i.anulado %}<span class="badge badge-gray">Anulado</span>{% else %}<span class="badge badge-success">Vigente</span>{% endif %}</td>
 </tr>

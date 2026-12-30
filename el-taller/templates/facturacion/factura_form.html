@@ -703,6 +703,8 @@
                 : (d.cotizaciones && d.cotizaciones.length ? d.cotizaciones[0].id : null);
             setOptions($cot, d.cotizaciones, '— Elige una cotización (opcional) —', sel);
             maybeSetConcepto();
+            // Preseleccionada por nosotros (no por la persona): sólo llena un Monto vacío o automático.
+            if (seleccion == null) elegirCot(false);
         } catch (e) { /* silent */ }
     }
 
@@ -769,25 +771,39 @@
         ocultarCotBox();
     }
     if (cotBtn) cotBtn.addEventListener('click', aplicarSustitucion);
-    if ($cot) {
-        $cot.addEventListener('change', async () => {
+    // Monto en vivo (#138/#150): la cotización elegida pone su importe y su descuento.
+    // Lo que se teclea a mano en esta captura nunca se pisa.
+    if ($monto) $monto.addEventListener('input', () => { $monto.dataset.origen = 'mano'; });
+    function montoDesdeCot(d, explicito) {
+        if (!$monto || modoActual() !== 'monto' || $monto.dataset.origen === 'mano') return;
+        if (!explicito && $monto.value && $monto.dataset.origen !== 'cot') return;
+        $monto.value = (parseFloat(d.subtotal) || 0).toFixed(2);
+        $monto.dataset.origen = 'cot';
+        if ($descGlobal) $descGlobal.value = d.descuento_global_porcentaje || '0';
+        calcTotal();
+    }
+    async function elegirCot(explicito) {
             const pk = $cot.value;
             cotPendiente = null;
             ocultarCotBox();
-            if (!pk) return;
+            if (!pk) {
+                if ($monto && $monto.dataset.origen === 'cot') { $monto.value = ''; delete $monto.dataset.origen; calcTotal(); }
+                return;
+            }
             try {
                 const r = await fetch(`/facturacion/api/cotizacion/${pk}/datos/`, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
                 if (!r.ok) return;
                 const d = await r.json();
+                if ($cot.value !== pk) return;  // ya eligieron otra mientras contestaba
                 cotPendiente = d;
+                montoDesdeCot(d, explicito);
                 const n = (d.items || []).length;
-                let sub = 0;
-                (d.items || []).forEach(it => { sub += (parseFloat(it.cantidad) || 0) * (parseFloat(it.precio_unitario) || 0) * (1 - (parseFloat(it.descuento_porcentaje) || 0) / 100); });
+                const sub = parseFloat(d.subtotal) || 0;
                 if (cotMsg) cotMsg.textContent = `${d.codigo || 'La cotización'} tiene ${n} línea${n === 1 ? '' : 's'} (${money2(sub)}). ¿Sustituir el desglose por producto?`;
                 if (cotBox) cotBox.classList.remove('hidden');
             } catch (e) { /* silent */ }
-        });
     }
+    if ($cot) $cot.addEventListener('change', () => elegirCot(true));
 
     // ── Init ──────────────────────────────────────────────────────────────
     // Estado inicial del desglose según el modo (server: monto por default,

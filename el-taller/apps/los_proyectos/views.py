@@ -2924,10 +2924,13 @@ def _ctx_modal_pago(proyecto, *, info, accion_url, error=None):
     # LC #16: «¿Quién solicitó?» se pre-puebla con el Líder del proyecto.
     lider = (proyecto.asignaciones.filter(rol_en_proyecto="lider")
              .select_related("usuario").first())
+    centros = list(CentroDeCosto.por_uso())
     return {
         "proyecto": proyecto, "info": info, "accion_url": accion_url,
-        "centros": CentroDeCosto.objects.filter(activo=True).order_by("nombre"),
-        "centro_default": CentroDeCosto.objects.filter(slug=gastos.CENTRO_SLUG).first(),
+        "centros": centros,
+        # Siempre una marcada: el centro de insumos o, si lo desactivaron, el más usado.
+        "centro_default": next((c for c in centros if c.slug == gastos.CENTRO_SLUG),
+                               centros[0] if centros else None),
         "metodos": metodos_pares, "estados_pago": ESTADOS_PAGO_UI,
         "metodo_default": METODO_PAGO_DEFAULT,
         "metodos_personales": list(METODOS_REEMBOLSO),

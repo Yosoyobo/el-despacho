@@ -121,3 +121,18 @@ def test_sw_js_disponible_en_gerencia(client):
     resp = client.get("/sw.js")
     assert resp.status_code == 200
     assert "application/javascript" in resp["Content-Type"]
+
+
+def test_enviar_guarda_el_enlace_con_el_dominio_vigente(client, usuario_factory):
+    from interfono.models import InterfonoEnvio
+    _configurar_vapid()
+    client.force_login(usuario_factory(rol="super_admin", email="admin@x.com"))
+    base = {"audiencia_tipo": "todos", "titulo": "Hola", "cuerpo": "x", "modo": "prueba"}
+    for dado, guardado in (
+        ("https://taller.ninomeando.com/proyectos/1/?a=b",
+         "https://taller.learningcenter.mx/proyectos/1/?a=b"),
+        ("https://otro.com/x", "https://otro.com/x"),
+        ("", ""),
+    ):
+        assert client.post("/interfono/enviar", {**base, "url_destino": dado}).status_code == 302
+        assert InterfonoEnvio.objects.latest("pk").url_destino == guardado
