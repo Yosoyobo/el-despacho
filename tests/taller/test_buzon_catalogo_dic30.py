@@ -103,3 +103,48 @@ def test_151_los_selectores_traen_lo_que_surte(formulario):
     html = str(import_string(formulario)()["proveedor"])
     assert f'<option value="{prov.pk}" data-buscar="Termo Bambú">Maracas Don José</option>' in html
     assert html.count("data-buscar") == 1
+
+
+# ── #145: edición rápida desde la ficha del proveedor, y la miga ────────────
+
+def test_145_la_ficha_del_proveedor_trae_la_edicion_rapida(client, admin):
+    prov = _prov("Maracas Don José")
+    srv = _servicio("Termo Bambú", prov)
+    ajeno = _servicio("Gorra ajena")
+    ficha = f"/catalogo/proveedores/{prov.pk}/"
+    normal = client.get(ficha).content.decode()
+    assert 'href="?editar=1"' in normal
+    assert f"/catalogo/{srv.pk}/celda" not in normal
+
+    html = client.get(f"{ficha}?editar=1").content.decode()
+    celda = f'hx-post="/catalogo/{srv.pk}/celda"'
+    assert celda in html and f"/catalogo/{ajeno.pk}/celda" not in html
+    # Fuera del form de autoguardado: adentro, cada celda guardaría al proveedor.
+    form = html.split('<form id="form-proveedor"', 1)[1].split("</form>", 1)[0]
+    assert celda not in form
+
+
+def test_145_sin_editar_productos_no_hay_edicion_rapida(client, usuario_factory):
+    from cuentas.models import PermisoUsuario
+
+    u = usuario_factory(rol="super_admin")
+    PermisoUsuario.objects.create(usuario=u, modulo="catalogo", permiso="editar", activo=False)
+    client.force_login(u)
+    prov = _prov("Maracas Don José")
+    srv = _servicio("Termo Bambú", prov)
+    html = client.get(f"/catalogo/proveedores/{prov.pk}/?editar=1").content.decode()
+    assert f"/catalogo/{srv.pk}/celda" not in html and 'href="?editar=1"' not in html
+
+
+def test_145_la_miga_termina_en_el_producto_y_sobrevive_a_la_pregunta(client, admin):
+    prov = _prov("Maracas Don José")
+    srv = _servicio("Termo Bambú", prov)
+    cola = f"desde=proveedor:{prov.pk}"
+    resp = client.get(f"/catalogo/{srv.pk}/editar?{cola}")
+    assert [m["label"] for m in resp.context["breadcrumb_trail"]] == [
+        "Productos", "Proveedores", "Maracas Don José", "Termo Bambú"]
+
+    resp = client.post(f"/catalogo/{srv.pk}/propagar-proveedor", {"anterior": prov.pk},
+                       HTTP_HX_REQUEST="true",
+                       HTTP_HX_CURRENT_URL=f"https://taller.test/catalogo/{srv.pk}/editar?{cola}")
+    assert resp["HX-Redirect"] == f"/catalogo/{srv.pk}/editar?{cola}"

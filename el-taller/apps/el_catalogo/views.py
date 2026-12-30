@@ -15,6 +15,7 @@ toggleables individualmente via tabla `cuentas_permiso_usuario`:
 import contextlib
 import json
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 from django.contrib import messages
 from django.db.models import Case, Count, DecimalField, F, Q, Value, When
@@ -144,6 +145,26 @@ def _gate(request, accion: str):
     return None
 
 
+def _cabeceras_catalogo(ve_precios: bool) -> list[dict]:
+    # #12 unidad consolidada a 'pz' (columna retirada) · #9 columna "Usos"
+    # (veces que el producto ha aparecido en proyectos) · #10 sin "Estado".
+    # Sprint 2 UX: Categoría ordenable (item 6) · Proveedores al 3er lugar (item 11).
+    cabeceras = [
+        {"label": "Nombre"},
+        {"label": "Categoría", "sort_key": "categoria"},
+        {"label": "Proveedores"},
+        {"label": "Usos", "align": "right"},
+    ]
+    if ve_precios:
+        cabeceras.append({"label": "Costo", "align": "right"})
+        cabeceras.append({"label": "Precio", "align": "right"})
+        # LC 2026-08-28: la columna mide MARKUP (lo que se le suma al costo),
+        # no margen sobre el precio. Se llama distinto para que no haya dos
+        # cosas con el mismo nombre y fórmulas distintas.
+        cabeceras.append({"label": "Markup", "align": "right"})
+    return cabeceras
+
+
 def lista(request):
     if (r := _gate(request, "ver_nombres")) is not None:
         return r
@@ -154,8 +175,6 @@ def lista(request):
     puede_archivar = puede(user, "catalogo", "archivar")
     puede_eliminar = puede(user, "catalogo", "eliminar")
     puede_gestionar_cats = puede(user, "catalogo", "gestionar_categorias")
-
-    from django.db.models import Count
 
     q = (request.GET.get("q") or "").strip()
     categoria_id = request.GET.get("categoria") or ""
@@ -247,22 +266,7 @@ def lista(request):
     # rápida se mantiene como opción.» La edición rápida implica tabla.
     vista = (request.GET.get("vista") or "").strip()
     en_tarjetas = vista != "tabla" and not editar_inline
-    # #12 unidad consolidada a 'pz' (columna retirada) · #9 columna "Usos"
-    # (veces que el producto ha aparecido en proyectos) · #10 sin "Estado".
-    # Sprint 2 UX: Categoría ordenable (item 6) · Proveedores al 3er lugar (item 11).
-    cabeceras = [
-        {"label": "Nombre"},
-        {"label": "Categoría", "sort_key": "categoria"},
-        {"label": "Proveedores"},
-        {"label": "Usos", "align": "right"},
-    ]
-    if ve_precios:
-        cabeceras.append({"label": "Costo", "align": "right"})
-        cabeceras.append({"label": "Precio", "align": "right"})
-        # LC 2026-08-28: la columna mide MARKUP (lo que se le suma al costo),
-        # no margen sobre el precio. Se llama distinto para que no haya dos
-        # cosas con el mismo nombre y fórmulas distintas.
-        cabeceras.append({"label": "Markup", "align": "right"})
+    cabeceras = _cabeceras_catalogo(ve_precios)
     # `puede_crear` también: la fila trae el botón de duplicar, y una celda
     # sin su cabecera descuadra la tabla entera.
     if editar_inline or puede_editar or puede_archivar or puede_eliminar or puede_crear:
@@ -458,7 +462,7 @@ def nuevo(request):
     return render(request, tmpl, ctx)
 
 
-def _navegacion_producto(request) -> dict:
+def _navegacion_producto(request, srv=None) -> dict:
     """Breadcrumb + back_url del form de producto según `?desde=` (Fase 3 §1.2).
 
     Cuando se llega DESDE un proveedor (`?desde=proveedor:<pk>`) la miga preserva
@@ -479,7 +483,7 @@ def _navegacion_producto(request) -> dict:
                     {"label": prov.razon_social, "url": url_prov},
                 ]
                 back_url = url_prov
-    trail.append({"label": "Producto"})
+    trail.append({"label": srv.nombre if srv else "Producto"})
     # LC 2026-08-12: sin `?desde=`, el «← Volver» respeta el `?volver=` con el
     # que llegaste desde la lista, así que regresas con tus filtros puestos.
     if not back_url:
@@ -659,7 +663,7 @@ def editar(request, pk: int):
         "categorias_navegacion": CategoriaServicio.objects.filter(activa=True),
         # LC 2026-09-28: el modal «¿También en estos proyectos?» (se abre solo).
         "propagar_proveedor_url": propagar_url,
-        **_navegacion_producto(request),
+        **_navegacion_producto(request, srv),
         # El Testigo (S-Pendientes-Sep28 · Deploy 3).
         "edicion": ctx_edicion,
     }, status=409 if choque else 200)
@@ -740,6 +744,9 @@ def propagar_proveedor(request, pk: int):
             )
         else:
             messages.info(request, "No se cambió ningún proyecto.")
+        # Buzón #145: la ficha recarga con su `?desde=`/`?volver=` (la miga).
+        if cola := urlsplit(request.headers.get("HX-Current-URL", "")).query:
+            destino = f"{destino}?{cola}"
         return HttpResponse(status=204, headers={"HX-Redirect": destino})
 
     anterior = Proveedor.objects.filter(pk=anterior_id).first() if anterior_id else None
@@ -1288,16 +1295,35 @@ def proveedor_detalle(request, pk: int):
 
     from papeleo.ligado import contexto_ficha
 
+    puede_gestionar_servicios = puede(request.user, "catalogo", "editar")
+    servicios = prov.servicios.filter(activo=True).select_related("categoria")
+    # Buzón #145: la tabla de edición rápida del catálogo, con lo que surte.
+    editar_inline = request.GET.get("editar") == "1" and puede_editar and puede_gestionar_servicios
+    ctx_rapida = {}
+    if editar_inline:
+        ve_precios = puede(request.user, "catalogo", "ver_precios")
+        servicios = servicios.prefetch_related("proveedores").annotate(
+            usos_count=Count("en_proyectos", distinct=True))
+        ctx_rapida = {
+            "editar_inline": True, "ve_precios": ve_precios,
+            "categorias": CategoriaServicio.objects.filter(activa=True),
+            # Sin orden por columna: aquí no hay a qué lista mandarlo.
+            "cabeceras_catalogo": [
+                {**c, "sort_key": ""} for c in _cabeceras_catalogo(ve_precios)
+            ] + [{"label": "", "align": "right"}],
+        }
+
     return render(request, "catalogo/proveedor_detalle.html", {
         "proveedor": prov,
         "form": form,
         "puede_editar": puede_editar,
-        "servicios": prov.servicios.filter(activo=True).select_related("categoria"),
+        "servicios": servicios,
+        **ctx_rapida,
         "proyectos_involucrados": proyectos_involucrados,
         "ultima_visita": ultima_visita,
         "categorias_prov": _categorias_prov(),
         "subcats_sel": set(prov.subcategorias.values_list("pk", flat=True)),
-        "puede_gestionar_servicios": puede(request.user, "catalogo", "editar"),
+        "puede_gestionar_servicios": puede_gestionar_servicios,
         "puede_eliminar": puede(request.user, "catalogo", "eliminar"),
         # Su papeleo (cotizaciones que mandó, comprobantes sin CFDI). Sale de
         # nuestra base, así que la ficha se pinta igual si el archivo está caído.
