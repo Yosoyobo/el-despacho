@@ -19,7 +19,7 @@ function fwUbicar(panel, r) {
   panel.classList.add('nace');
   panel.style.left = r.left + 'px';
   panel.style.top = arriba ? 'auto' : (r.bottom + 4) + 'px';
-  panel.style.bottom = arriba ? (abajo + 4) + 'px' : 'auto';
+  panel.style.bottom = arriba ? (window.innerHeight - r.top + 4) + 'px' : 'auto';
   panel.style.width = Math.max(r.width, 220) + 'px';
   panel.style.transformOrigin = arriba ? 'bottom' : 'top';
 }

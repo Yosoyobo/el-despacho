@@ -173,3 +173,23 @@ def test_la_pestana_de_mensajes_se_desliza(navegador):  # noqa: F811
     ind, activa = (pag.locator(s).bounding_box() for s in (".desliza-ind", "[data-desliza] [aria-current]"))
     assert abs(ind["x"] - activa["x"]) < 2 and abs(ind["width"] - activa["width"]) < 2
     assert pag.errores == []
+
+
+@navegable
+@pytest.mark.parametrize("alto", [520, 820])
+def test_la_lista_no_tapa_su_campo(navegador, proyecto_factory, alto):  # noqa: F811
+    """Con poco espacio abre hacia arriba; con espacio, hacia abajo."""
+    pag, url = navegador
+    pag.goto(url + reverse("proyectos-detalle", args=[proyecto_factory().pk]))
+    campo = pag.locator("select[name=cliente]")
+    campo.evaluate("e => { for (let i = 0; i < 9; i++) e.add(new Option('Cliente ' + i, 'x' + i)); }")
+    pag.set_viewport_size({"width": 1360, "height": alto})
+    campo.evaluate("e => scrollTo(0, e.getBoundingClientRect().bottom + scrollY - 430)")
+    pag.wait_for_timeout(250)
+    campo.click()
+    pag.wait_for_timeout(350)
+    c, lista = campo.bounding_box(), pag.locator(".sb-panel").bounding_box()
+    if alto == 520:
+        assert lista["y"] + lista["height"] <= c["y"]
+    else:
+        assert lista["y"] >= c["y"] + c["height"]
