@@ -42,6 +42,8 @@ urlpatterns = [
     path("", include("campanas.urls")),
     path("catalogos/", include("apps.estados_buzon.urls")),
     path("catalogos/", include("apps.tipos_buzon.urls")),
+    # Buzón #152: las mismas pantallas de El Taller (permiso `catalogo.gestionar_categorias`).
+    path("catalogos/categorias-proveedor/", include("apps.el_catalogo.urls_categorias_proveedor")),
     path("", include("apps.checador_admin.urls")),
     # Para que la sidebar compartida pueda hacer `{% url 'tesoreria:...' %}`
     # incluso bajo el urlconf de Gerencia en tests, montamos la app a un

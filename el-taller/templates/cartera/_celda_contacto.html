@@ -1,0 +1,6 @@
+{% comment %}Una celda de contacto que se guarda sola (Buzón #147).
+Params: c (ClienteContacto), campo, valor, etiqueta, tipo, clase.{% endcomment %}
+<input type="{{ tipo|default:'text' }}" name="valor" value="{{ valor }}" placeholder="{{ etiqueta }}" aria-label="{{ etiqueta }}"
+       hx-post="{% url 'cartera-cliente-celda' cliente.pk %}" hx-trigger="change" hx-vals='{"campo": "{{ campo }}", "contacto": "{{ c.pk }}"}' hx-swap="none"
+       hx-on::response-error="this.setCustomValidity(event.detail.xhr.responseText); this.reportValidity()" oninput="this.setCustomValidity('')"
+       class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 hover:border-gray-300 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:hover:border-gray-700 {{ clase }}">

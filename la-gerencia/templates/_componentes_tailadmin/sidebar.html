@@ -153,6 +153,12 @@
             Tipos del Buzón
         </a>
         {% endif %}
+        {% if request.user|puede:"catalogo.gestionar_categorias" %}
+        <a href="{% url 'catalogo-categorias-proveedor' %}" class="menu-item {% if '/catalogos/categorias-proveedor' in request.path %}menu-item-active{% else %}menu-item-inactive{% endif %}">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h7l9 9-7 7-9-9V4Z" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/></svg>
+            Categorías de proveedor
+        </a>
+        {% endif %}
 
         {% if request.user|puede:"checador.configurar_horarios" %}
         <a href="{% url 'checador-admin-horarios' %}" class="menu-item {% if '/catalogos/horarios' in request.path %}menu-item-active{% else %}menu-item-inactive{% endif %}">

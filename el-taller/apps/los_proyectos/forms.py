@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from apps.cotizaciones.models import Cotizacion
 from apps.el_catalogo.models import Proveedor, Servicio, Variacion
+from apps.el_catalogo.widgets import SelectProveedorBuscable
 from apps.la_cartera.models import Cliente
 from apps.los_proyectos.models import (
     ESTADOS_PROYECTO,
@@ -224,6 +225,7 @@ class ProyectoProductoForm(forms.ModelForm):
     # S-LC-Proyecto-Render-V1: proveedor principal del producto.
     proveedor = forms.ModelChoiceField(
         queryset=Proveedor.objects.filter(activo=True).order_by("razon_social"),
+        widget=SelectProveedorBuscable,
         required=False,
         empty_label="— Proveedor —",
         label="Proveedor",
@@ -630,6 +632,7 @@ class ProyectoProveedorForm(FechaHoraMixin, forms.ModelForm):
     pares_fecha_hora = (("compromiso", "Fecha de compromiso"),)
     proveedor = forms.ModelChoiceField(
         queryset=Proveedor.objects.filter(activo=True).order_by("razon_social"),
+        widget=SelectProveedorBuscable,
         label="Proveedor",
     )
 

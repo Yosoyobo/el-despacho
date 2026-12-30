@@ -1,0 +1,11 @@
+{% comment %}La foto en el ALTA de un producto (Buzón #146). El producto aún no
+existe, así que `data-img-local` deja el archivo en el formulario y viaja con el
+«Guardar» (ver `imagen_pegar.js`); el <form> tiene que ser multipart.{% endcomment %}
+<div data-img-slot data-img-local tabindex="0"
+     class="rounded-xl border-2 border-dashed border-gray-300 p-4 text-center outline-none focus:border-brand-400 dark:border-gray-700">
+    <img data-img-preview alt="" class="mx-auto mb-2 hidden max-h-40 rounded-lg object-contain">
+    <p data-img-hint class="text-xs text-gray-500 dark:text-gray-400">Pega una captura (Ctrl/Cmd+V) o elige un archivo.</p>
+    <input type="file" name="imagen" accept="image/*" data-img-file class="hidden" aria-label="Imagen del producto">
+    <button type="button" data-img-elegir class="btn-secundario mt-2 text-xs">Elegir archivo</button>
+    <p data-img-estado class="mt-1 text-xs{% if repetir_imagen %} text-warning-700 dark:text-warning-300{% endif %}">{% if repetir_imagen %}El producto no se guardó: vuelve a poner la foto.{% endif %}</p>
+</div>

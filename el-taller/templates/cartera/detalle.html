@@ -8,7 +8,15 @@
 
 <div class="mb-4 flex flex-wrap items-center gap-2">
     {% if not cliente.activo %}<span class="badge badge-gray">Archivado</span>{% endif %}
+    {% if puede_editar %}
+    <select name="valor" aria-label="Estado del cliente" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-post="{% url 'cartera-cliente-celda' cliente.pk %}" hx-trigger="change" hx-vals='{"campo": "estado"}' hx-swap="none"
+            class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 focus:border-brand-400 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+        {% for valor, etiqueta in estados_cliente %}<option value="{{ valor }}"{% if cliente.estado == valor %} selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+    </select>
+    {% else %}
     <span class="badge {% if cliente.estado == 'activo' %}badge-success{% elif cliente.estado == 'prospecto' %}badge-blue{% else %}badge-gray{% endif %}">{{ cliente.get_estado_display }}</span>
+    {% endif %}
     {% comment %}LC 2026-07-26 (Oscar, ronda 3): la pastilla de color con el slug
     se quitó de aquí — la referencia `$slug` vive en el recuadro «Identificación»
     del costado, que es donde se busca.{% endcomment %}
@@ -42,10 +50,17 @@ del plegable o no se pliega (y no avisa). Candado en
 `tests/taller/test_producto_sep28.py`.{% endcomment %}
 <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
     <div class="space-y-6 xl:col-span-2">
-        {% if cliente.notas %}
+        {% if cliente.notas or puede_editar %}
         <section class="rounded-2xl border border-warning-200 bg-warning-25 p-5 dark:border-warning-500/30 dark:bg-warning-500/5">
             <h2 class="text-xs font-medium uppercase tracking-wider text-warning-700 dark:text-warning-400">Notas internas</h2>
+            {% if puede_editar %}
+            <textarea name="valor" rows="3" data-referencias="1" aria-label="Notas internas" placeholder="Escribe aquí; se guarda al salir del campo."
+                      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                      hx-post="{% url 'cartera-cliente-celda' cliente.pk %}" hx-trigger="change" hx-vals='{"campo": "notas"}' hx-swap="none"
+                      class="mt-3 w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm text-gray-700 hover:border-warning-300 focus:border-brand-400 focus:outline-none dark:text-gray-200">{{ cliente.notas }}</textarea>
+            {% else %}
             <p class="mt-3 whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-200">{{ cliente.notas }}</p>
+            {% endif %}
         </section>
         {% endif %}
 
@@ -187,13 +202,21 @@ del plegable o no se pliega (y no avisa). Candado en
         {# Contacto(s) — varias personas. #}
         <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
             <h3 class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">Contacto</h3>
-            <ul class="mt-3 space-y-3">
+            <ul class="mt-3 space-y-3" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
                 {% for c in contactos %}
                 <li class="{% if not forloop.first %}border-t border-gray-100 pt-3 dark:border-gray-800{% endif %}">
+                    {% if puede_editar %}
+                    {% if c.principal %}<span class="badge badge-brand mb-1">principal</span>{% endif %}
+                    {% include "cartera/_celda_contacto.html" with campo="nombre" valor=c.nombre etiqueta="Nombre" clase="text-sm font-medium text-gray-900 dark:text-gray-100" %}
+                    {% include "cartera/_celda_contacto.html" with campo="puesto" valor=c.puesto etiqueta="Puesto" clase="text-xs text-gray-500 dark:text-gray-400" %}
+                    {% include "cartera/_celda_contacto.html" with campo="email" valor=c.email etiqueta="Correo" tipo="email" clase="text-sm text-gray-600 dark:text-gray-300" %}
+                    {% include "cartera/_celda_contacto.html" with campo="telefono" valor=c.telefono etiqueta="Teléfono" tipo="tel" clase="text-sm text-gray-600 dark:text-gray-300" %}
+                    {% else %}
                     <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ c.nombre }}{% if c.principal %} <span class="badge badge-brand ml-1">principal</span>{% endif %}</p>
                     {% if c.puesto %}<p class="text-xs text-gray-500 dark:text-gray-400">{{ c.puesto }}</p>{% endif %}
                     {% if c.email %}<p class="text-sm text-gray-600 dark:text-gray-300">{{ c.email }}</p>{% endif %}
                     {% if c.telefono %}<p class="text-sm text-gray-600 dark:text-gray-300">{{ c.telefono }}</p>{% endif %}
+                    {% endif %}
                 </li>
                 {% empty %}
                 <li class="text-sm text-gray-400 dark:text-gray-500">Sin contactos.</li>

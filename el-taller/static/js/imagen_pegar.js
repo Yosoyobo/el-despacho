@@ -22,6 +22,10 @@
  * postea nada, se apunta en un campo oculto y se aplica al «Guardar producto».
  * Si el usuario se sale sin guardar, la foto sigue ahí (Oscar 2026-07-26).
  *
+ * En el ALTA del producto (Buzón #146) todavía no hay a dónde subir: con
+ * `data-img-local` el archivo se queda en su `[data-img-file]` y viaja con el
+ * formulario.
+ *
  * Contrato del recuadro:
  *
  *   <div data-img-slot data-url="/…/imagen" [data-img-compartida]
@@ -117,6 +121,12 @@
   // Quitar (tecla Delete): desliga la foto. El archivo se queda en Drive a
   // propósito — puede estar congelado en una cotización ya enviada.
   function quitar(slot) {
+    if (slot.hasAttribute("data-img-local")) {
+      slot.querySelector("[data-img-file]").value = "";
+      despintar(slot);
+      estado(slot, "");
+      return;
+    }
     var url = slot.getAttribute("data-url");
     if (!url || !tieneImagen(slot)) return;
     // Si la que se ve es la del CATÁLOGO (heredada), quitarla afecta a todos los
@@ -162,10 +172,21 @@
 
   function subir(slot, blob) {
     if (!blob) return;
+    var local = slot.hasAttribute("data-img-local");
     var url = slot.getAttribute("data-url");
-    if (!url) return;
+    if (!url && !local) return;
     if (blob.size > MAX_BYTES) {
+      if (local) quitar(slot);  // que no viaje con el formulario
       estado(slot, "La imagen supera 25 MB.", true);
+      return;
+    }
+    if (local) {
+      var dt = new DataTransfer();
+      dt.items.add(blob);
+      slot.querySelector("[data-img-file]").files = dt.files;
+      pintar(slot, URL.createObjectURL(blob));
+      estado(slot, "Se guarda junto con el producto.");
+      marcarSucio(slot);
       return;
     }
     // Una foto nueva cancela el borrado pendiente del modo diferido.

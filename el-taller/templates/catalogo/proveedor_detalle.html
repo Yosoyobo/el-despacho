@@ -15,6 +15,19 @@
     <button type="submit" form="form-proveedor" class="btn-primario">Guardar</button>
 </div>
 
+{% if editar_inline %}
+{% comment %}Buzón #145: la misma tabla editable del catálogo. Va FUERA del form
+de autoguardado: sus celdas guardan el producto, no el proveedor.{% endcomment %}
+<section class="mb-6">
+    <div class="mb-3 flex items-center justify-between gap-2">
+        <h2 class="text-theme-xl font-medium text-gray-900 dark:text-gray-100">Productos que surte</h2>
+        <a href="{{ request.path }}" class="btn-secundario text-sm">Salir de edición</a>
+    </div>
+    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">✎ Edición rápida activa — cada celda se guarda sola al salir del campo.</p>
+    {% include "_componentes_tailadmin/_tabla_datos.html" with cabeceras=cabeceras_catalogo filas_template="catalogo/_filas_editable.html" sin_scroll_vertical=True %}
+</section>
+{% endif %}
+
 {% comment %}Main (2col) = qué surte + productos + proyectos; sidebar (1col) = datos.
 Oscar 2026-07-25: «¿Qué surte?» se subió a la columna grande (es lo primero que
 se consulta de un proveedor). Para que siga dentro del autoguardado, el <form>
@@ -38,12 +51,16 @@ llevan sus propios <form> y no se pueden anidar.{% endcomment %}
             </div>
         </section>
 
+        {% if not editar_inline %}
         {# ── Productos que surte (clic → editar el producto) ── #}
         <section>
             <div class="mb-3 flex items-center justify-between gap-2">
                 <h2 class="text-theme-xl font-medium text-gray-900 dark:text-gray-100">Productos que surte</h2>
                 {% if puede_gestionar_servicios %}
-                <a href="{% url 'catalogo-proveedor-servicios' proveedor.pk %}" class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">Editar lista →</a>
+                <span class="flex flex-wrap items-center justify-end gap-3">
+                    {% if servicios %}<a href="?editar=1" class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">✎ Edición rápida</a>{% endif %}
+                    <a href="{% url 'catalogo-proveedor-servicios' proveedor.pk %}" class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">Editar lista →</a>
+                </span>
                 {% endif %}
             </div>
             <div class="ta-card">
@@ -64,6 +81,7 @@ llevan sus propios <form> y no se pueden anidar.{% endcomment %}
             {% endif %}
             </div>
         </section>
+        {% endif %}
 
         {# ── Historial completo de proyectos (Oscar 2026-07-25) ── #}
         <section>

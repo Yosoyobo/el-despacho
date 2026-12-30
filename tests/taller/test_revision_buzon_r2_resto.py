@@ -73,8 +73,8 @@ def test_producto_modal_get_htmx(client, usuario_factory):
     cuerpo = resp.content.decode()
     assert "data-modal-producto" in cuerpo
     assert "Nuevo producto" in cuerpo
-    # La imagen no se sube en alta: se avisa que va al editar.
-    assert "al editarlo" in cuerpo
+    # Buzón #146: la foto se pone desde el alta.
+    assert "data-img-local" in cuerpo
 
 
 def test_producto_modal_post_htmx_crea(client, usuario_factory):

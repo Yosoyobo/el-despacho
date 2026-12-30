@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
+from apps.el_catalogo.widgets import SelectProveedorBuscable
 from django import forms
 from django.utils.text import slugify
 
@@ -246,6 +247,7 @@ class EgresoForm(forms.ModelForm):
         widgets = {
             "fecha": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "descripcion": forms.TextInput(attrs={"maxlength": 300}),
+            "proveedor": SelectProveedorBuscable,
         }
 
     def __init__(self, *args, **kwargs):

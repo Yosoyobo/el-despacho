@@ -2,8 +2,11 @@
 {% block title %}Editar categoría de proveedor{% endblock %}
 {% block contenido %}
 {% load forms_helpers %}
-{% breadcrumb_items "Productos" "/catalogo/" "Proveedores" "/catalogo/proveedores/" "Categorías" "/catalogo/categorias-proveedor/" categoria.nombre as breadcrumb_items %}
-{% include "_componentes_tailadmin/_page_header.html" with titulo="Editar «"|add:categoria.nombre|add:"»" subtitulo="El color se aplica a todas sus subcategorías." breadcrumb_items=breadcrumb_items back_url="/catalogo/categorias-proveedor/" back_label="Categorías" %}
+{% comment %}La comparten El Taller y La Gerencia (Buzón #152). La lista de
+proveedores sólo existe en El Taller: en La Gerencia esos tramos salen sin enlace.{% endcomment %}
+{% url 'catalogo-lista' as url_productos %}{% url 'catalogo-proveedores' as url_proveedores %}{% url 'catalogo-categorias-proveedor' as url_categorias %}
+{% breadcrumb_items "Productos" url_productos "Proveedores" url_proveedores "Categorías" url_categorias categoria.nombre as breadcrumb_items %}
+{% include "_componentes_tailadmin/_page_header.html" with titulo="Editar «"|add:categoria.nombre|add:"»" subtitulo="El color se aplica a todas sus subcategorías." breadcrumb_items=breadcrumb_items back_url=url_categorias back_label="Categorías" %}
 
 <form method="post" class="max-w-3xl">
     {% csrf_token %}

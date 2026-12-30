@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == "editar" %}Editar subcategoría{% else %}Nueva subcategoría{% endif %} — Proveedores{% endblock %}
+{% block contenido %}
+{% load forms_helpers %}
+{% comment %}La comparten El Taller y La Gerencia (Buzón #152). La lista de
+proveedores sólo existe en El Taller: en La Gerencia esos tramos salen sin enlace.{% endcomment %}
+{% url 'catalogo-lista' as url_productos %}{% url 'catalogo-proveedores' as url_proveedores %}{% url 'catalogo-categorias-proveedor' as url_categorias %}
+{% breadcrumb_items "Productos" url_productos "Proveedores" url_proveedores "Categorías" url_categorias "Subcategoría" as breadcrumb_items %}
+{% if modo == "editar" %}{% include "_componentes_tailadmin/_page_header.html" with titulo="Editar «"|add:subcategoria.nombre|add:"»" subtitulo="Cada subcategoría pertenece a una de las 6 categorías principales y hereda su color." breadcrumb_items=breadcrumb_items back_url=url_categorias back_label="Categorías" %}{% else %}{% include "_componentes_tailadmin/_page_header.html" with titulo="Nueva subcategoría" subtitulo="Cada subcategoría pertenece a una de las 6 categorías principales y hereda su color." breadcrumb_items=breadcrumb_items back_url=url_categorias back_label="Categorías" %}{% endif %}
+
+<form method="post" class="max-w-2xl">
+    {% csrf_token %}
+    <section class="campo-form rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
+        <div class="space-y-5">
+            {% for f in form %}
+                {% include "_componentes_tailadmin/_form_campo.html" with campo=f %}
+            {% endfor %}
+        </div>
+    </section>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <a href="{% url 'catalogo-categorias-proveedor' %}" class="btn-secundario">Cancelar</a>
+        <button type="submit" class="btn-primario">{% if modo == "editar" %}Guardar cambios{% else %}Crear subcategoría{% endif %}</button>
+    </div>
+</form>
+{% endblock %}

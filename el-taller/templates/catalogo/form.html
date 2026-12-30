@@ -71,7 +71,7 @@ media query de `input.css`. Un recuadro con un error de validación nace abierto
 Contrato `data-movil-plegable` / `-asa` / `-cuerpo`; el cuerpo es HIJO DIRECTO
 del plegable. Candado en `tests/taller/test_producto_sep28.py`. La calculadora
 no se pliega: es herramienta de trabajo y ya se esconde sola si no aplica.{% endcomment %}
-<form id="producto-form" method="post" data-avisar-cambios class="campo-form grid grid-cols-1 gap-6 xl:grid-cols-3">
+<form id="producto-form" method="post"{% if modo == 'nuevo' %} enctype="multipart/form-data"{% endif %} data-avisar-cambios class="campo-form grid grid-cols-1 gap-6 xl:grid-cols-3">
     {% csrf_token %}
     {% include "edicion/_testigo.html" %}
 
@@ -153,7 +153,7 @@ no se pliega: es herramienta de trabajo y ya se esconde sola si no aplica.{% end
                 <p data-img-estado class="mt-1 text-xs"></p>
             </div>
             {% else %}
-            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Guarda el producto primero; luego podrás pegar o subir su imagen.</p>
+            <div class="mt-3">{% include "catalogo/_imagen_alta.html" %}</div>
             {% endif %}
             </div>
         </section>

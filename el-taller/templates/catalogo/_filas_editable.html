@@ -64,11 +64,12 @@ hx-swap=none). El margen se recalcula en el cliente. CSRF va en hx-headers del
         if (!span || !precioEl) return;
         var costo = parseFloat(costoEl && costoEl.value) || 0;
         var precio = parseFloat(precioEl.value) || 0;
-        var m = precio > 0 ? (precio - costo) / precio * 100 : 0;
+        // Markup sobre el costo: lo mismo que `Servicio.margen_porcentaje`.
+        var m = costo > 0 ? (precio - costo) / costo * 100 : 0;
         span.textContent = m.toFixed(1) + '%';
-        span.className = 'text-sm tabular-nums ' + (m >= 50
+        span.className = 'text-sm tabular-nums ' + (m >= 100
             ? 'text-success-600 dark:text-success-400'
-            : (m >= 20 ? 'text-warning-600 dark:text-warning-400' : 'text-error-600 dark:text-error-400'));
+            : (m >= 50 ? 'text-warning-600 dark:text-warning-400' : 'text-error-600 dark:text-error-400'));
     }
     document.addEventListener('input', function (e) {
         if (e.target.matches && e.target.matches('[data-celda-num]')) recalc(e.target);
