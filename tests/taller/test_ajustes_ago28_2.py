@@ -306,8 +306,10 @@ def test_una_tarea_archivada_no_sale_en_la_tarjeta(client, entorno):
     Tarea.objects.create(proyecto=entorno["proyecto"], producto=entorno["linea"],
                          titulo="Ya archivada", archivada=True, creado_por=entorno["admin"])
     client.force_login(entorno["admin"])
-    assert "Ya archivada" not in client.get(
-        f"/proyectos/{entorno['proyecto'].pk}/").content.decode()
+    html = client.get(f"/proyectos/{entorno['proyecto'].pk}/").content.decode()
+    # Una sola vez: en «Archivadas» del panel de Tareas (#154), no en la tarjeta.
+    assert html.count("Ya archivada") == 1
+    assert html.index("📦 Archivadas (1)") < html.index("Ya archivada")
 
 
 def test_las_tareas_de_todas_las_tarjetas_salen_en_UNA_consulta(
@@ -574,6 +576,7 @@ def _controles_con_vals_y_params(ruta: Path):
     TPL_CARD,
     TPL_TAREAS,
     Path("el-taller/templates/proyectos/_tareas_panel.html"),
+    Path("el-taller/templates/proyectos/_tarea_fila.html"),
     Path("el-taller/templates/proyectos/_proveedores_panel.html"),
 ])
 def test_ningun_control_mezcla_hx_params_none_con_hx_vals(ruta):
@@ -588,7 +591,7 @@ def test_ningun_control_mezcla_hx_params_none_con_hx_vals(ruta):
 
 
 def test_el_selector_de_estado_de_tareas_conserva_su_parametro():
-    src = Path("el-taller/templates/proyectos/_tareas_panel.html").read_text(encoding="utf-8")
+    src = Path("el-taller/templates/proyectos/_tarea_fila.html").read_text(encoding="utf-8")
     assert 'hx-params="estado"' in src
 
 
