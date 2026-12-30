@@ -965,7 +965,7 @@ def proveedores_lista(request):
     acota los proveedores. La búsqueda y los resultados salen en el mismo
     formato de tarjetas.
     """
-    from apps.los_proyectos.models import Proyecto
+    from apps.los_proyectos.models import ProyectoProducto
 
     if (r := _gate(request, "ver_nombres")) is not None:
         return r
@@ -1006,8 +1006,15 @@ def proveedores_lista(request):
             "productos_proyecto__proyecto__nombre",
         ))
     qs = qs.distinct().order_by("razon_social").prefetch_related(
-        "servicios__categoria", "subcategorias__categoria",
+        "servicios", "subcategorias__categoria",
     )
+
+    # Buzón #152: los proyectos de TODOS en una consulta, no una por tarjeta.
+    estados_por_prov: dict[int, dict[int, str]] = {}
+    for prov_id, proy_id, estado in ProyectoProducto.objects.filter(
+        proveedor__in=[p.pk for p in qs],
+    ).values_list("proveedor_id", "proyecto_id", "proyecto__estado"):
+        estados_por_prov.setdefault(prov_id, {})[proy_id] = estado
 
     # ── Arma una tarjeta por proveedor (subcategorías + stats) ──
     # Las subcategorías (con su color heredado) se leen en el template desde
@@ -1016,11 +1023,7 @@ def proveedores_lista(request):
     for prov in qs:
         productos = sum(1 for s in prov.servicios.all() if s.activo)
         # Proyectos ligados vía ProyectoProducto.proveedor (proveedor principal).
-        estados = list(
-            Proyecto.objects.filter(productos__proveedor=prov)
-            .distinct()
-            .values_list("estado", flat=True)
-        )
+        estados = estados_por_prov.get(prov.pk, {}).values()
         ubic = next((ln.strip() for ln in (prov.direccion or "").splitlines() if ln.strip()), "")
         tarjetas.append({
             "obj": prov,

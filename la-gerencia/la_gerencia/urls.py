@@ -53,6 +53,8 @@ urlpatterns = [
     path("catalogos/", include("apps.motivos_cancelacion.urls")),
     path("catalogos/", include("apps.estados_buzon.urls")),
     path("catalogos/", include("apps.tipos_buzon.urls")),
+    # Buzón #152: las mismas pantallas de El Taller (permiso `catalogo.gestionar_categorias`).
+    path("catalogos/categorias-proveedor/", include("apps.el_catalogo.urls_categorias_proveedor")),
     path("", include("apps.checador_admin.urls")),
     path("site/", include("apps.el_site.urls")),
     path("chalanes/", include("apps.los_chalanes.urls", namespace="los_chalanes")),

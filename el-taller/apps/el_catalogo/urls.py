@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -24,11 +24,7 @@ urlpatterns = [
     path("categorias/<int:pk>/editar", views.categoria_editar, name="catalogo-categoria-editar"),
     path("categorias/<int:pk>/borrar", views.categoria_borrar, name="catalogo-categoria-borrar"),
     # LC 2026-07: categorías CORE de proveedor (6, editables — color heredado por subcategorías)
-    path("categorias-proveedor/", views.categorias_proveedor_lista, name="catalogo-categorias-proveedor"),
-    path("categorias-proveedor/<int:pk>/editar", views.categoria_proveedor_editar, name="catalogo-categoria-proveedor-editar"),
-    # LC #164: CRUD de las 19 subcategorías de proveedor.
-    path("categorias-proveedor/subcategorias/nueva", views.subcategoria_proveedor_nueva, name="catalogo-subcategoria-proveedor-nueva"),
-    path("categorias-proveedor/subcategorias/<int:pk>/editar", views.subcategoria_proveedor_editar, name="catalogo-subcategoria-proveedor-editar"),
+    path("categorias-proveedor/", include("apps.el_catalogo.urls_categorias_proveedor")),
     # S-LC-Feedback-V2: quick-create de Servicio desde el form de Proyecto
     path("quick-create/", views.servicio_quick_create, name="catalogo-quick-create"),
     # S-LC-Feedback-V3: CRM de proveedores
