@@ -16,7 +16,8 @@ APPS = ("el-taller", "la-gerencia", "la-recepcion")
 # Huella de los archivos tal como los publica npm. Subir de versión = cambiarla.
 HUELLAS = {
     "htmx/htmx.min.js": "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717",  # 2.0.11
-    "apexcharts/apexcharts.min.js": "248935c170984afa7bf7b34688b6e75e6396e76ae3c76b1318da4818059c2db7",  # 8.3.1
+    # 3.54.1 es MIT. La 8 tiene licencia de pago según ingresos: no subir (Oscar, 2026-12-30).
+    "apexcharts/apexcharts.min.js": "56fb1229fe77c8cc66f31ea125bea9ed37a3840c97b66a23e44c851cff717b2b",
     "leaflet/leaflet.js": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",  # 1.9.4
 }
 
