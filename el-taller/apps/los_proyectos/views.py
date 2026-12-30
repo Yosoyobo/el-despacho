@@ -1231,14 +1231,32 @@ def duplicar(request, pk):
     if not puede_crear_proyecto(request.user):
         return HttpResponseForbidden("Sin permiso para crear proyectos.")
     es_htmx = request.headers.get("HX-Request") == "true"
+    # Las versiones se ofrecen a quien puede abrir sus pestañas (`productos_version`).
+    versiones = proyecto.cotizaciones.none()
+    if puede_editar_proyecto(request.user, proyecto):
+        versiones = proyecto.cotizaciones.filter(
+            version__gt=0, productos_version__isnull=False).distinct().order_by("-version")
     if request.method == "POST":
         from .services_duplicar import duplicar_proyecto
         nombre = (request.POST.get("nombre") or "").strip() or f"Copia de {proyecto.nombre}"
-        nuevo = duplicar_proyecto(proyecto, nombre=nombre, actor=request.user)
+        elegida = request.POST.get("version") or "actual"
+        version = None
+        if elegida != "actual":
+            version = versiones.filter(pk=elegida).first() if elegida.isdecimal() else None
+            if version is None:
+                raise Http404("Esa versión no es de este proyecto.")
+        nuevo = duplicar_proyecto(proyecto, nombre=nombre, actor=request.user, version=version)
+        if version is not None:
+            faltan = version.productos_version.count() - nuevo.productos.count()
+            if faltan:
+                messages.warning(
+                    request, f"{faltan} producto(s) de la {version.version_label} ya no "
+                    "existen en el catálogo y no se copiaron.")
         messages.success(request, f"Proyecto duplicado como {nuevo.codigo} · {nuevo.nombre}.")
         destino = reverse("proyectos-detalle", args=[nuevo.pk])
         return HttpResponse(status=204, headers={"HX-Redirect": destino}) if es_htmx else redirect(destino)
-    return render(request, "proyectos/_modal_duplicar.html", {"proyecto": proyecto})
+    return render(request, "proyectos/_modal_duplicar.html",
+                  {"proyecto": proyecto, "versiones": versiones})
 
 
 @login_required

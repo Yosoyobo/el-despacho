@@ -23,8 +23,12 @@ from .models.venta import ProyectoProductoVenta
 
 
 @transaction.atomic
-def duplicar_proyecto(origen: Proyecto, *, nombre: str, actor) -> Proyecto:
-    """Crea y devuelve el proyecto duplicado. `nombre` es obligatorio."""
+def duplicar_proyecto(origen: Proyecto, *, nombre: str, actor, version=None) -> Proyecto:
+    """Crea y devuelve el proyecto duplicado. `nombre` es obligatorio.
+
+    `version` es la cotización de `origen` cuya foto de productos se copia; sin
+    ella se copian los productos actuales.
+    """
     nombre = (nombre or "").strip() or f"Copia de {origen.nombre}"
     nuevo = Proyecto.objects.create(
         nombre=nombre[:200],
@@ -39,7 +43,13 @@ def duplicar_proyecto(origen: Proyecto, *, nombre: str, actor) -> Proyecto:
         creado_por=actor if getattr(actor, "is_authenticated", False) else None,
         # Dinero NO se hereda: montos facturado/cobrado quedan en su default 0.
     )
-    for pp in origen.productos.all().prefetch_related("procesos", "escalas", "ventas"):
+    if version is not None:
+        from .services_version import restaurar_en_edicion
+        restaurar_en_edicion(version, actor, proyecto=nuevo)
+        lineas = ()
+    else:
+        lineas = origen.productos.all().prefetch_related("procesos", "escalas", "ventas")
+    for pp in lineas:
         nueva_linea = ProyectoProducto.objects.create(
             proyecto=nuevo,
             servicio_id=pp.servicio_id,
