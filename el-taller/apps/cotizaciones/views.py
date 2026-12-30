@@ -470,8 +470,15 @@ def detalle(request, pk):
         'title="Abre el documento al instante en una pestaña nueva.">👁 Ver</a>',
         reverse("cotizaciones:ver", args=[cot.pk]),
     ))
+    # #144: los dos los atiende `_descarga_pdf.html` en esta misma página (la
+    # pantalla no se congela mientras se arma). Sin JS, el enlace baja como siempre.
     acciones_html.append(format_html(
-        '<a href="{}" class="btn-secundario" '
+        '<button type="button" data-pdf-cot="ver" class="btn-secundario" '
+        'title="{}">📄 Ver PDF</button>',
+        "Arma el PDF y lo muestra aquí mismo, sin bajarlo.",
+    ))
+    acciones_html.append(format_html(
+        '<a href="{}" data-pdf-cot="bajar" class="btn-secundario" '
         'title="Genera y descarga el PDF con el formato de Learning Center.">⬇ Descargar PDF</a>',
         reverse("cotizaciones:pdf", args=[cot.pk]),
     ))
@@ -569,6 +576,9 @@ def detalle(request, pk):
         "puede_duplicar": puede_duplicar,
         # Semáforo de estatus arriba del título (LC 2026-08-23).
         "semaforo": _ctx_semaforo(cot, request.user),
+        "bajar_cot": {"pk": cot.pk, "url": reverse("cotizaciones:pdf", args=[cot.pk]),
+                      "nombre": f"{services.nombre_archivo(cot)}.pdf",
+                      "version": cot.version_label},
         # Sep28: el recuadro «Anexos» (fichas técnicas al final del PDF).
         **{k: v for k, v in _ctx_anexos(request, cot).items() if k != "cot"},
     })

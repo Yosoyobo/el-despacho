@@ -28,6 +28,8 @@ cotización baja a subtítulo (decisión Oscar: nombre > código, siempre).{% en
     {% if cot.proyecto %}<a href="{% url 'proyectos-detalle' cot.proyecto.pk %}" class="badge badge-gray hover:text-brand-600 dark:hover:text-brand-400">{{ cot.proyecto.nombre|default:cot.proyecto.codigo }}</a>{% endif %}
 </div>
 
+{% include "proyectos/_descarga_pdf.html" with manual=True %}
+
 <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
     <div class="space-y-6 xl:col-span-2">
         {% comment %}Encabezado centrado del PDF. Va HASTA ARRIBA de la columna
