@@ -153,7 +153,7 @@ COMANDOS_DICTADO: list[dict] = [
         "tipo": "registrar_ingreso",
         "titulo": "Registrar ingreso",
         "ejemplo": "Registra un ingreso de $5,000 de $noko-devs por #lc-0001.",
-        "payload": "monto, descripcion, cliente_slug?, proyecto_slug?, metodo?, fecha?",
+        "payload": "monto, descripcion, cliente_slug?, proyecto_slug?, metodo?, fecha?, regimen_fiscal? (iva|honorarios|exento)",
         "gating": "finanzas",
     },
     # LC 2026-07-25 (Oscar): el Chalán también EDITA/SOBREESCRIBE lo capturado.

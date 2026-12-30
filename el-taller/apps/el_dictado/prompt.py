@@ -204,7 +204,8 @@ PAYLOADS:
 - asignar_usuario_proyecto: {proyecto_slug, usuario_slug, rol_en_proyecto?}
 - crear_recado: {destinatarios_slugs: [...], cuerpo}
 - crear_mensaje_buzon: {tipo: 'sugerencia'|'problema'|'otro', asunto, cuerpo, prioridad? (entero 0-10, default 5; 10 = más urgente)}
-- registrar_ingreso: {monto, descripcion, cliente_slug?, proyecto_slug?, metodo?, fecha?}
+- registrar_ingreso: {monto, descripcion, cliente_slug?, proyecto_slug?, metodo?, fecha?, regimen_fiscal? ∈ iva|honorarios|exento}
+  (`monto` = lo que realmente entró, ya con impuestos. `regimen_fiscal` SOLO si lo dicen: «sin IVA» = exento, «con retenciones»/RESICO = honorarios; si no, se toma el del proyecto)
 - actualizar_ingreso: {codigo, campos: {descripcion?, fecha?, metodo?, cliente_slug?, proyecto_slug?}}
 - actualizar_egreso: {codigo, campos: {descripcion?, fecha?, metodo?, estado_pago?, centro_de_costo_slug?, proveedor?, proyecto_slug?, solicitado_por_slug?}}
   (el MONTO de un ingreso/egreso NO se puede editar: su asiento contable ya está
