@@ -20,8 +20,19 @@ D = Decimal
 
 
 @pytest.fixture(autouse=True)
-def _centros(db):
+def _centros(db, monkeypatch):
     """`transaction=True` vacía las tablas sembradas por migración."""
+    from django.core.handlers.wsgi import WSGIHandler
+
+    # Una petición a la vez: todas comparten la conexión SQLite en memoria, y dos
+    # simultáneas pueden trabarse para siempre (GIL contra el candado de SQLite).
+    original, turno = WSGIHandler.get_response, threading.RLock()
+
+    def de_una_en_una(self, request):
+        with turno:
+            return original(self, request)
+    monkeypatch.setattr(WSGIHandler, "get_response", de_una_en_una)
+
     from apps.tesoreria.models import CentroDeCosto
     CentroDeCosto.objects.get_or_create(
         slug="insumos-de-proyecto", defaults={"nombre": "Insumos de proyecto"})
