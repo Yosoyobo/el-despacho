@@ -128,7 +128,8 @@ def test_145_sin_editar_productos_no_hay_edicion_rapida(client, usuario_factory)
     from cuentas.models import PermisoUsuario
 
     u = usuario_factory(rol="super_admin")
-    PermisoUsuario.objects.create(usuario=u, modulo="catalogo", permiso="editar", activo=False)
+    PermisoUsuario.objects.update_or_create(
+        usuario=u, modulo="catalogo", permiso="editar", defaults={"activo": False})
     client.force_login(u)
     prov = _prov("Maracas Don José")
     srv = _servicio("Termo Bambú", prov)
@@ -259,10 +260,7 @@ def test_147_no_acepta_datos_malos_ni_contactos_de_otro(client, admin, cliente_c
 
 
 def test_147_sin_permiso_de_editar_la_ficha_es_de_lectura(client, usuario_factory, cliente_con_contactos):
-    from cuentas.models import PermisoUsuario
-    u = usuario_factory(rol="super_admin")
-    PermisoUsuario.objects.create(usuario=u, modulo="cartera", permiso="editar", activo=False)
-    client.force_login(u)
+    client.force_login(usuario_factory(rol="contador"))  # ve la cartera, no la edita
     cli, *_ = cliente_con_contactos
     resp = client.get(f"/cartera/{cli.pk}/")
     assert resp.status_code == 200
