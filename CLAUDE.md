@@ -382,7 +382,7 @@ ElDespacho/
 > decisiones durables, la deuda diseñada y los gotchas de cada sprint.
 > El cierre detallado por sesión sigue en `BITACORA.md`.
 
-**Estado al 2026-10-16:** producción en `VERSION 2026.10.06` (+ n8n 2.40.7 con MCP
+**Estado al 2026-12-30:** producción en `VERSION 2026.12.01` (+ n8n 2.40.7 con MCP
 nativo en el NUC, PR #111). Sprint de pendientes cerrado (3 deploys): pestañas,
 edición pisada y app Android (TWA) incluidas. Stack: apps + Postgres + Redis + El Mostrador +
 Gotenberg/OSRM/n8n/Paperless en el **NUC** (`/mnt/el-despacho`); **La Sede** es
@@ -394,6 +394,7 @@ renglones, el más viejo sale al entrar uno nuevo):
 
 | VERSION | Sprint | Qué |
 |---|---|---|
+| 2026.12.01 | S-Fixes-Dic26 | Alta de proveedor = `catalogo.crear` (`puede_crear_proveedor`); modales no se cierran al arrastrar texto; aviso visible cuando HTMX falla o la sesión venció; alias en pagos pendientes; modal de envío legible y veraz |
 | 2026.10.06 | S-Deps-Oct16 | Todo a las últimas versiones que pasan la suite: Django 6.1.2 (no LTS), gunicorn 26, psycopg 3.3, cryptography 50, Pillow 13, ApexCharts 8, htmx 2.0.11, Tailwind CLI 3.4.19, acciones de CI; sin migraciones |
 | 2026.10.05 | S-Ajustes-Oct14 | El producto de una tarjeta ya no cambia solo con el teclado (select `data-select-protegido`); egresos de proyecto NUNCA automáticos (+ `limpiar_egresos_automaticos`); pagos parciales a proveedor (`PagoGasto`); ingreso con RESICO, «lo que falta» y ligar a factura; «Generar vN y descargar PDF», «Atrás», ✨ Generar descripción; OT con proveedores de impresión y fecha larga; facturas con varios archivos; mapas OSM sin 403; URLs de notificación canónicas |
 | 2026.10.04 | S-Buzon-166 | El PDF de la cotización por correo se llama igual que la descarga (`nombre_archivo`); estados del Buzón al día |
@@ -403,7 +404,6 @@ renglones, el más viejo sale al entrar uno nuevo):
 | 2026.09.20 | S-Imprenta · 4 | Órdenes de compra a proveedores (app `compras`, permiso propio, El Testigo) con su PDF; portada de la cotización |
 | 2026.09.19 | S-KPIs-V2 · 2 | Constructor de KPIs en La Gerencia sobre el DSL v2 (entidades, porcentajes, duraciones, agrupar, comparar); KPIs custom con el permiso de su dato |
 | 2026.09.18 | S-Imprenta · 3 | Recibo de pago, estado de cuenta, remisión, orden de trabajo y reembolso en PDF (una vista `/documentos/<tipo>/<pk>/`, permiso del módulo); la vista previa filtra por permiso |
-| 2026.09.17 | S-KPIs-V2 · 1 | Ajustes → KPIs (catálogo, tableros por rol, metas por despacho/persona/cliente proporcionales con aviso); 45 KPIs nuevos; la foto diaria por fin guarda el dinero; `kpis.configurar` |
 
 **Trampas transversales que ya mordieron** (una línea c/u; el porqué en el historial):
 
@@ -411,6 +411,9 @@ renglones, el más viejo sale al entrar uno nuevo):
   sin pasar por el panel buscable: si su `change` copia datos (costo/proveedor del catálogo),
   pisa lo capturado. Los selects así llevan `data-select-protegido` (`form_widgets.js`, dual-copy).
   Probarlo en Chromium (`tests/taller/test_producto_select_no_cambia_solo_navegador.py`).
+- El `{% if %}` de un botón HTMX pregunta por el MISMO permiso que su vista (no por
+  `permisos_modulos.X`, que sólo es «ve el módulo»): un 403 en HTMX no pinta nada y parece clic muerto.
+- `#modal-slot` cierra por delegación en `body`: un `stopPropagation()` en el panel mata su ✕.
 - Mosaicos de OSM: Django manda `Referrer-Policy: same-origin` por defecto y OSM bloquea (403) a
   quien no manda `Referer`. Todo mapa pasa por `despachoTileLayer()` (`static/js/mapa_tiles.js`).
 

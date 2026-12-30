@@ -83,6 +83,6 @@
     {% endfor %}
 </div>
 {% else %}
-{% include "_componentes_tailadmin/_empty_state.html" with titulo="Sin proveedores" descripcion="No hay proveedores que coincidan con el filtro. Ajusta la búsqueda o agrega uno nuevo." icono="folder" cta_url="/catalogo/proveedores/nuevo" cta_label="+ Nuevo proveedor" cta_modal=True %}
+{% if puede_crear_prov %}{% include "_componentes_tailadmin/_empty_state.html" with titulo="Sin proveedores" descripcion="No hay proveedores que coincidan con el filtro. Ajusta la búsqueda o agrega uno nuevo." icono="folder" cta_url="/catalogo/proveedores/nuevo" cta_label="+ Nuevo proveedor" cta_modal=True %}{% else %}{% include "_componentes_tailadmin/_empty_state.html" with titulo="Sin proveedores" descripcion="No hay proveedores que coincidan con el filtro. Ajusta la búsqueda." icono="folder" %}{% endif %}
 {% endif %}
 {% endblock %}

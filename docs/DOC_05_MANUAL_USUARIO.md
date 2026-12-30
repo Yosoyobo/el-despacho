@@ -5,6 +5,28 @@
 
 ---
 
+## Novedades — Nuevo proveedor ya abre siempre, y las ventanas no se cierran solas (30 de diciembre de 2026)
+
+**«+ Nuevo proveedor» ya funciona para quien puede dar de alta productos.** A
+algunas personas el botón del Inicio no les hacía nada, y en la página de
+Proveedores ni siquiera les salía: el sistema pedía un permiso distinto al del
+botón. Ahora basta el permiso **Crear** del Catálogo. Y los botones de alta de
+cliente, producto y proveedor del Inicio sólo salen si puedes usarlos.
+
+**Las ventanas ya no se cierran al seleccionar texto.** Si marcabas el texto de un
+campo y soltabas el mouse afuera, la ventana se cerraba y perdías lo escrito. Ahora
+sólo se cierra si picas el fondo, la ✕ o la tecla Escape. La **✕** de las ventanas
+del Calendario, que no respondía, ya cierra.
+
+**Si algo falla, te lo dice.** Cuando un botón no puede completar su trabajo (sin
+internet, sin permiso o con la sesión vencida) sale un aviso arriba a la derecha.
+
+**Enviar una cotización por correo:** el campo del correo ya se lee bien en modo
+oscuro, y la ventana dice lo que de verdad hace: manda el correo con el PDF.
+
+**Lo que falta por pagar a proveedores** ahora muestra el nombre que le pusiste al
+producto en el proyecto, no el genérico del catálogo.
+
 ## Novedades — Actualizamos por dentro todo el sistema (16 de octubre de 2026)
 
 **El sistema se actualizó a sus versiones más recientes.** No cambia cómo trabajas:
@@ -6060,7 +6082,7 @@ El Chalán los consulta (y en el constructor, te llena el formulario).
 
 Lo primero que ves al entrar, ordenado de arriba hacia abajo:
 
-- **Acciones rápidas:** cinco botones grandes (uno por color) para crear lo más común sin perderte navegando — Nuevo proyecto, Nuevo producto, Nuevo proveedor, Nuevo ingreso, Nuevo egreso.
+- **Acciones rápidas:** botones grandes (uno por color) para crear lo más común sin perderte navegando — Nueva tarea, Nuevo cliente, Nuevo proyecto, Nuevo producto, Nuevo proveedor, Nuevo ingreso, Nuevo egreso. Sólo ves los que tus permisos te dejan usar.
 - **Tareas pendientes:** las tareas abiertas **de todo el equipo** (no sólo las tuyas), con su fecha y de quién es cada una; arriba el total. Picas el recuadro y te lleva a **Tareas**. Si tus permisos sólo alcanzan lo tuyo, sigues viendo sólo lo tuyo.
 - **Próximos eventos:** las siguientes entregas y tareas con fecha; cada una te lleva a su proyecto o a su tarea. **Nada de proyectos cancelados** — ni aquí ni en el calendario. Y de las **entregas de proyecto** sólo salen las de proyectos que ya van en serio: **de "En proceso de diseño" en adelante**. Uno por cotizar o esperando respuesta todavía no tiene compromiso real, así que no ocupa lugar (en la página del **Calendario** se siguen viendo todas).
 - **El Chalán (recuadro azul):** una caja de texto donde le reportas updates, le consultas finanzas, le pides crear proyectos o asignar pendientes (usa `@persona`, `#proyecto` y `$cliente`). Él te responde en el chat o te prepara las acciones a un clic de confirmar. Abajo, en un solo renglón, están el botón **📎** (adjuntar una foto al mensaje — un recibo, la muestra de un producto; solo aparece si el Chalán configurado sabe leer imágenes), **Resumir pendientes** y **Enviar** (manda lo que escribiste). El chat completo vive en «El Chalán», en el menú de la izquierda.
@@ -7026,7 +7048,9 @@ CRM de quién te surte. Razón social, contacto, email, teléfono, RFC, direcci�
 
 Si prefieres preguntarle a El Chalán: «háblame de Simil Cuero Plymouth» o «¿cuánto le debemos a Telas del Norte?» te devuelve la misma ficha en texto (el dinero, sólo si tienes permiso de finanzas).
 
-Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+ Nuevo proveedor", lo creas y queda marcado como pastilla. También hay un acceso directo "Nuevo proveedor" en el Dashboard.
+Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+ Nuevo proveedor", lo creas y queda marcado como pastilla. También hay un botón **"+ Nuevo proveedor"** en la página de Proveedores y otro en el Dashboard. Con El Chalán: «da de alta al proveedor Telas del Norte».
+
+**Quién puede qué.** Dar de alta un proveedor pide el permiso **Crear** del Catálogo (El Directorio → la persona → Permisos). Cambiar la ficha de uno que ya existe y administrar las categorías pide **Gestionar categorías**. Si no ves el botón, es que te falta el permiso: pídeselo a quien administra El Directorio.
 
 **Cambiar el proveedor principal (★) de un producto.** Al guardar, si hay
 proyectos abiertos que usan ese producto con el proveedor anterior, sin gasto
@@ -7286,6 +7310,9 @@ Propuestas comerciales para tus clientes.
 - Impuestos: marca los que aplican (IVA, retenciones)
 - Anticipo: porcentaje o monto fijo
 - Estados: Borrador → Enviada → Aprobada / Rechazada / Anulada
+- **Enviar por correo** manda el correo al cliente con el PDF adjunto y la deja como
+  enviada. Si la mandaste por WhatsApp o en mano, usa **«Ya la mandé por fuera»** en
+  el proyecto: la marca como enviada sin mandar correo.
 
 ### La lista de Cotizaciones
 
