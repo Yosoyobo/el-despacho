@@ -15,12 +15,13 @@
 
 {# Filtros #}
 <div class="mb-4 flex flex-wrap items-center gap-2">
-    <a href="?{% if solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if not estado_filtro %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Activas</a>
+    <a href="?{{ qs_agrupar }}{% if solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if not estado_filtro %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Activas</a>
     {% for slug, label in estados %}
-    <a href="?estado={{ slug }}{% if solo_mias %}&asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if estado_filtro == slug %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">{{ label }}</a>
+    <a href="?{{ qs_agrupar }}estado={{ slug }}{% if solo_mias %}&asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if estado_filtro == slug %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">{{ label }}</a>
     {% endfor %}
     <span class="mx-1 text-gray-300 dark:text-gray-700">·</span>
-    <a href="?{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if not solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if solo_mias %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Solo mías</a>
+    <a href="?{{ qs_agrupar }}{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if not solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if solo_mias %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Solo mías</a>
+    <a href="?{% if not por_proyecto %}agrupar=proyecto&{% endif %}{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if por_proyecto %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Por proyecto</a>
 </div>
 
 <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
@@ -38,8 +39,20 @@
             </thead>
             {% comment %}LC 2026-08-07: arrastre para ordenar (ver
             static/js/arrastrar.js). El orden es del equipo.{% endcomment %}
+            {% for proyecto, tareas in grupos %}
+            {% if proyecto %}
+            <tbody>
+                <tr class="border-y border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03]">
+                    <th colspan="6" scope="rowgroup" class="px-5 py-2 text-left text-sm font-semibold text-gray-800 dark:text-gray-100">
+                        <a href="{% url 'proyectos-detalle' proyecto.pk %}" class="hover:text-brand-600 dark:hover:text-brand-400">{{ proyecto.nombre|default:proyecto.codigo }}</a>
+                        <span class="ml-1 text-xs font-normal text-gray-500 dark:text-gray-400">{{ proyecto.codigo }} · {{ tareas|length }} tarea{{ tareas|length|pluralize }}</span>
+                    </th>
+                </tr>
+            </tbody>
+            {% endif %}
+            {# Un grupo de arrastre por proyecto: las filas no brincan de uno a otro. #}
             <tbody class="divide-y divide-gray-100 dark:divide-gray-800"
-                   data-arr-zona data-arr-grupo="tareas-filas" data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}">
+                   data-arr-zona data-arr-grupo="tareas-filas{% if proyecto %}-{{ proyecto.pk }}{% endif %}" data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}">
                 {% for t in tareas %}
                 <tr data-arr-item="{{ t.pk }}" data-href="{% url 'pizarron-detalle-tarea' t.pk %}" class="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.02]">
                     <td class="w-8 px-1 py-3 align-middle">
@@ -60,6 +73,7 @@
                 </td></tr>
                 {% endfor %}
             </tbody>
+            {% endfor %}
         </table>
     </div>
 </div>

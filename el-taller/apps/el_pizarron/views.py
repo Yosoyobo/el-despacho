@@ -202,10 +202,18 @@ def lista_tareas(request):
 
     # Tareas cerradas: orden cronológico por completado, las más recientes
     # arriba (pedido LC 2026-06-29). Las abiertas, por compromiso.
-    if estado in terminales:
-        qs = qs.order_by("-completada_en", "-creado_en")
+    orden = ["-completada_en"] if estado in terminales else ["fecha_compromiso"]
+    # #120: agrupada por proyecto; dentro de cada uno, el mismo orden de siempre.
+    por_proyecto = request.GET.get("agrupar") == "proyecto"
+    if por_proyecto:
+        orden = ["proyecto__nombre", "proyecto_id", *orden]
+    tareas = list(qs.order_by(*orden, "-creado_en")[:300])
+    if por_proyecto:
+        from itertools import groupby
+        grupos = [(g[0].proyecto, g) for g in
+                  (list(ts) for _, ts in groupby(tareas, key=lambda t: t.proyecto_id))] or [(None, [])]
     else:
-        qs = qs.order_by("fecha_compromiso", "-creado_en")
+        grupos = [(None, tareas)]
 
     hoy = timezone.localdate()
     kpis = {
@@ -216,7 +224,10 @@ def lista_tareas(request):
         "mias": visibles.filter(Q(asignada_a=user) | Q(responsables=user)).distinct().exclude(estado__in=terminales).count(),
     }
     return render(request, "pizarron/lista.html", {
-        "tareas": list(qs[:300]),
+        "grupos": grupos,
+        "por_proyecto": por_proyecto,
+        # Los filtros conservan la agrupación.
+        "qs_agrupar": "agrupar=proyecto&" if por_proyecto else "",
         "estados": estados,
         "estado_filtro": estado,
         "solo_mias": solo_mias,
@@ -719,6 +730,41 @@ def editar_tarea_rapido(request, pk):
     form = TareaRapidaForm(instance=tarea)
     return render(request, "pizarron/_modal_tarea_rapida.html",
                   {"form": form, "tarea": tarea, "next": request.GET.get("next", "")})
+
+
+@login_required
+def editar_tarea_campo(request, pk):
+    """#120: edición en el renglón de la tabla de Tareas del proyecto. POST con UN
+    campo (título, responsable o fecha), validado con el form del modal rápido.
+
+    204 si se guardó. Si no valió, regresa el renglón con lo guardado y el motivo:
+    un error callado se vería como «no hace nada».
+    """
+    from .forms import TareaRapidaForm
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    tarea = get_object_or_404(Tarea.objects.select_related("proyecto", "asignada_a"), pk=pk)
+    if not puede_ver_tarea(request.user, tarea):
+        return HttpResponseForbidden()
+    campo = next((c for c in ("titulo", "asignada_a", "fecha_compromiso") if c in request.POST), None)
+    if campo is None:
+        return HttpResponse("Falta el campo.", status=400)
+    form = TareaRapidaForm(request.POST, instance=tarea)
+    form.fields = {campo: form.fields[campo]}
+    # Como en el alta: ninguno de los tres se puede dejar vacío desde aquí.
+    form.fields[campo].required = True
+    if form.is_valid():
+        form.save()
+        return HttpResponse(status=204)
+    from apps.el_pizarron.models.estado_tarea import EstadoTarea
+
+    from cuentas.models.usuario import Usuario
+    tarea.refresh_from_db()  # `is_valid` ya le escribió encima lo inválido
+    return render(request, "proyectos/_tarea_fila.html", {
+        "t": tarea, "puede_editar": True, "error_tarea": form.errors[campo][0],
+        "estados_tarea": EstadoTarea.objects.filter(activo=True),
+        "personas_tarea": Usuario.objects.filter(is_active=True).order_by("nombre_completo"),
+    })
 
 
 @login_required

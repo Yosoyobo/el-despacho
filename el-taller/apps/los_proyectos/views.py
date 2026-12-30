@@ -723,6 +723,8 @@ def detalle(request, pk):
 
     from apps.el_catalogo.models import CategoriaServicio
     from apps.el_pizarron.models.estado_tarea import EstadoTarea
+
+    from cuentas.models.usuario import Usuario
     _anotar_procesos(formset)
     from . import gastos, services_undo
     # LC 2026-07: la alerta pasa a "pagos pendientes sin registrar" y vive
@@ -762,6 +764,8 @@ def detalle(request, pk):
         # Estados de tarea activos para la pastilla-select inline (ticket UX 2026-07).
         "estados_tarea": list(EstadoTarea.objects.filter(activo=True)),
         "tareas": proyecto.tareas.filter(archivada=False).select_related("asignada_a").order_by("estado", "-creado_en"),
+        "tareas_archivadas": proyecto.tareas.filter(archivada=True).select_related("asignada_a").order_by("-creado_en"),
+        "personas_tarea": list(Usuario.objects.filter(is_active=True).order_by("nombre_completo")),
         "comentarios": _comentarios_proyecto_visibles(request.user, proyecto),
         "puede_comentar_interno": puede_comentar_interno(request.user),
         "puede_archivar_proyecto": puede_archivar_proyecto(request.user),
