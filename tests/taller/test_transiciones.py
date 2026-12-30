@@ -39,8 +39,12 @@ navegable = pytest.mark.django_db(transaction=True)
 def tarea(proyecto_factory, usuario_factory):
     from datetime import date
 
-    from apps.el_pizarron.models import Tarea
+    from apps.el_pizarron.models import ESTADOS_TAREA_BASE, EstadoTarea, Tarea
 
+    # Los siembra una migración, y cada prueba transaccional vacía la base al terminar.
+    for slug, label, color, orden, terminal in ESTADOS_TAREA_BASE:
+        EstadoTarea.objects.get_or_create(slug=slug, defaults={
+            "label": label, "color": color, "orden": orden, "terminal": terminal})
     return Tarea.objects.create(titulo="Tarea de prueba", proyecto=proyecto_factory(),
                                 asignada_a=usuario_factory(), fecha_compromiso=date(2027, 1, 15))
 
@@ -92,6 +96,7 @@ def test_un_clic_sin_puntero_pregunta(navegador, tarea, acepta):  # noqa: F811
 @navegable
 def test_la_copia_que_vuela_no_ensucia_el_tablero(navegador, tarea):  # noqa: F811
     pag, url = navegador
+    pag.goto(url + reverse("buzon-nuevo"))            # deja la cookie CSRF, como el login real
     pag.goto(url + reverse("tareas-kanban"))
     tarjeta = pag.locator(f'[data-arr-item="{tarea.pk}"]')
     origen = tarjeta.evaluate("e => e.parentElement.dataset.arrMoverValor")
@@ -105,8 +110,9 @@ def test_la_copia_que_vuela_no_ensucia_el_tablero(navegador, tarea):  # noqa: F8
     assert pag.locator(".arr-vuela").count() == 1
     assert tarjeta.count() == 1                       # la copia no cuenta como tarjeta
     pag.mouse.move(dx, dy, steps=8)
-    with pag.expect_response(lambda r: "cambiar-estado" in r.url):
+    with pag.expect_response(lambda r: "cambiar-estado" in r.url) as resp:
         pag.mouse.up()
+    assert resp.value.ok, (resp.value.status, resp.value.text()[:300])
     pag.wait_for_timeout(500)
     assert pag.locator(".arr-vuela").count() == 0
     tarea.refresh_from_db()

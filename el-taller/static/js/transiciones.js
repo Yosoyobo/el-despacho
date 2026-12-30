@@ -125,7 +125,7 @@
     ind.setAttribute('aria-hidden', 'true');
     nav.insertBefore(ind, nav.firstChild);
     var clave = 'desliza:' + nav.getAttribute('data-desliza');
-    var izq = 0, ancho = nav.clientWidth;
+    var izq = 0, puesta = '';
     function poner(c, anima) {
       var der = c.l > izq;
       // La orilla que va adelante llega antes: eso es lo que la estira.
@@ -133,7 +133,7 @@
         ? 'left ' + (der ? '.42s' : '.24s') + ',right ' + (der ? '.24s' : '.42s') + ',top .3s,height .3s' : 'none';
       ind.style.left = c.l + 'px'; ind.style.right = c.r + 'px';
       ind.style.top = c.t + 'px'; ind.style.height = c.h + 'px';
-      izq = c.l;
+      izq = c.l; puesta = JSON.stringify(c);
     }
     function activa() {
       var a = nav.querySelector('[aria-current]');
@@ -156,10 +156,9 @@
     });
     new MutationObserver(function () { colocar(true); })
       .observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-    new ResizeObserver(function () {
-      if (nav.clientWidth === ancho) return;
-      ancho = nav.clientWidth; colocar(false);
-    }).observe(nav);
+    // También los hijos: la tipografía carga tarde y les cambia el ancho.
+    var ro = new ResizeObserver(function () { if (JSON.stringify(activa()) !== puesta) colocar(false); });
+    [nav].concat(Array.prototype.slice.call(nav.children)).forEach(function (n) { if (n !== ind) ro.observe(n); });
   }
 
   // --- Del esqueleto al dato ---

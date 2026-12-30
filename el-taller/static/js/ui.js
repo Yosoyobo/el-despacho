@@ -933,18 +933,20 @@
     var xhr = new XMLHttpRequest();
     xhr.open(form.method || 'POST', form.action || window.location.href, true);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-    // El propio botón se vuelve la barra (transiciones.js); sin botón, la de arriba.
+    // El propio botón también se vuelve la barra (transiciones.js). La de arriba se
+    // queda: en formularios largos ese botón puede estar fuera de la pantalla.
     var boton = e.submitter || form.querySelector('button[type="submit"]');
     function contar(nombre, p) {
       if (boton) form.dispatchEvent(new CustomEvent('subida:' + nombre, { bubbles: true, detail: { boton: boton, p: p } }));
-      else if (nombre === 'avance') { mostrar(); set(p); }
     }
-    contar('avance', 3);
+    mostrar(); set(3); contar('avance', 3);
     xhr.upload.addEventListener('progress', function (ev) {
-      if (ev.lengthComputable) contar('avance', Math.round((ev.loaded / ev.total) * 100));
+      if (!ev.lengthComputable) return;
+      var p = Math.round((ev.loaded / ev.total) * 100);
+      set(p); contar('avance', p);
     });
     xhr.onload = function () {
-      if (!boton) terminar();
+      terminar();
       var destino = xhr.responseURL || '';
       var origen = form.action || window.location.href;
       if (destino && destino !== origen) {
