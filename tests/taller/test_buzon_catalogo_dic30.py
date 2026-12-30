@@ -213,3 +213,58 @@ def test_146_si_la_subida_falla_el_producto_queda_y_se_avisa(client, admin, monk
 def test_146_las_dos_altas_traen_el_recuadro(client, admin, htmx, multipart):
     html = client.get("/catalogo/nuevo", **({"HTTP_HX_REQUEST": "true"} if htmx else {})).content.decode()
     assert "data-img-local" in html and 'name="imagen"' in html and multipart in html
+
+
+# ── #147: la ficha del cliente se edita en su lugar ─────────────────────────
+
+@pytest.fixture
+def cliente_con_contactos(db):
+    from apps.la_cartera.models import Cliente, ClienteContacto
+    cli = Cliente.objects.create(razon_social="HELADOS NORTE", telefono="55 1111")
+    ana = ClienteContacto.objects.create(cliente=cli, nombre="Ana", telefono="55 1111", principal=True)
+    beto = ClienteContacto.objects.create(cliente=cli, nombre="Beto")
+    return cli, ana, beto
+
+
+def _celda(client, cli, **datos):
+    return client.post(f"/cartera/{cli.pk}/celda", datos)
+
+
+def test_147_notas_y_contactos_se_guardan_en_la_ficha(client, admin, cliente_con_contactos):
+    cli, ana, beto = cliente_con_contactos
+    html = client.get(f"/cartera/{cli.pk}/").content.decode()
+    assert html.count(f'"contacto": "{beto.pk}"') == 4 and '"campo": "notas"' in html
+
+    assert _celda(client, cli, campo="notas", valor="Paga los viernes").status_code == 204
+    assert _celda(client, cli, campo="telefono", valor="55 2222", contacto=ana.pk).status_code == 204
+    assert _celda(client, cli, campo="puesto", valor="Compras", contacto=beto.pk).status_code == 204
+    cli.refresh_from_db()
+    beto.refresh_from_db()
+    # El principal se espeja al cliente; el otro no lo toca.
+    assert (cli.notas, cli.telefono, beto.puesto) == ("Paga los viernes", "55 2222", "Compras")
+
+
+def test_147_no_acepta_datos_malos_ni_contactos_de_otro(client, admin, cliente_con_contactos):
+    from apps.la_cartera.models import Cliente, ClienteContacto
+    cli, ana, _ = cliente_con_contactos
+    ajeno = ClienteContacto.objects.create(
+        cliente=Cliente.objects.create(razon_social="OTRO"), nombre="Ajeno")
+    assert _celda(client, cli, campo="email", valor="no-es-correo", contacto=ana.pk).status_code == 400
+    assert _celda(client, cli, campo="nombre", valor=" ", contacto=ana.pk).status_code == 400
+    assert _celda(client, cli, campo="principal", valor="1", contacto=ana.pk).status_code == 400
+    assert _celda(client, cli, campo="nombre", valor="X", contacto=ajeno.pk).status_code == 400
+    ana.refresh_from_db()
+    ajeno.refresh_from_db()
+    assert (ana.nombre, ana.email, ajeno.nombre) == ("Ana", "", "Ajeno")
+
+
+def test_147_sin_permiso_de_editar_la_ficha_es_de_lectura(client, usuario_factory, cliente_con_contactos):
+    from cuentas.models import PermisoUsuario
+    u = usuario_factory(rol="super_admin")
+    PermisoUsuario.objects.create(usuario=u, modulo="cartera", permiso="editar", activo=False)
+    client.force_login(u)
+    cli, *_ = cliente_con_contactos
+    resp = client.get(f"/cartera/{cli.pk}/")
+    assert resp.status_code == 200
+    assert f"/cartera/{cli.pk}/celda" not in resp.content.decode()
+    assert _celda(client, cli, campo="notas", valor="x").status_code == 403

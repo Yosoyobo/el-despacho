@@ -268,6 +268,7 @@ def detalle(request, pk):
     from portal.views_taller import contexto_ficha as contexto_portal
     return render(request, "cartera/detalle.html", {
         "cliente": cliente,
+        "estados_cliente": ESTADOS_CLIENTE,
         **contexto_portal(request.user, cliente),
         # La papelería que entrega el cliente (portal o equipo). Vacío sin
         # permiso `recepcion.documentos`.
@@ -292,11 +293,32 @@ def detalle(request, pk):
     })
 
 
+def _guardar_celda_contacto(cliente, contacto_id: str, campo: str, valor: str) -> str | None:
+    """Guarda un dato de un contacto DE ESTE cliente. Devuelve el error, o None."""
+    from apps.la_cartera.services import espejar_contacto_principal
+    from django.core.exceptions import ValidationError
+
+    if campo not in {"nombre", "puesto", "email", "telefono"}:
+        return "Campo no editable."
+    contacto = cliente.contactos.filter(pk=contacto_id).first() if contacto_id.isdigit() else None
+    if contacto is None:
+        return "Ese contacto ya no existe."
+    setattr(contacto, campo, valor)
+    try:
+        contacto.clean_fields(exclude={f.name for f in contacto._meta.fields} - {campo})
+    except ValidationError as e:
+        return e.messages[0]
+    contacto.save(update_fields=[campo])
+    espejar_contacto_principal(cliente)
+    return None
+
+
 @login_required
 @require_http_methods(["POST"])
 def cliente_celda(request, pk):
     """Guardado por celda de la edición rápida (mismo patrón que Productos).
-    Whitelist: nombre (razon_social), teléfono, estado. Responde 204 (sin swap).
+    Whitelist: nombre (razon_social), teléfono, estado, notas y, con
+    `contacto=<pk>`, los datos de esa persona (Buzón #147). Responde 204 (sin swap).
     El teléfono se sincroniza también en el contacto principal (fuente de verdad),
     así el espejo legacy no lo revierte en el siguiente guardado del formulario."""
     if not puede_editar_cartera(request.user):
@@ -305,7 +327,14 @@ def cliente_celda(request, pk):
     campo = (request.POST.get("campo") or "").strip()
     valor = (request.POST.get("valor") or "").strip()
 
-    if campo == "razon_social":
+    contacto_id = (request.POST.get("contacto") or "").strip()
+    if contacto_id:
+        if (error := _guardar_celda_contacto(cliente, contacto_id, campo, valor)) is not None:
+            return HttpResponseBadRequest(error)
+    elif campo == "notas":
+        cliente.notas = valor
+        cliente.save(update_fields=["notas", "actualizado_en"])
+    elif campo == "razon_social":
         valor = valor.upper()[:200]
         if not valor:
             return HttpResponseBadRequest("El nombre no puede quedar vacío.")
