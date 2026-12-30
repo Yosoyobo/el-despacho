@@ -94,7 +94,11 @@ inyectado por HTMX en un modal. Marca cada bloque para no re-inicializar.{% endc
         } catch (e) { /* abortado o sin red: se queda el último desglose */ }
       }, 120);
     };
-    if (inp) inp.addEventListener("input", recalc);
+    if (inp) inp.addEventListener("input", (e) => {
+      // Tecleado a mano: el monto ya no es automático y nada lo vuelve a pisar.
+      if (e.isTrusted) delete inp.dataset.autollenado;
+      recalc();
+    });
     // Un clic a mano en el esquema: ya no lo cambia el autollenado del proyecto/factura.
     radios.forEach((r) => r.addEventListener("change", () => { recalc(); }));
     radios.forEach((r) => r.addEventListener("click", () => { block.dataset.regimenManual = "1"; }));

@@ -892,6 +892,7 @@ def api_cotizacion_datos(request, pk):
         "proyecto_id": cot.proyecto_id,
         "proyecto_codigo": cot.proyecto.codigo if cot.proyecto else "",
         "moneda": cot.moneda,
+        "subtotal": str(cot.calcular_totales()["subtotal_items"]),
         "descuento_global_porcentaje": str(cot.descuento_global_porcentaje or 0),
         "notas": cot.notas,
         "terminos": cot.terminos,
