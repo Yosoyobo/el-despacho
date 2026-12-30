@@ -3,12 +3,7 @@
 {% block contenido %}
 {% load forms_helpers %}
 {% breadcrumb_items "Contaduría" "/contaduria/" "Traspaso" as breadcrumb_items %}
-<div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
-<header class="mb-6">
-    <p class="text-xs font-medium uppercase tracking-wider text-brand-500 dark:text-brand-400">Nuevo movimiento · Traspaso</p>
-    <h1 class="mt-1 text-title-sm font-semibold tracking-tight text-gray-900 dark:text-gray-100">Traspaso entre cuentas</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Indica de dónde salió el dinero y a dónde entró.</p>
-</header>
+{% include "_componentes_tailadmin/_page_header.html" with titulo="Traspaso entre cuentas" subtitulo="Indica de dónde salió el dinero y a dónde entró." breadcrumb_items=breadcrumb_items back_url="/contaduria/movimiento/nuevo/" back_label="Nuevo movimiento" %}
 
 <form method="post" class="space-y-6">
     {% csrf_token %}

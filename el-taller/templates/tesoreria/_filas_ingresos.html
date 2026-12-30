@@ -5,7 +5,7 @@ Estado, y la fila abre YA en modo editable (los anulados, que no se editan, van
 a su detalle).{% endcomment %}
 {% for i in ingresos %}
 <tr class="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.02] {% if i.anulado %}opacity-60{% endif %}"
-    data-href="{% if i.anulado %}{% url 'tesoreria:ingreso-detalle' i.pk %}{% else %}{% url 'tesoreria:ingreso-editar' i.pk %}{% endif %}">
+    data-href="{% if i.anulado %}{% url 'tesoreria:ingreso-detalle' i.pk %}{% else %}{% url 'tesoreria:ingreso-editar' i.pk %}{% endif %}?volver={{ request.get_full_path|urlencode }}">
     <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300">{{ i.fecha|fecha_corta }}</td>
     <td class="whitespace-nowrap px-5 py-3 text-right font-semibold text-success-600 dark:text-success-400">{{ i.monto|dinero }}</td>
     <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{% if i.cliente %}{{ i.cliente.razon_social }}{% endif %}{% if i.proyecto %} · <span class="text-brand-600 dark:text-brand-400">{{ i.proyecto.nombre|default:i.proyecto.codigo|truncatechars:32 }}</span>{% endif %}{% if not i.cliente and not i.proyecto %}—{% endif %}</td>

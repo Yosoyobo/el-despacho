@@ -3,12 +3,7 @@
 {% block contenido %}
 {% load forms_helpers %}
 {% breadcrumb_items "Productos" "/catalogo/" "Proveedores" "/catalogo/proveedores/" "Categorías" "/catalogo/categorias-proveedor/" categoria.nombre as breadcrumb_items %}
-<div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
-<header class="mb-6">
-    <p class="text-xs font-medium uppercase tracking-wider text-brand-500 dark:text-brand-400">Proveedores · Categorías</p>
-    <h1 class="mt-1 text-title-sm font-semibold tracking-tight text-gray-900 dark:text-gray-100">Editar «{{ categoria.nombre }}»</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">El color se aplica a todas sus subcategorías.</p>
-</header>
+{% include "_componentes_tailadmin/_page_header.html" with titulo="Editar «"|add:categoria.nombre|add:"»" subtitulo="El color se aplica a todas sus subcategorías." breadcrumb_items=breadcrumb_items back_url="/catalogo/categorias-proveedor/" back_label="Categorías" %}
 
 <form method="post" class="max-w-3xl">
     {% csrf_token %}

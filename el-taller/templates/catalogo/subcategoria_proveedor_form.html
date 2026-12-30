@@ -3,12 +3,7 @@
 {% block contenido %}
 {% load forms_helpers %}
 {% breadcrumb_items "Productos" "/catalogo/" "Proveedores" "/catalogo/proveedores/" "Categorías" "/catalogo/categorias-proveedor/" "Subcategoría" as breadcrumb_items %}
-<div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
-<header class="mb-6">
-    <p class="text-xs font-medium uppercase tracking-wider text-brand-500 dark:text-brand-400">Proveedores · Subcategorías</p>
-    <h1 class="mt-1 text-title-sm font-semibold tracking-tight text-gray-900 dark:text-gray-100">{% if modo == "editar" %}Editar «{{ subcategoria.nombre }}»{% else %}Nueva subcategoría{% endif %}</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Cada subcategoría pertenece a una de las 6 categorías principales y hereda su color.</p>
-</header>
+{% if modo == "editar" %}{% include "_componentes_tailadmin/_page_header.html" with titulo="Editar «"|add:subcategoria.nombre|add:"»" subtitulo="Cada subcategoría pertenece a una de las 6 categorías principales y hereda su color." breadcrumb_items=breadcrumb_items back_url="/catalogo/categorias-proveedor/" back_label="Categorías" %}{% else %}{% include "_componentes_tailadmin/_page_header.html" with titulo="Nueva subcategoría" subtitulo="Cada subcategoría pertenece a una de las 6 categorías principales y hereda su color." breadcrumb_items=breadcrumb_items back_url="/catalogo/categorias-proveedor/" back_label="Categorías" %}{% endif %}
 
 <form method="post" class="max-w-2xl">
     {% csrf_token %}

@@ -3,8 +3,7 @@
 {% block title %}Link de pago — La Caja{% endblock %}
 {% block contenido %}
 {% breadcrumb_items "Tesorería" "/tesoreria/" "La Caja" "/tesoreria/caja/" link.referencia as breadcrumb_items %}
-<div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
-<h1 class="mb-5 text-title-sm font-semibold tracking-tight text-gray-900 dark:text-gray-100">Link de pago</h1>
+{% include "_componentes_tailadmin/_page_header.html" with titulo="Link de pago" breadcrumb_items=breadcrumb_items back_url="/tesoreria/caja/" back_label="La Caja" %}
 {% include "caja/_aviso_estado.html" %}
 <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
     <section class="ta-card">

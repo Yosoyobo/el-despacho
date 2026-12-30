@@ -3,11 +3,8 @@
 {% block contenido %}
 {% load forms_helpers permisos %}
 {% breadcrumb_items "Tesorería" "/tesoreria/ingresos/" "Ingreso" as breadcrumb_items %}
-<div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
-<header class="mb-6">
-    <p class="text-xs font-medium uppercase tracking-wider text-brand-500 dark:text-brand-400">Tesorería</p>
-    <h1 class="mt-1 text-title-sm font-semibold tracking-tight text-gray-900 dark:text-gray-100">{{ modo|capfirst }} ingreso</h1>
-</header>
+{% if ingreso %}{% url 'tesoreria:ingreso-detalle' ingreso.pk as atras %}{% elif next_url %}{% firstof next_url as atras %}{% else %}{% url 'tesoreria:ingresos-lista' as atras %}{% endif %}
+{% include "_componentes_tailadmin/_page_header.html" with titulo=modo|capfirst|add:" ingreso" breadcrumb_items=breadcrumb_items back_url=atras %}
 
 <form method="post" enctype="multipart/form-data" class="campo-form grid grid-cols-1 gap-6 xl:grid-cols-3">
     {% csrf_token %}
