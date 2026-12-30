@@ -1,4 +1,4 @@
-{% comment %}
+{% load permisos %}{% comment %}
 Render de un mes — params: mes_grid, nombre_mes, mes_year.
 Estilizado en S-Demo-Pre-Showcase-2: gradient sutil, día actual con
 anillo + dot, eventos con badges coloreados de fondo suave.
@@ -58,11 +58,17 @@ completa se escala al ancho disponible en vez de desbordarse.{% endcomment %}
                     {% comment %}LC 2026-07-28 (Oscar, móvil punto 1): en el celular
                     la celda mide ~50px y el texto de 11px no cabía; baja a 9px con
                     menos padding y vuelve a su tamaño de escritorio en `sm`.{% endcomment %}
+                    {% comment %}#140: picar el evento abre su modal corto directo; `consume`
+                    evita que además se abra el del día (la celda que lo envuelve).
+                    La entrega sólo a quien puede cambiar fechas: a los demás les
+                    sigue abriendo el día.{% endcomment %}
                     {% if ev.tipo == "evento" %}
                     <span data-arr-item="{{ ev.evento_id }}" data-ev-tipo="evento"
+                          hx-get="{% url 'calendario-evento-editar' ev.evento_id %}" hx-target="#modal-slot" hx-swap="innerHTML" hx-trigger="click consume, keydown[key=='Enter'] consume" role="button" tabindex="0"
                           class="block break-words line-clamp-2 rounded-md border px-1 py-0.5 text-[9px] font-medium leading-tight sm:px-1.5 sm:text-[11px]" style="background-color: {{ ev.color_hex }}22; color: {{ ev.color_hex }}; border-color: {{ ev.color_hex }}55" title="{{ ev.titulo }} — arrastra para mover de día">{% if ev.es_multidia and not ev.es_inicio %}↔ {% endif %}{{ ev.titulo }}</span>
                     {% else %}
                     <span data-arr-item="{{ ev.obj_id }}" data-ev-tipo="{{ ev.tipo }}"
+                          {% if ev.tipo != "entrega" %}hx-get="{% url 'pizarron-editar-tarea-rapido' ev.obj_id %}" hx-target="#modal-slot" hx-swap="innerHTML" hx-trigger="click consume, keydown[key=='Enter'] consume" role="button" tabindex="0"{% elif request.user|es_super_admin or request.user|puede:"proyectos.editar" %}hx-get="{% url 'proyectos-editar-fechas' ev.obj_id %}" hx-target="#modal-slot" hx-swap="innerHTML" hx-trigger="click consume, keydown[key=='Enter'] consume" role="button" tabindex="0"{% endif %}
                           class="block break-words line-clamp-2 rounded-md border px-1 py-0.5 text-[9px] font-medium leading-tight sm:px-1.5 sm:text-[11px] {% if ev.color == 'brand' %}border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300{% elif ev.color == 'warning' %}border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-500/30 dark:bg-warning-500/15 dark:text-warning-300{% else %}border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-700 dark:bg-white/[0.05] dark:text-gray-300{% endif %}" title="{{ ev.titulo }} · {{ ev.subtitulo }} — arrastra para mover de día">{{ ev.titulo }}</span>
                     {% endif %}
                     {% endfor %}

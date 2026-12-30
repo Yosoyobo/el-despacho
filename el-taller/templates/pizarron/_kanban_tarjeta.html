@@ -20,6 +20,18 @@
     <div class="mt-1.5 flex items-center justify-between gap-1">
         <span class="truncate text-[10px] text-gray-500 dark:text-gray-400">{% if t.asignada_a %}{{ t.asignada_a.get_short_name|default:t.asignada_a.email }}{% else %}Sin asignar{% endif %}{% if t.runner_id %} · 🛵 {{ t.runner.get_short_name|default:t.runner.email }}{% elif t.requiere_runner %} · <span class="text-warning-600 dark:text-warning-400">🛵 sin runner</span>{% endif %}</span>
         {% if t.esta_atrasada %}<span class="badge badge-hex text-[9px]" style="--ec: #f79009">Atrasada</span>{% endif %}
+        {% comment %}#154: vive dentro del enlace de la tarjeta, así que frena el
+        clic. Recarga para que cuadren los contadores y «Ver archivadas (N)».{% endcomment %}
+        {% if t.proyecto_id in proyectos_archivables or archiva_todo %}
+        <button type="button" title="{% if t.archivada %}Desarchivar: volver a mostrarla en el tablero{% else %}Archivar: esconderla del tablero (reversible){% endif %}"
+                aria-label="{% if t.archivada %}Desarchivar{% else %}Archivar{% endif %} tarea"
+                class="-my-2 -mr-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-700"
+                hx-post="{% url 'pizarron-archivar-tarea' t.pk %}" hx-trigger="click consume" hx-swap="none"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                {% if not t.archivada %}hx-confirm="¿Archivar la tarea «{{ t.titulo|truncatechars:40 }}»? Sigue en métricas y se puede desarchivar."{% endif %}
+                hx-on:click="event.preventDefault()"
+                hx-on::after-request="if (event.detail.successful) location.reload(); else alert('No se pudo archivar. Recarga la página.')">{% if t.archivada %}📤{% else %}📦{% endif %}</button>
+        {% endif %}
     </div>
     {% if t.completada_en and t.esta_terminada %}
     <div class="mt-1 truncate text-[10px] text-success-600 dark:text-success-400" title="Completada {{ t.completada_en|date:'d M Y H:i' }}">✓ {{ t.completada_en|date:"d M H:i" }} · tardó {{ t.duracion_completado }}</div>

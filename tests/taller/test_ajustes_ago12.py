@@ -41,7 +41,8 @@ ZONAS = {
     ) * 2,
     "filas de tareas (proyecto)": (
         Path("el-taller/templates/proyectos/_tareas_panel.html"),
-    ) * 2,
+        Path("el-taller/templates/proyectos/_tarea_fila.html"),
+    ),
     "filas de tareas (lista)": (
         Path("el-taller/templates/pizarron/lista.html"),
     ) * 2,

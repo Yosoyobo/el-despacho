@@ -2,8 +2,11 @@
 {% comment %}
 Render-V2 — Panel de Tareas del proyecto. Va ARRIBA de Productos involucrados.
 El botón "+ Nueva tarea" va centrado DEBAJO de la lista (no en el header).
-Params: proyecto, tareas, puede_editar, estados_tarea (lista de EstadoTarea activos),
+Params: proyecto, tareas, tareas_archivadas, puede_editar, estados_tarea (lista de
+EstadoTarea activos), personas_tarea (usuarios activos),
 clase_extra (opcional — el detalle la usa para el `order-*` del orden en móvil).
+
+El renglón vive en `_tarea_fila.html` (la vista lo regresa si un cambio no valió).
 
 Edición inline (ticket UX 2026-07): la pastilla de Estado es un <select> coloreado
 que cambia el estado sin salir de la página, y una "X" a la derecha archiva la
@@ -23,64 +26,23 @@ formset del proyecto sigue sin viajar. El botón de archivar sí puede quedarse 
     <div class="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
         {% comment %}LC 2026-07-28 (Oscar, móvil punto 2): la tabla ya no exige 560px
         —eso forzaba scroll horizontal en el celular—. En pantalla chica se esconden
-        «Asignada a» (vive en el detalle de la tarea) y quedan las dos
+        «Asignada a» y «Compromiso» (viven en el detalle de la tarea) y quedan las dos
         columnas que se operan desde aquí: el título y el estado.{% endcomment %}
         <table data-tabla-movil class="w-full text-sm">
             <thead class="border-b border-gray-200 bg-gray-50 text-xs font-medium uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:bg-gray-900/50 dark:text-gray-400">
-                <tr>{% if puede_editar %}<th class="w-8 px-1 py-2.5"><span class="sr-only">Ordenar</span></th>{% endif %}<th class="px-3 py-2.5 text-left sm:px-5">Tarea</th><th class="hidden px-5 py-2.5 text-left md:table-cell">Asignada a</th><th class="px-3 py-2.5 text-left sm:px-5">Estado</th>{% if puede_editar %}<th class="px-2 py-2.5 text-right sm:px-3"><span class="sr-only">Archivar</span></th>{% endif %}</tr>
+                <tr>{% if puede_editar %}<th class="w-8 px-1 py-2.5"><span class="sr-only">Ordenar</span></th>{% endif %}<th class="px-3 py-2.5 text-left">Tarea</th><th class="hidden px-4 py-2.5 text-left md:table-cell">Asignada a</th><th class="hidden px-4 py-2.5 text-left md:table-cell">Compromiso</th><th class="px-3 py-2.5 text-left">Estado</th>{% if puede_editar %}<th class="px-2 py-2.5 text-right sm:px-3"><span class="sr-only">Archivar</span></th>{% endif %}</tr>
             </thead>
             {% comment %}LC 2026-08-07: los `data-arr-*` prenden el arrastre
             (ver static/js/arrastrar.js). El orden es del equipo.{% endcomment %}
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800"
                    {% if puede_editar %}data-arr-zona data-arr-grupo="tareas-filas" data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}"{% endif %}>
                 {% for t in tareas %}
-                <tr id="tarea-fila-{{ t.pk }}" data-arr-item="{{ t.pk }}" data-href="{% url 'pizarron-detalle-tarea' t.pk %}" class="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.02]">
-                    {% if puede_editar %}
-                    <td class="w-8 px-1 py-2.5 align-middle">
-                        <button type="button" data-arr-asa title="Arrastra para ordenar" aria-label="Arrastra para ordenar"
-                                class="cursor-grab touch-none select-none px-1 text-gray-300 hover:text-gray-500 active:cursor-grabbing dark:text-gray-600 dark:hover:text-gray-400">⠿</button>
-                    </td>
-                    {% endif %}
-                    <td class="px-3 py-2.5 sm:px-5"><a href="{% url 'pizarron-detalle-tarea' t.pk %}" class="font-medium text-gray-900 hover:text-brand-600 dark:text-gray-100 dark:hover:text-brand-400">{{ t.titulo }}</a></td>
-                    <td class="hidden px-5 py-2.5 text-gray-600 dark:text-gray-300 md:table-cell">{{ t.asignada_a.nombre_completo|default:"—" }}</td>
-                    <td class="px-3 py-2.5 text-sm sm:px-5">
-                        {% if puede_editar and estados_tarea %}
-                        {% with color=t.estado|color_estado_tarea %}
-                        <select aria-label="Cambiar estado de la tarea"
-                                style="--ec: {{ color }}; border-color: color-mix(in srgb, {{ color }} 40%, transparent);"
-                                class="estado-chip cursor-pointer rounded-lg border px-2 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-400"
-                                hx-post="{% url 'pizarron-cambiar-estado' t.pk %}"
-                                hx-trigger="change" hx-swap="none" hx-params="estado"
-                                hx-vals='js:{estado: event.target.value}'
-                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                                hx-on:change="event.stopPropagation(); this.style.setProperty('--ec', this.selectedOptions[0].dataset.color); this.style.borderColor='color-mix(in srgb, '+this.selectedOptions[0].dataset.color+' 40%, transparent)';">
-                            {% for e in estados_tarea %}
-                            <option value="{{ e.slug }}" data-color="{{ e.color }}" {% if e.slug == t.estado %}selected{% endif %}>{{ e.label }}</option>
-                            {% endfor %}
-                        </select>
-                        {% endwith %}
-                        {% else %}
-                        {% include "_componentes_tailadmin/_badge_estado.html" with estado=t.estado etiqueta=t.get_estado_display %}
-                        {% endif %}
-                    </td>
-                    {% if puede_editar %}
-                    <td class="px-2 py-2.5 text-right sm:px-3">
-                        <button type="button" title="Archivar tarea" aria-label="Archivar tarea"
-                                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-400 transition hover:border-error-300 hover:bg-error-50 hover:text-error-600 dark:border-gray-700 dark:hover:bg-error-500/10 dark:hover:text-error-400"
-                                hx-post="{% url 'pizarron-archivar-tarea' t.pk %}"
-                                hx-target="#tarea-fila-{{ t.pk }}" hx-swap="outerHTML" hx-params="none"
-                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                                hx-confirm="¿Archivar la tarea «{{ t.titulo|truncatechars:40 }}»? Sigue en métricas y se puede desarchivar.">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
-                        </button>
-                    </td>
-                    {% endif %}
-                </tr>
+                {% include "proyectos/_tarea_fila.html" %}
                 {% empty %}
                 {% comment %}LC 2026-07-28 (Oscar): el vacío era un bloque enorme con
                 ilustración; aquí basta un renglón — el botón de abajo ya invita a
                 crear la primera.{% endcomment %}
-                <tr><td colspan="{% if puede_editar %}5{% else %}3{% endif %}" class="px-3 py-4 text-center text-sm text-gray-400 dark:text-gray-500 sm:px-5">Sin tareas todavía.</td></tr>
+                <tr><td colspan="{% if puede_editar %}6{% else %}4{% endif %}" class="px-3 py-4 text-center text-sm text-gray-400 dark:text-gray-500 sm:px-5">Sin tareas todavía.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -100,6 +62,19 @@ formset del proyecto sigue sin viajar. El botón de archivar sí puede quedarse 
         </button>
         {% endif %}
     </div>
-    
+    {% endif %}
+    {% if tareas_archivadas %}
+    <details class="mt-2 text-sm">
+        <summary class="cursor-pointer text-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">📦 Archivadas ({{ tareas_archivadas|length }})</summary>
+        <ul class="mt-1 divide-y divide-gray-200 rounded-2xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+            {% for t in tareas_archivadas %}
+            <li class="flex items-center gap-3 px-3 py-2 sm:px-5">
+                {# Se desarchiva desde su detalle. #}
+                <a href="{% url 'pizarron-detalle-tarea' t.pk %}" class="min-w-0 flex-1 truncate text-gray-700 hover:text-brand-600 dark:text-gray-200 dark:hover:text-brand-400">{{ t.titulo }}</a>
+                <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">{{ t.asignada_a.nombre_completo|default:"—" }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
     {% endif %}
 </section>

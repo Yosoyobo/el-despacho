@@ -1,0 +1,86 @@
+{% load tareas_extras %}
+{% comment %}Renglón de la tabla de Tareas del proyecto (#120). Título, responsable y
+fecha se editan aquí mismo. Los campos viven dentro del form del proyecto, que se
+autoguarda: por eso van sin `name`, nombran en `hx-params` lo único que mandan y
+frenan su `input`/`change`. Los `!` le ganan al estilo de `.campo-form`, y
+`data-hoy-listo` evita que `ui.js` le cuelgue «Hoy» y «✕» a cada fecha.
+Params: t, puede_editar, estados_tarea, personas_tarea; error_tarea (opcional).{% endcomment %}
+<tr id="tarea-fila-{{ t.pk }}" data-arr-item="{{ t.pk }}" data-href="{% url 'pizarron-detalle-tarea' t.pk %}" class="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+    {% if puede_editar %}
+    <td class="w-8 px-1 py-2.5 align-middle">
+        <button type="button" data-arr-asa title="Arrastra para ordenar" aria-label="Arrastra para ordenar"
+                class="cursor-grab touch-none select-none px-1 text-gray-300 hover:text-gray-500 active:cursor-grabbing dark:text-gray-600 dark:hover:text-gray-400">⠿</button>
+    </td>
+    {% endif %}
+    <td class="px-3 py-2.5">
+        {% if puede_editar %}
+        <div class="flex items-center gap-1">
+            <textarea id="tarea-titulo-{{ t.pk }}" rows="1" maxlength="200" aria-label="Título de la tarea" data-crece-al-enfocar
+                  class="!min-h-0 min-w-0 flex-1 resize-none font-medium [field-sizing:content] !border-transparent !bg-transparent !px-2 !py-1 !shadow-none hover:!border-gray-300 dark:hover:!border-gray-600"
+                  hx-post="{% url 'pizarron-editar-tarea-campo' t.pk %}" hx-trigger="change" hx-params="titulo"
+                  hx-vals='js:{titulo: event.target.value}' hx-target="#tarea-fila-{{ t.pk }}" hx-swap="outerHTML"
+                  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                  hx-on:input="event.stopPropagation()" hx-on:change="event.stopPropagation()"
+                  hx-on:keydown="if (event.key === 'Enter' &amp;&amp; !event.isComposing) { event.preventDefault(); this.blur(); }">{{ t.titulo }}</textarea>
+            <a href="{% url 'pizarron-detalle-tarea' t.pk %}" title="Abrir la tarea" aria-label="Abrir la tarea {{ t.titulo }}"
+               class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-brand-600 dark:hover:bg-gray-800 dark:hover:text-brand-400">→</a>
+        </div>
+        {% if error_tarea %}<p class="mt-1 text-xs text-error-600 dark:text-error-400" role="alert">No se guardó: {{ error_tarea }}</p>{% endif %}
+        {% else %}
+        <a href="{% url 'pizarron-detalle-tarea' t.pk %}" class="font-medium text-gray-900 hover:text-brand-600 dark:text-gray-100 dark:hover:text-brand-400">{{ t.titulo }}</a>
+        {% endif %}
+    </td>
+    <td class="hidden px-2 py-2.5 text-gray-600 dark:text-gray-300 md:table-cell">
+        {% if puede_editar %}
+        <select id="tarea-persona-{{ t.pk }}" aria-label="Responsable de la tarea" class="!w-auto max-w-[10rem] cursor-pointer !border-transparent !bg-transparent !px-2 !py-1 !shadow-none hover:!border-gray-300 dark:hover:!border-gray-600"
+                hx-post="{% url 'pizarron-editar-tarea-campo' t.pk %}" hx-trigger="change" hx-params="asignada_a"
+                  hx-vals='js:{asignada_a: event.target.value}' hx-target="#tarea-fila-{{ t.pk }}" hx-swap="outerHTML"
+                  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                  hx-on:input="event.stopPropagation()" hx-on:change="event.stopPropagation()">
+            {% if not t.asignada_a_id %}<option value="" selected>—</option>{% elif not t.asignada_a.is_active %}<option value="{{ t.asignada_a_id }}" selected>{{ t.asignada_a.nombre_completo }}</option>{% endif %}
+            {% for u in personas_tarea %}<option value="{{ u.pk }}" {% if u.pk == t.asignada_a_id %}selected{% endif %}>{{ u.nombre_completo|default:u.email }}</option>{% endfor %}
+        </select>
+        {% else %}{{ t.asignada_a.nombre_completo|default:"—" }}{% endif %}
+    </td>
+    <td class="hidden px-2 py-2.5 text-gray-600 dark:text-gray-300 md:table-cell">
+        {% if puede_editar %}
+        <input type="date" id="tarea-fecha-{{ t.pk }}" aria-label="Fecha de compromiso" value="{{ t.fecha_compromiso|date:'Y-m-d' }}" data-hoy-listo class="!w-auto !border-transparent !bg-transparent !px-2 !py-1 !shadow-none hover:!border-gray-300 dark:hover:!border-gray-600"
+               hx-post="{% url 'pizarron-editar-tarea-campo' t.pk %}" hx-trigger="change delay:700ms" hx-params="fecha_compromiso"
+                  hx-vals='js:{fecha_compromiso: event.target.value}' hx-target="#tarea-fila-{{ t.pk }}" hx-swap="outerHTML"
+                  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                  hx-on:input="event.stopPropagation()" hx-on:change="event.stopPropagation()">
+        {% else %}{{ t.fecha_compromiso|date:"d M Y"|default:"—" }}{% endif %}
+    </td>
+    <td class="px-3 py-2.5 text-sm">
+        {% if puede_editar and estados_tarea %}
+        {% with color=t.estado|color_estado_tarea %}
+        <select aria-label="Cambiar estado de la tarea"
+                style="--ec: {{ color }}; border-color: color-mix(in srgb, {{ color }} 40%, transparent);"
+                class="estado-chip !w-auto cursor-pointer rounded-lg border px-2 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-400"
+                hx-post="{% url 'pizarron-cambiar-estado' t.pk %}"
+                hx-trigger="change" hx-swap="none" hx-params="estado"
+                hx-vals='js:{estado: event.target.value}'
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                hx-on:change="event.stopPropagation(); this.style.setProperty('--ec', this.selectedOptions[0].dataset.color); this.style.borderColor='color-mix(in srgb, '+this.selectedOptions[0].dataset.color+' 40%, transparent)';">
+            {% for e in estados_tarea %}
+            <option value="{{ e.slug }}" data-color="{{ e.color }}" {% if e.slug == t.estado %}selected{% endif %}>{{ e.label }}</option>
+            {% endfor %}
+        </select>
+        {% endwith %}
+        {% else %}
+        {% include "_componentes_tailadmin/_badge_estado.html" with estado=t.estado etiqueta=t.get_estado_display %}
+        {% endif %}
+    </td>
+    {% if puede_editar %}
+    <td class="px-2 py-2.5 text-right sm:px-3">
+        <button type="button" title="Archivar tarea" aria-label="Archivar tarea"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-400 transition hover:border-error-300 hover:bg-error-50 hover:text-error-600 dark:border-gray-700 dark:hover:bg-error-500/10 dark:hover:text-error-400"
+                hx-post="{% url 'pizarron-archivar-tarea' t.pk %}"
+                hx-target="#tarea-fila-{{ t.pk }}" hx-swap="outerHTML" hx-params="none"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                hx-confirm="¿Archivar la tarea «{{ t.titulo|truncatechars:40 }}»? Sigue en métricas y se puede desarchivar.">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+    </td>
+    {% endif %}
+</tr>
