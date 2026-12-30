@@ -193,3 +193,25 @@ def test_la_lista_no_tapa_su_campo(navegador, proyecto_factory, alto):  # noqa: 
         assert lista["y"] + lista["height"] <= c["y"]
     else:
         assert lista["y"] >= c["y"] + c["height"]
+
+
+@navegable
+def test_la_silueta_es_el_unico_aviso_y_la_falla_se_dice(navegador, proyecto_factory):  # noqa: F811
+    from apps.cotizaciones.models import Cotizacion
+
+    proyecto = proyecto_factory()
+    Cotizacion.objects.create(cliente=proyecto.cliente, proyecto=proyecto, titulo="v1",
+                              creado_por=proyecto.creado_por, version=1)
+    pag, url = navegador
+    pag.goto(url + reverse("proyectos-detalle", args=[proyecto.pk]))
+    pendientes = []
+    pag.route("**/productos/**", lambda r: pendientes.append(r))
+    pag.locator("[data-tab-version]").click()
+    pag.wait_for_timeout(400)
+    hueco = pag.locator("#productos-version")
+    assert len(pendientes) == 1 and hueco.locator(".animate-pulse").count() > 0
+    assert pag.locator("[data-tab-version] [data-btn-spinner]").count() == 0
+    pendientes[0].abort()
+    pag.locator("[data-toast-fallo]").wait_for(timeout=3000)
+    assert hueco.locator(".animate-pulse").count() == 0
+    assert pag.errores == []

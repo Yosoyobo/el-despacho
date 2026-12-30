@@ -695,6 +695,8 @@
 
   document.body.addEventListener('htmx:beforeRequest', function (evt) {
     if (esSilenciosa(evt)) return;
+    var hueco = evt.detail && evt.detail.target;
+    if (hueco && hueco.hasAttribute && hueco.hasAttribute('data-esqueleto')) return;  // su silueta ya avisa
     var xhr = evt.detail && evt.detail.xhr;
     if (ruidosas && xhr) ruidosas.add(xhr);
     // Deshabilita el botón HTMX que disparó (hx-get/hx-post fuera de form) para

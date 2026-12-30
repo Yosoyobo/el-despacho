@@ -13711,3 +13711,11 @@ instrucción de Oscar. «Nuevo proveedor» era un problema de permisos (botón y
 pedían cosas distintas): se alineó y se documentó en el manual y en `ROLES.md`. Los
 modales ya no se cierran al arrastrar texto, las fallas de HTMX se avisan, el modal de
 correo se lee en oscuro y los pagos pendientes muestran el alias.
+
+## 2026-12-30 — S-Transiciones (VERSION 2026.12.02)
+
+Oscar mandó una lista de transiciones, aprobó la maqueta y se pusieron nueve en El Taller
+(las que aplican, también en La Gerencia). Al revisar en pantallas reales salieron y se
+corrigieron tres defectos propios: el indicador de pestañas corrido 4 px, tres avisos de
+carga a la vez en las versiones de cotización y la lista que tapaba su campo al abrir
+hacia arriba. Sin migraciones.

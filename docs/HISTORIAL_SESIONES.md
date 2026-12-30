@@ -11535,3 +11535,30 @@ Los FEAT-1…10 NO se construyeron.
   verificadas contra código mutado.
 
 **Deuda diseñada:** no se reprodujo en la laptop de Alex; las causas salen del código.
+
+### S-Transiciones ✅ — VERSION 2026.12.02 (2026-12-30)
+
+Nueve transiciones que Oscar eligió de una lista («donde quepan») y aprobó en maqueta.
+Vanilla, sin librerías nuevas. `static/js/transiciones.js` + `static/css/transiciones.css`,
+dual-copy (candado en `tests/taller/test_transiciones.py`), todo por atributos:
+
+- `data-mantener="¿…?"` mantener para eliminar (5 botones). Son `type="button"`: sin JS
+  un clic no borra. Un clic sin puntero (lector de pantalla, voz) cae al `confirm`.
+  Los borrados que ya abren un modal de confirmación no cambiaron.
+- Subida clásica (`data-upload-progress`): `ui.js` emite `subida:avance|lista|fallo` y el
+  botón se vuelve barra. La barra de arriba se conserva: en formularios largos el botón
+  puede quedar fuera de la pantalla.
+- `data-desliza` indicador que viaja entre pestañas; se recoloca con `ResizeObserver`
+  porque la fuente llega tarde y cambia los anchos.
+- `data-esqueleto` silueta mientras carga un hueco de HTMX. `ui.js` omite ahí
+  el logo y la ruedita (serían tres avisos a la vez), pero el aviso de falla sí sale.
+- `data-arr-inclina` (`arrastrar.js`) la tarjeta vuela como copia inclinada; la copia no
+  lleva `data-arr-item`, así que no cuenta como tarjeta.
+- `fwUbicar` (`form_widgets.js`) las listas abren hacia donde haya espacio.
+- `.busca-abre`, `.interruptor-bola` y `data-iman-auto` (sólo el `<main>` del Taller).
+
+Todo respeta `prefers-reduced-motion`. La Gerencia lleva interruptores, mantener y
+listas; no tiene formulario con barra de subida. **Fuera:** el corazón líquido (lo
+descartó Oscar). **Sin probar:** Safari y arrastre táctil en un teléfono real.
+**Trampa de pruebas:** las `transaction=True` vacían lo que sembraron las migraciones;
+sin `EstadoTarea` el tablero sale sin columnas.

@@ -5,6 +5,28 @@
 
 ---
 
+## Novedades — Borrar manteniendo picado, buscador que se abre y tableros más vivos (30 de diciembre de 2026)
+
+**Para borrar, mantén picado el botón.** En tareas, clientes archivados, categorías
+de productos, mensajes del Buzón y plantillas de correo, el botón rojo se va
+llenando mientras lo mantienes; si lo sueltas antes, no se borra nada.
+
+**El botón se vuelve la barra de avance** al subir archivos en los formularios que
+ya mostraban el avance: ves cuánto falta ahí mismo, y al terminar sale una palomita.
+
+**El buscador del tablero de proyectos en el Inicio es una lupa.** Pícala y se abre;
+si la dejas vacía se vuelve a guardar. En el celular sigue siempre abierto.
+
+**Las tarjetas se levantan y se inclinan** cuando las arrastras en los tableros de
+proyectos y de tareas.
+
+**Al cambiar de versión de cotización** en un proyecto ves la silueta de los
+productos mientras cargan. Las pestañas, los interruptores y las listas con buscador
+también se mueven más suave, y esas listas abren hacia arriba si abajo no caben.
+
+Si en tu equipo tienes activado «reducir movimiento», casi todo esto se queda quieto.
+Son cambios de la pantalla: El Chalán funciona igual.
+
 ## Novedades — Nuevo proveedor ya abre siempre, y las ventanas no se cierran solas (30 de diciembre de 2026)
 
 **«+ Nuevo proveedor» ya funciona para quien puede dar de alta productos.** A
