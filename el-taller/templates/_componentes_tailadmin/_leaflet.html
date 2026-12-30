@@ -1,8 +1,13 @@
 {% comment %}
-Leaflet 1.9.4 vendoreado vía CDN pin (regla #1: lib gratuita, sin Node, sin
+Leaflet 1.9.4 vendoreado en static/vendor/leaflet (regla #1: lib gratuita, sin Node, sin
 SPA). Mapas con tiles de OpenStreetMap — sin API key, sin costo recurrente
 (regla "gratis o abortamos"). Incluir una vez por página que use mapas; el
 init del mapa va aparte en cada plantilla.
+
+Va con `get_static_prefix` y NO con `static` a propósito: Leaflet deduce la
+carpeta de sus íconos del nombre exacto `leaflet.css` / `marker-icon.png`, y con
+el nombre hasheado de producción los pines salen rotos.
 {% endcomment %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% load static %}
+<link rel="stylesheet" href="{% get_static_prefix %}vendor/leaflet/leaflet.css" />
+<script defer src="{% get_static_prefix %}vendor/leaflet/leaflet.js"></script>
