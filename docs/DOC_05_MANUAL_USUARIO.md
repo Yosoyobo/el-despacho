@@ -5,6 +5,14 @@
 
 ---
 
+## Novedades — Cambiar costos y precios pide su permiso en todos lados (30 de diciembre de 2026)
+
+**El costo y el precio de un producto** sólo los cambia quien tiene el permiso **Editar
+precios** del Catálogo: en la ficha del producto, en la edición rápida y también
+pidiéndoselo a El Chalán. Sin ese permiso los ves bloqueados y puedes seguir cambiando
+lo demás (nombre, foto, descripción, proveedores). Si lo necesitas, pídeselo a quien
+administra El Directorio.
+
 ## Novedades — Los pendientes del Buzón: tareas en su renglón, calendario directo, PDF sin salir y más (30 de diciembre de 2026)
 
 **Tareas**
@@ -7139,6 +7147,10 @@ Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+
 rápida» abre la misma tabla del catálogo sólo con lo que surte. Pide poder editar
 proveedores y productos. El costo y el precio sólo se pueden cambiar ahí con el permiso
 **Editar precios**; sin él se ven, pero bloqueados. Es de pantalla: no se usa con El Chalán.
+
+**Quién cambia costos y precios.** El permiso **Editar precios** del Catálogo se pide en la
+ficha del producto (con su calculadora), en la edición rápida y al dictarle a El Chalán
+«cambia el costo de las tazas a 45». Quien sólo tiene **Editar** cambia todo lo demás.
 
 **Buscar por lo que surte.** Los selectores de proveedor (proyecto, egreso, orden de
 compra) y la @ de los gastos encuentran por nombre **o por un producto que vende**. Un

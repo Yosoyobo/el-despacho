@@ -371,10 +371,13 @@ def actualizar_variacion(accion, usuario, contexto=None):
     nombre_nuevo?, costo?, impresion_activa?, impresion_costo?,
     impresion_descripcion?, descripcion?, disponible?.
 
-    Mismo permiso que editar el producto (`catalogo.editar`). Lista blanca de
+    Mismos permisos que editar el producto (`catalogo.editar`, y `editar_precios`
+    si cambia un costo). Lista blanca de
     campos; `disponible: false` la oculta, no la borra."""
     _gate(usuario, "puede_editar_catalogo", "editar variaciones del Catálogo")
     payload = accion.payload or {}
+    if any(payload.get(c) not in (None, "") for c in ("costo", "impresion_costo")):
+        _gate(usuario, "puede_editar_precios_catalogo", "cambiar costos del Catálogo")
     var = _variacion(payload, contexto)
 
     cambios: list[str] = []

@@ -565,8 +565,9 @@ def editar(request, pk: int):
     choque = None
     if request.method == "POST":
         form = ServicioForm(request.POST, instance=srv)
-        # Sin editar_precios vale el precio guardado, venga lo que venga en el POST.
-        form.fields["precio_base"].disabled = not puede_editar_precios
+        # Sin editar_precios valen el costo y el precio guardados, venga lo que venga.
+        for campo in ("costo", "precio_base"):
+            form.fields[campo].disabled = not puede_editar_precios
         # El Testigo: antes de validar (§14 Bug D).
         ed_srv = _edicion_servicio(srv, form, request)
         choque = ed_srv.revisar(request)
@@ -601,7 +602,7 @@ def editar(request, pk: int):
                 servicio_usa_calculadora,
             )
             costo_anterior = srv_costo_previo
-            if servicio_usa_calculadora(obj):
+            if puede_editar_precios and servicio_usa_calculadora(obj):
                 obj.detalles_costo = parsear_detalles(request.POST)
                 obj.costo = calcular(obj.detalles_costo)["subtotal"]
                 obj.save(update_fields=["detalles_costo", "costo", "actualizado_en"])

@@ -13727,3 +13727,8 @@ descartó. Migraciones al día con los modelos, estáticos con huella y librerí
 desde el propio sistema. ApexCharts regresó a la 3.54.1 porque la 8 cambió de licencia. El
 dictado de ingresos ya separa el IVA igual que la pantalla. Quedan decisiones de Oscar en
 el historial.
+
+## 2026-12-30 — S-Editar-Precios (VERSION 2026.12.04)
+
+El permiso «Editar precios» se exige igual en la ficha del producto, la calculadora, la
+edición rápida y El Chalán. Sin migraciones.

@@ -321,8 +321,13 @@ def puede_crear_catalogo(user) -> bool:
 
 def puede_editar_catalogo(user) -> bool:
     """Editar productos del Catálogo (mismo permiso que el botón 'Editar' de la
-    UI). Lo usa El Chalán para actualizar precio/costo/nombre (LC #153)."""
+    UI). Lo usa El Chalán para actualizar productos (LC #153)."""
     return puede(user, "catalogo", "editar")
+
+
+def puede_editar_precios_catalogo(user) -> bool:
+    """Cambiar el costo o el precio de algo que ya está en el Catálogo."""
+    return puede(user, "catalogo", "editar_precios")
 
 
 def puede_eliminar_catalogo(user) -> bool:

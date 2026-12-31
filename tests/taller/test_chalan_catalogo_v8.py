@@ -51,6 +51,58 @@ def test_actualizar_servicio_rechaza_sin_permiso(usuario_factory, servicio):
             _accion({"servicio": "Playera promocional", "precio_base": 150}), u, {})
 
 
+def test_costo_y_precio_piden_editar_precios(client, usuario_factory, servicio):
+    """El Chalán y la ficha, la misma regla: sin `editar_precios` lo demás sí se cambia."""
+    from apps.el_catalogo.models import Variacion
+    from apps.el_dictado.ejecutores import EJECUTORES
+
+    from cuentas.models import PermisoUsuario
+    u = usuario_factory(rol="super_admin")
+    PermisoUsuario.objects.update_or_create(
+        usuario=u, modulo="catalogo", permiso="editar_precios", defaults={"activo": False})
+    var = Variacion.objects.create(servicio=servicio, nombre="Roja", costo=Decimal("5"))
+    for tipo, base, campos in (
+        ("actualizar_servicio", {"servicio": servicio.nombre}, ("costo", "precio_base")),
+        ("actualizar_variacion", {"variacion_id": var.pk}, ("costo", "impresion_costo")),
+    ):
+        for campo in campos:
+            with pytest.raises(ValueError, match="permiso"):
+                EJECUTORES[tipo](_accion({**base, "descripcion": "X", campo: 0}), u, {})
+    EJECUTORES["actualizar_servicio"](
+        _accion({"servicio": servicio.nombre, "descripcion": "Nueva"}), u, {})
+
+    client.force_login(u)
+    html = client.get(f"/catalogo/{servicio.pk}/editar").content.decode()
+    assert 'name="costo"' not in html and "data-calc-box" not in html
+    r = client.post(f"/catalogo/{servicio.pk}/editar", {
+        "nombre": "Playera dos", "categoria": servicio.categoria_id, "costo": "1", "precio_base": "2"})
+    assert r.status_code == 302
+    servicio.refresh_from_db()
+    assert (servicio.nombre, servicio.costo, servicio.precio_base) == (
+        "Playera dos", Decimal("70.00"), Decimal("120.00"))
+
+
+def test_la_calculadora_no_mueve_el_costo_sin_editar_precios(client, usuario_factory, servicio, monkeypatch):
+    from apps.el_catalogo import calculadora
+
+    from cuentas.models import PermisoUsuario
+    monkeypatch.setattr(calculadora, "servicio_usa_calculadora", lambda s: True)
+    u = usuario_factory(rol="super_admin")
+    client.force_login(u)
+    datos = {"nombre": servicio.nombre, "categoria": servicio.categoria_id, "costo": "70",
+             "precio_base": "120", "calc_material_0": "33"}
+    PermisoUsuario.objects.update_or_create(
+        usuario=u, modulo="catalogo", permiso="editar_precios", defaults={"activo": False})
+    client.post(f"/catalogo/{servicio.pk}/editar", datos)
+    servicio.refresh_from_db()
+    assert servicio.costo == Decimal("70.00")
+    PermisoUsuario.objects.filter(usuario=u, permiso="editar_precios").update(activo=True)
+    client.force_login(u)
+    client.post(f"/catalogo/{servicio.pk}/editar", datos)
+    servicio.refresh_from_db()
+    assert servicio.costo == Decimal("33.00")
+
+
 def test_buscar_catalogo_tool(usuario_factory, servicio):
     from apps.el_dictado.herramientas import HERRAMIENTAS, _gate_ok
     admin = usuario_factory(rol="super_admin")
