@@ -2,14 +2,14 @@
 # Cada push a main que cambie imágenes regenera este archivo.
 services:
   la-gerencia:
-    image: ghcr.io/yosoyobo/el-despacho-gerencia@sha256:08995136d47f9ac8f6a5be89a86781010e9cf641b6fca0f89826cccafbf500df
+    image: ghcr.io/yosoyobo/el-despacho-gerencia@sha256:14e13de0ce8af885f3cdcee25193d3d2a1a01ef85ba53ccbcd5a364dc9a33af5
     build: null
   el-taller:
-    image: ghcr.io/yosoyobo/el-despacho-taller@sha256:89ea625609c5bf8cecb1eb20763183f13475904d113ba76918fb616d9a6f696a
+    image: ghcr.io/yosoyobo/el-despacho-taller@sha256:e9b7866f12859c1846e507f38cfbf5d3333fb806b363c33fd63c4c90e22ae9b3
     build: null
   la-recepcion:
-    image: ghcr.io/yosoyobo/el-despacho-recepcion@sha256:3ee2179dceab184891f470493d4d1e7c6fd0bfc0074c85fd315408ac628fffa9
+    image: ghcr.io/yosoyobo/el-despacho-recepcion@sha256:14b2609cc02a7351c31e75e7a03d3a9e6b4801fabda8e07d09257a975b661533
     build: null
   portavoz-worker:
-    image: ghcr.io/yosoyobo/el-despacho-gerencia@sha256:08995136d47f9ac8f6a5be89a86781010e9cf641b6fca0f89826cccafbf500df
+    image: ghcr.io/yosoyobo/el-despacho-gerencia@sha256:14e13de0ce8af885f3cdcee25193d3d2a1a01ef85ba53ccbcd5a364dc9a33af5
     build: null
