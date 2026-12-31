@@ -83,6 +83,22 @@ def test_costo_y_precio_piden_editar_precios(client, usuario_factory, servicio):
         "Playera dos", Decimal("70.00"), Decimal("120.00"))
 
 
+def test_quien_crea_pone_el_primer_precio(client, usuario_factory, servicio):
+    from apps.el_catalogo.models import Servicio
+
+    from cuentas.models import PermisoUsuario
+    u = usuario_factory(rol="super_admin")
+    PermisoUsuario.objects.update_or_create(
+        usuario=u, modulo="catalogo", permiso="editar_precios", defaults={"activo": False})
+    client.force_login(u)
+    for extra in ({}, {"HTTP_HX_REQUEST": "true"}):   # la página y el modal
+        assert 'id="id_precio_base"' in client.get("/catalogo/nuevo", **extra).content.decode()
+    client.post("/catalogo/nuevo", {
+        "nombre": "Taza", "categoria": servicio.categoria_id, "costo": "40", "precio_base": "90"})
+    srv = Servicio.objects.get(nombre="Taza")
+    assert (srv.costo, srv.precio_base) == (Decimal("40.00"), Decimal("90.00"))
+
+
 def test_la_calculadora_no_mueve_el_costo_sin_editar_precios(client, usuario_factory, servicio, monkeypatch):
     from apps.el_catalogo import calculadora
 

@@ -5,6 +5,13 @@
 
 ---
 
+## Novedades — Quien da de alta un producto le pone su primer precio (30 de diciembre de 2026)
+
+Si tu permiso del Catálogo te deja **Crear** productos, al dar de alta uno ya puedes
+escribir su **costo** y su **precio**, y usar la calculadora. Antes, sin el permiso
+**Editar precios**, el precio salía bloqueado y el producto no se podía guardar. Cambiarlos
+después sigue pidiendo **Editar precios**.
+
 ## Novedades — La lupa, el botón que se mantiene y lo demás, ya en todas las pantallas (30 de diciembre de 2026)
 
 La entrega anterior sólo cubría unas cuantas pantallas. Ahora vale en **El Taller, La
@@ -7180,6 +7187,8 @@ proveedores y productos. El costo y el precio sólo se pueden cambiar ahí con e
 **Quién cambia costos y precios.** El permiso **Editar precios** del Catálogo se pide en la
 ficha del producto (con su calculadora), en la edición rápida y al dictarle a El Chalán
 «cambia el costo de las tazas a 45». Quien sólo tiene **Editar** cambia todo lo demás.
+Al **dar de alta** un producto basta el permiso **Crear** para ponerle su primer costo y
+precio, en la página, en el alta rápida o dictándoselo a El Chalán.
 
 **Buscar por lo que surte.** Los selectores de proveedor (proyecto, egreso, orden de
 compra) y la @ de los gastos encuentran por nombre **o por un producto que vende**. Un

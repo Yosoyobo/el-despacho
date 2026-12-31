@@ -452,7 +452,6 @@ def nuevo(request):
         form = ServicioForm()
     ctx = {
         "form": form, "modo": "nuevo", "repetir_imagen": bool(foto),
-        "precio_readonly": not puede(request.user, "catalogo", "editar_precios"),
         "ve_precios": puede(request.user, "catalogo", "ver_precios"),
         # Impresión + procesos adicionales (la página completa los captura; el
         # modal de alta rápida sigue ligero — se capturan al abrir el producto).
