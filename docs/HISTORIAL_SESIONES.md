@@ -11602,5 +11602,10 @@ Cambio de efecto: sin proyecto ni esquema queda IVA 16 %, antes exento.
 base y el interruptor de IVA es informativo.
 **Espera decisión de Oscar:** correr `limpiar_egresos_automaticos` (simulacro primero); si el Director edita la ficha de
 un proveedor (hoy sólo lo crea); Django 6.1 no es LTS.
+**Parcial:** #147 sólo cubre la ficha del cliente; autoguardar ingresos, egresos, facturas y
+compras es decisión de Oscar. #151 no cubre los `<select>` armados a mano (visita del
+Checador, CFDI recibidos, «Registrar pago», alta rápida e impresión).
+**Hueco previo, sin tocar:** la edición rápida de productos (`servicio_celda`) cambia
+costo y precio con `catalogo.editar` + `ver_precios`, sin pedir `editar_precios`.
 **Sin probar:** PDF real de Google/Gotenberg dentro de la página, Safari, teléfono real, y
 que el modelo llene bien `regimen_fiscal` (sólo se probó el ejecutor).
