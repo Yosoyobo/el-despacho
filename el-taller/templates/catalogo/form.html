@@ -82,7 +82,7 @@ no se pliega: es herramienta de trabajo y ya se esconde sola si no aplica.{% end
                 {% for f in form %}
                     {% if f.name == 'proveedores' or f.name == 'descripcion_default' %}
                         {% comment %}Render en el aside (ventanas chicas).{% endcomment %}
-                    {% elif precio_readonly and f.name == 'precio_base' or precio_readonly and f.name == 'costo' and modo == 'editar' %}
+                    {% elif precio_readonly and f.name == 'precio_base' or precio_readonly and f.name == 'costo' %}
                     <div class="min-w-0">
                         <label for="{{ f.id_for_label }}" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ f.label }} <span class="text-xs font-normal text-gray-400">(solo lectura)</span></label>
                         <input type="number" step="0.01" value="{{ f.value|default_if_none:'' }}" readonly disabled class="w-full cursor-not-allowed rounded-lg border-gray-300 bg-gray-50 tabular-nums text-gray-500 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-400">
@@ -321,7 +321,7 @@ no se pliega: es herramienta de trabajo y ya se esconde sola si no aplica.{% end
     todavía no trae el proveedor que la dispara, y el JS la revela al marcarlo —
     antes sólo existía al editar, así que en el alta no había dónde capturar los
     insumos.{% endcomment %}
-    {% if not precio_readonly or modo == 'nuevo' %}{% include "catalogo/_calculadora.html" with clase_extra="xl:col-span-3" %}{% endif %}
+    {% if not precio_readonly %}{% include "catalogo/_calculadora.html" with clase_extra="xl:col-span-3" %}{% endif %}
 
     {% comment %}Sprint 2 UX (item 7): historial de usos EN el panel — el detalle y
     la edición quedan unificados en una sola pantalla. Solo lectura.{% endcomment %}

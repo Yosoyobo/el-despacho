@@ -13739,3 +13739,8 @@ Las transiciones de la 2026.12.02 pasaron de una muestra a toda la plataforma, p
 incluido. Casi todo quedó en los archivos compartidos, así que una pantalla nueva las trae
 sola. De paso: la subida de archivos ya no se reenvía sola cuando se cae la red. Sin
 migraciones.
+
+## 2026-12-30 — S-Alta-Primer-Precio (VERSION 2026.12.06)
+
+Quien puede crear productos pone su primer costo y precio, también en la página de alta.
+Cambiarlos después sigue pidiendo «Editar precios». Sin migraciones.

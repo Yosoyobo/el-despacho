@@ -11659,3 +11659,12 @@ destructivo con `confirm`; todo `type="search"` dentro de `busca-abre`.
 aplicar, cerrar, archivar y deshacer un cambio conservan su pregunta. La pared de El Vigía
 no carga transiciones (no se pica).
 **Sin probar:** Safari, arrastre con el dedo en un teléfono real y subida lenta de verdad.
+
+### S-Alta-Primer-Precio — VERSION 2026.12.06 (30 de diciembre de 2026)
+
+Oscar: «sí» a que quien puede crear también ponga el primer precio. Resuelve lo que
+S-Editar-Precios dejó «Sin tocar»: en la página y el modal de alta (`/catalogo/nuevo`) el
+precio salía bloqueado sin `editar_precios` y, como es obligatorio, no se podía guardar.
+`nuevo()` ya no manda `precio_readonly`; las tres altas (página, rápida y El Chalán) piden
+sólo `catalogo.crear`. La ficha, la edición rápida y El Chalán siguen pidiendo
+`editar_precios` para cambiarlos. Sin migraciones ni permisos nuevos.
