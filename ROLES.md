@@ -111,6 +111,12 @@ producción manda lo que diga esa pantalla.
 | `recepcion` | todo | todo | — | — |
 <!-- tabla-roles:fin -->
 
+**Proveedores (desde 2026.12.01):** darlos de **alta** pide `catalogo.crear` (o
+`catalogo.gestionar_categorias`, como antes), igual que un producto; **editar** su
+ficha y administrar categorías sigue pidiendo `catalogo.gestionar_categorias`. Por
+eso un Director puede crear un proveedor pero no cambiar su ficha después, salvo que
+se le prenda esa casilla.
+
 La tabla la genera `python3 infra/scripts/tabla_roles.py --escribir`;
 `tests/test_roles_md.py` falla si deja de coincidir con `DEFAULTS_POR_ROL`.
 

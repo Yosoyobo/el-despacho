@@ -11501,3 +11501,37 @@ Python 3.13/3.14, Tailwind v4, Postgres 17+, Redis 8 (fuera de alcance).
 - ApexCharts 8: los 9 tipos de `site_charts.js` se pintaron bien en claro/oscuro; tooltips y
   hover sin probar. ApexCharts y htmx vienen de unpkg sin tests automáticos.
 - `uv.lock` es un stub vacío (`requires-python >=3.13`, sin paquetes): no se tocó.
+
+### S-Fixes-Dic26 ✅ — VERSION 2026.12.01 (2026-12-30)
+
+Plan «Plan Maestro de Sprints dic 2026» de Oscar: «aplica solo los arreglos, ignora
+las mejoras». El plan partía de 2026.09.01; se contrastó contra `main` (2026.10.06).
+Los FEAT-1…10 NO se construyeron.
+
+- **FIX-1 / FIX-4 — «+ Nuevo proveedor».** Una sola causa: el Dashboard pintaba el
+  botón con `permisos_modulos.catalogo` (ver el catálogo), la vista pedía
+  `gestionar_categorias` y el 403 en HTMX no se ve. En `/catalogo/proveedores/` el
+  botón existía desde junio, escondido por ese permiso (el rol dueño no lo trae). Ahora
+  `lib.permisos.puede_crear_proveedor` = `catalogo.crear` **o** `gestionar_categorias`,
+  y lo usan vista, Dashboard, lista y su estado vacío (que no revisaba nada). El
+  quick-create y El Chalán ya pedían `crear`. «Nuevo cliente» y «Nuevo producto» del
+  Dashboard preguntan por el permiso de su vista. Editar la ficha sigue en
+  `gestionar_categorias` (sin cambio).
+- **Avisos de falla (`ui.js`, dual-copy):** `htmx:responseError`/`sendError` pintan un
+  aviso sólo en acciones del usuario (no sondeos ni autoguardado; se respeta
+  `X-Edicion-Choque`). Con la sesión vencida HTMX seguía el 302 y metía `/sign-in`
+  entero en el hueco del modal: ahora no se pinta y se avisa, sin perder lo capturado.
+- **FIX-2 — modales:** cierran por fondo sólo si el clic EMPEZÓ en el fondo
+  (`pointerdown` en captura). Dos modales del calendario llevaban
+  `data-modal-slot-close` en el fondo y `stopPropagation()` en el panel: el arrastre
+  los cerraba y su ✕ no hacía nada (parte de #140).
+- **FIX-3 — correo de la cotización:** `campo-form` en el modal. Además decía
+  «registra el envío manual» cuando SÍ manda el correo con PDF; se corrigió el texto y
+  el botón («Enviar por correo»).
+- **FIX-5 — alias:** los conceptos por pagar usan `pp.nombre_visible`. El panel
+  «Proveedores» ya lo hacía. Los egresos ya registrados conservan su descripción.
+- **Pruebas:** `tests/taller/test_fixes_dic26.py` y
+  `tests/taller/test_modales_navegador_dic26.py` (Chromium; se salta en CI),
+  verificadas contra código mutado.
+
+**Deuda diseñada:** no se reprodujo en la laptop de Alex; las causas salen del código.

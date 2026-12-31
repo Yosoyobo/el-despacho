@@ -482,7 +482,7 @@ def detalle(request, pk):
         ))
     if puede_enviar:
         acciones_html.append(format_html(
-            '<button type="button" hx-get="{}" hx-target="#modal-slot" hx-swap="innerHTML" class="btn-primario">Marcar enviada</button>',
+            '<button type="button" hx-get="{}" hx-target="#modal-slot" hx-swap="innerHTML" class="btn-primario">Enviar por correo</button>',
             reverse("cotizaciones:enviar", args=[cot.pk]),
         ))
     if puede_aprobar:

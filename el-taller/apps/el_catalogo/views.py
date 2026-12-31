@@ -5,11 +5,11 @@ toggleables individualmente via tabla `cuentas_permiso_usuario`:
 
   catalogo.ver_nombres         → Lista visible + módulo en sidebar
   catalogo.ver_precios         → Columna de precio en lista/detalle visible
-  catalogo.crear               → Botón "Nuevo servicio"
+  catalogo.crear               → Botones "Nuevo servicio" y "Nuevo proveedor"
   catalogo.editar              → Botón "Editar"
   catalogo.editar_precios      → Campo precio editable en form (subset de editar)
   catalogo.archivar            → Botón "Archivar/Reactivar"
-  catalogo.gestionar_categorias → Submenú de categorías + CRUD
+  catalogo.gestionar_categorias → Submenú de categorías + CRUD; editar la ficha de un proveedor
 """
 
 import contextlib
@@ -26,7 +26,7 @@ from django.views.decorators.http import require_http_methods
 from lib import edicion
 from lib.busqueda import q_texto
 from lib.navegacion import destino_de_regreso
-from lib.permisos import puede
+from lib.permisos import puede, puede_crear_proveedor
 from lib.portavoz import emitir
 from lib.portavoz_eventos import EventoPortavoz
 
@@ -1048,7 +1048,7 @@ def proveedores_lista(request):
         "categoria_id": categoria_id if categoria_id.isdigit() else "",
         "subcategoria_id": subcategoria_id if subcategoria_id.isdigit() else "",
         "qs_preserva": qs_preserva,
-        "puede_crear_prov": puede(request.user, "catalogo", "gestionar_categorias"),
+        "puede_crear_prov": puede_crear_proveedor(request.user),
         "puede_gestionar_categorias_prov": puede(request.user, "catalogo", "gestionar_categorias"),
     })
 
@@ -1129,7 +1129,7 @@ def sugerir_proveedores(request):
 
 @require_http_methods(["GET", "POST"])
 def proveedor_nuevo(request):
-    if (r := _gate(request, "gestionar_categorias")) is not None:
+    if not puede_crear_proveedor(request.user) and (r := _gate(request, "crear")) is not None:
         return r
     # Revisión buzón R2: si es HTMX se sirve como form-in-modal (#modal-slot);
     # POST HTMX → 204 + HX-Redirect. La página full queda de fallback.

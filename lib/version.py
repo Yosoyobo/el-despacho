@@ -11,9 +11,9 @@ La fecha es legible para el usuario final; la versión es el ancla técnica.
 
 from __future__ import annotations
 
-VERSION = "2026.10.06"
+VERSION = "2026.12.01"
 # Sólo la fecha: nada de «primera/duodécima entrega de <mes>» (Oscar 2026-08-04).
-VERSION_FECHA = "16 de octubre de 2026"
+VERSION_FECHA = "30 de diciembre de 2026"
 
 
 def contexto_version(request) -> dict:

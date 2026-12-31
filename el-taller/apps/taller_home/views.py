@@ -542,6 +542,8 @@ def _infra_gauges(user):
 
 @login_required
 def home(request):
+    from lib.permisos import puede_crear_proveedor
+
     user = request.user
 
     # Capa 2: evalúa reglas heurísticas — crea SugerenciaKPI (se ven en
@@ -568,6 +570,7 @@ def home(request):
     infra_gauges = _safe("infra_gauges", lambda: _infra_gauges(user), None)
 
     return render(request, "taller_home/home.html", {
+        "puede_crear_prov": puede_crear_proveedor(user),
         "infra_gauges": infra_gauges,
         "chat_vision_ok": chat_vision_ok,
         "titulo": "LEARNING CENTER",
