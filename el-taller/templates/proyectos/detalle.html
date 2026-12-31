@@ -239,7 +239,7 @@ con `?bajar_cot=`; la descarga arranca sola y muestra su estado.{% endcomment %}
             {% comment %}Aquí entra por HTMX la pestaña de una versión. Va DESPUÉS
             del bloque vivo a propósito: así el management form de las líneas vivas
             sigue siendo el primero de la página (hay JS que lo busca así).{% endcomment %}
-            <div id="productos-version" class="space-y-3"></div>
+            <div id="productos-version" class="space-y-3" data-esqueleto="molde-productos" data-esqueleto-alto="#productos-vivo"></div>
         </section>
 
         {# ── Ingresos y egresos del proyecto (S-LC-Buzon) ── #}

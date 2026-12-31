@@ -14,7 +14,7 @@ sigue funcionando igual mientras miras una versión.
 Espera `cotizaciones_proyecto` (de `_ctx_cotizaciones`) y `proyecto`.
 {% endcomment %}
 {% if cotizaciones_proyecto %}
-<div class="mb-3 flex flex-wrap items-center gap-1.5" data-productos-tabs>
+<div class="desliza-pastilla mb-3 inline-flex max-w-full flex-wrap items-center gap-1.5" data-productos-tabs data-desliza="productos">
     <button type="button" data-tab-vivo aria-current="true"
             class="pill-filtro pill-filtro-on"
             title="Los productos del proyecto ahora mismo (los que se editan)">En edición</button>
@@ -27,6 +27,7 @@ Espera `cotizaciones_proyecto` (de `_ctx_cotizaciones`) y `proyecto`.
             title="Los productos con los que se generó la {{ c.version_label }}">{{ c.version_label }}</button>
     {% endfor %}
 </div>
+<template id="molde-productos">{% include "_componentes_tailadmin/_skeleton.html" with tipo="card" %}{% include "_componentes_tailadmin/_skeleton.html" with tipo="card" %}</template>
 <script>
 (function () {
     const barra = document.querySelector('[data-productos-tabs]');

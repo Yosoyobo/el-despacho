@@ -382,7 +382,7 @@ ElDespacho/
 > decisiones durables, la deuda diseñada y los gotchas de cada sprint.
 > El cierre detallado por sesión sigue en `BITACORA.md`.
 
-**Estado al 2026-12-30:** producción en `VERSION 2026.12.01` (+ n8n 2.40.7 con MCP
+**Estado al 2026-12-30:** producción en `VERSION 2026.12.02` (+ n8n 2.40.7 con MCP
 nativo en el NUC, PR #111). Sprint de pendientes cerrado (3 deploys): pestañas,
 edición pisada y app Android (TWA) incluidas. Stack: apps + Postgres + Redis + El Mostrador +
 Gotenberg/OSRM/n8n/Paperless en el **NUC** (`/mnt/el-despacho`); **La Sede** es
@@ -394,6 +394,7 @@ renglones, el más viejo sale al entrar uno nuevo):
 
 | VERSION | Sprint | Qué |
 |---|---|---|
+| 2026.12.02 | S-Transiciones | Nueve transiciones (`transiciones.js/css`, dual-copy): mantener para eliminar, botón-barra al subir, pestañas que deslizan, silueta al cargar, tarjetas inclinadas, buscador-lupa, listas que abren hacia donde caben; sin migraciones |
 | 2026.12.01 | S-Fixes-Dic26 | Alta de proveedor = `catalogo.crear` (`puede_crear_proveedor`); modales no se cierran al arrastrar texto; aviso visible cuando HTMX falla o la sesión venció; alias en pagos pendientes; modal de envío legible y veraz |
 | 2026.10.06 | S-Deps-Oct16 | Todo a las últimas versiones que pasan la suite: Django 6.1.2 (no LTS), gunicorn 26, psycopg 3.3, cryptography 50, Pillow 13, ApexCharts 8, htmx 2.0.11, Tailwind CLI 3.4.19, acciones de CI; sin migraciones |
 | 2026.10.05 | S-Ajustes-Oct14 | El producto de una tarjeta ya no cambia solo con el teclado (select `data-select-protegido`); egresos de proyecto NUNCA automáticos (+ `limpiar_egresos_automaticos`); pagos parciales a proveedor (`PagoGasto`); ingreso con RESICO, «lo que falta» y ligar a factura; «Generar vN y descargar PDF», «Atrás», ✨ Generar descripción; OT con proveedores de impresión y fecha larga; facturas con varios archivos; mapas OSM sin 403; URLs de notificación canónicas |
@@ -403,7 +404,6 @@ renglones, el más viejo sale al entrar uno nuevo):
 | 2026.10.01 | S-Buzon-Oct1 | Cruce del Buzón (30 tickets ya resueltos a «OK»); mandado sobrante de tarea que dejó de ser entrega (#155/#165); contadores de Clientes; fechas por escrito |
 | 2026.09.20 | S-Imprenta · 4 | Órdenes de compra a proveedores (app `compras`, permiso propio, El Testigo) con su PDF; portada de la cotización |
 | 2026.09.19 | S-KPIs-V2 · 2 | Constructor de KPIs en La Gerencia sobre el DSL v2 (entidades, porcentajes, duraciones, agrupar, comparar); KPIs custom con el permiso de su dato |
-| 2026.09.18 | S-Imprenta · 3 | Recibo de pago, estado de cuenta, remisión, orden de trabajo y reembolso en PDF (una vista `/documentos/<tipo>/<pk>/`, permiso del módulo); la vista previa filtra por permiso |
 
 **Trampas transversales que ya mordieron** (una línea c/u; el porqué en el historial):
 
