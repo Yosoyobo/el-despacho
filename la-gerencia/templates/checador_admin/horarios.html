@@ -92,9 +92,9 @@
                         <td class="py-2 pr-3 text-gray-700 dark:text-gray-300">{{ h.tolerancia_min }} min</td>
                         <td class="py-2 text-right">
                             <a href="{% url 'checador-admin-horario-editar' h.pk %}" class="text-xs text-brand-600 hover:underline dark:text-brand-400">Editar</a>
-                            <form method="post" action="{% url 'checador-admin-horario-borrar' h.pk %}" class="ml-2 inline" onsubmit="return confirm('¿Borrar este horario?');">
+                            <form method="post" action="{% url 'checador-admin-horario-borrar' h.pk %}" class="ml-2 inline">
                                 {% csrf_token %}
-                                <button type="submit" class="text-xs text-error-600 hover:underline dark:text-error-400">Borrar</button>
+                                <button type="button" data-mantener="¿Borrar este horario?" class="text-xs text-error-600 hover:underline dark:text-error-400">Mantén para borrar</button>
                             </form>
                         </td>
                     </tr>

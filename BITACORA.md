@@ -13732,3 +13732,10 @@ el historial.
 
 El permiso «Editar precios» se exige igual en la ficha del producto, la calculadora, la
 edición rápida y El Chalán. Sin migraciones.
+
+## 2026-12-30 — S-Transiciones-Todas (VERSION 2026.12.05)
+
+Las transiciones de la 2026.12.02 pasaron de una muestra a toda la plataforma, portal
+incluido. Casi todo quedó en los archivos compartidos, así que una pantalla nueva las trae
+sola. De paso: la subida de archivos ya no se reenvía sola cuando se cae la red. Sin
+migraciones.

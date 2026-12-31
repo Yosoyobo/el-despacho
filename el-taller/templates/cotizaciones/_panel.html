@@ -12,13 +12,13 @@ de cliente va primero y los clientes recientes caben en UNA sola línea.{% endco
            class="{% if p.color %}pill-estado {% if estado_filtro == p.slug %}pill-estado-on{% endif %}{% else %}pill-filtro {% if not estado_filtro %}pill-filtro-on{% endif %}{% endif %}">{{ p.label }}</a>
         {% endfor %}
     </nav>
-    <div class="inline-flex shrink-0 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+    <div class="desliza-pastilla inline-flex shrink-0 gap-1" data-desliza="cot-vista">
         <a hx-get="{% url 'cotizaciones:lista' %}?vista=cards{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if cliente_filtro %}&cliente={{ cliente_filtro }}{% endif %}"
            hx-target="#cot-panel" hx-swap="innerHTML" hx-push-url="true"
-           class="cursor-pointer px-3 py-1.5 text-sm {% if vista == 'cards' %}bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/20 dark:text-brand-300{% else %}text-gray-600 dark:text-gray-300{% endif %}">▦ Tarjetas</a>
+           class="pill-filtro cursor-pointer {% if vista == 'cards' %}pill-filtro-on{% endif %}"{% if vista == 'cards' %} aria-current="true"{% endif %}>▦ Tarjetas</a>
         <a hx-get="{% url 'cotizaciones:lista' %}?vista=tabla{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if cliente_filtro %}&cliente={{ cliente_filtro }}{% endif %}"
            hx-target="#cot-panel" hx-swap="innerHTML" hx-push-url="true"
-           class="cursor-pointer border-l border-gray-200 px-3 py-1.5 text-sm dark:border-gray-700 {% if vista == 'tabla' %}bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/20 dark:text-brand-300{% else %}text-gray-600 dark:text-gray-300{% endif %}">☰ Tabla</a>
+           class="pill-filtro cursor-pointer {% if vista == 'tabla' %}pill-filtro-on{% endif %}"{% if vista == 'tabla' %} aria-current="true"{% endif %}>☰ Tabla</a>
     </div>
 </div>
 
@@ -42,14 +42,16 @@ después las pastillas de los recientes, en una sola línea (`flex-nowrap` +
         </select>
     </form>
     {% endif %}
+    <div class="desliza-pastilla flex min-w-0 flex-nowrap gap-2 overflow-hidden" data-desliza="cot-cliente">
     <a hx-get="{% url 'cotizaciones:lista' %}?{% if estado_filtro %}estado={{ estado_filtro }}{% endif %}{% if vista != 'tabla' %}&vista={{ vista }}{% endif %}"
        hx-target="#cot-panel" hx-swap="innerHTML" hx-push-url="true"
-       class="pill-filtro shrink-0 whitespace-nowrap {% if not cliente_filtro %}pill-filtro-on{% endif %}">Todos</a>
+       class="pill-filtro shrink-0 whitespace-nowrap {% if not cliente_filtro %}pill-filtro-on{% endif %}"{% if not cliente_filtro %} aria-current="true"{% endif %}>Todos</a>
     {% for c in clientes_pills %}
     <a hx-get="{% url 'cotizaciones:lista' %}?cliente={{ c.pk }}{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}{% if vista != 'tabla' %}&vista={{ vista }}{% endif %}"
        hx-target="#cot-panel" hx-swap="innerHTML" hx-push-url="true"
-       class="pill-filtro shrink-0 whitespace-nowrap {% if cliente_filtro == c.pk|stringformat:'s' %}pill-filtro-on{% endif %}">{{ c.razon_social|truncatechars:24 }}</a>
+       class="pill-filtro shrink-0 whitespace-nowrap {% if cliente_filtro == c.pk|stringformat:'s' %}pill-filtro-on{% endif %}"{% if cliente_filtro == c.pk|stringformat:'s' %} aria-current="true"{% endif %}>{{ c.razon_social|truncatechars:24 }}</a>
     {% endfor %}
+    </div>
 </nav>
 {% endif %}
 

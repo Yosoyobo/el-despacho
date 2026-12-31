@@ -153,8 +153,8 @@
             </form>
             <a href="/ajustes/#{{ c.slot }}" class="rounded-lg bg-warning-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-warning-600">{% if c.configurado %}Cambiar llave{% else %}Configurar{% endif %}</a>
             {% if c.configurado %}
-            <form method="post" action="{% url 'los_chalanes:borrar_llave' nombre=c.nombre %}" class="ml-auto inline" onsubmit="return confirm('¿Eliminar la llave de {{ c.apodo }}? El Chalán quedará inactivo hasta que pegues otra.');">{% csrf_token %}
-                <button class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Eliminar</button>
+            <form method="post" action="{% url 'los_chalanes:borrar_llave' nombre=c.nombre %}" class="ml-auto inline">{% csrf_token %}
+                <button type="button" data-mantener="¿Eliminar la llave de {{ c.apodo }}? El Chalán quedará inactivo hasta que pegues otra." class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Mantén para eliminar</button>
             </form>
             {% endif %}
         </footer>

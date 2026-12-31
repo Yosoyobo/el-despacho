@@ -11,7 +11,7 @@
     <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
         <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-100">
             <input type="checkbox" name="activo" value="1" {% if config.activo %}checked{% endif %}
-                   class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+                   class="interruptor">
             Recordatorios activos
         </label>
         <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Si lo apagas, el cron diario no envía nada.</p>
@@ -22,12 +22,12 @@
         <div class="space-y-3">
             <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <input type="checkbox" name="avisar_el_dia" value="1" {% if config.avisar_el_dia %}checked{% endif %}
-                       class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+                       class="interruptor">
                 El día de la entrega
             </label>
             <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <input type="checkbox" name="avisar_vencidas" value="1" {% if config.avisar_vencidas %}checked{% endif %}
-                       class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+                       class="interruptor">
                 Mientras siga vencida (una vez al día)
             </label>
             <div>
@@ -44,17 +44,17 @@
         <div class="space-y-3">
             <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <input type="checkbox" name="incluir_asignado" value="1" {% if config.incluir_asignado %}checked{% endif %}
-                       class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+                       class="interruptor">
                 Al responsable de la tarea
             </label>
             <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <input type="checkbox" name="incluir_lider" value="1" {% if config.incluir_lider %}checked{% endif %}
-                       class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+                       class="interruptor">
                 Al líder del proyecto
             </label>
             <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <input type="checkbox" name="incluir_admins" value="1" {% if config.incluir_admins %}checked{% endif %}
-                       class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+                       class="interruptor">
                 A quien gestiona proyectos
             </label>
         </div>

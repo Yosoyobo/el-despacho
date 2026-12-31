@@ -15,9 +15,11 @@
 <div class="mb-3 flex flex-wrap items-center gap-2">
     {% if not es_runner_only %}
     <span class="text-[10px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Categoría</span>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="tar-cat">
     {% for c in cat_pills %}
-    <a href="{{ c.url }}" class="rounded-lg border px-3 py-1.5 text-sm transition {% if c.activo %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:text-gray-300{% endif %}">{{ c.label }}</a>
+    <a href="{{ c.url }}" class="pill-filtro {% if c.activo %}pill-filtro-on{% endif %}"{% if c.activo %} aria-current="true"{% endif %}>{{ c.label }}</a>
     {% endfor %}
+        </div>
     {% endif %}
 </div>
 
@@ -60,7 +62,7 @@ runners (solo ven sus mandados). {% endcomment %}
             <span class="text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ col.tareas|length }}</span>
         </div>
         <div class="kanban-dropzone-tarea min-h-[60px] space-y-2"
-             data-arr-zona data-arr-inclina data-arr-grupo="tareas"
+             data-arr-zona data-arr-grupo="tareas"
              data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}"
              data-arr-mover-url="/tareas/{id}/cambiar-estado"
              data-arr-mover-campo="estado" data-arr-mover-valor="{{ col.slug }}">
@@ -87,7 +89,7 @@ lo abierto es la razón de entrar aquí.{% endcomment %}
             <span class="text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ col.tareas|length }}</span>
         </div>
         <div class="kanban-dropzone-tarea min-h-[60px] space-y-2"
-             data-arr-zona data-arr-inclina data-arr-grupo="tareas"
+             data-arr-zona data-arr-grupo="tareas"
              data-arr-orden-url="{% url 'pizarron-reordenar-tareas' %}"
              data-arr-mover-url="/tareas/{id}/cambiar-estado"
              data-arr-mover-campo="estado" data-arr-mover-valor="{{ col.slug }}">

@@ -37,8 +37,8 @@ Word y Excel se convierten a PDF al subirlos.{% endcomment %}
                     title="Bajar" {% if forloop.last %}disabled{% endif %}
                     hx-post="{% url 'cotizaciones:anexo-mover' a.pk %}" hx-vals='{"dir": "abajo"}'>↓</button>
             <button type="button" class="shrink-0 px-1 text-xs text-error-500 hover:text-error-700"
-                    title="Quitar anexo" hx-confirm="¿Quitar «{{ a.nombre }}» de la cotización?"
-                    hx-post="{% url 'cotizaciones:anexo-quitar' a.pk %}">✕</button>
+                    title="Quitar anexo" hx-trigger="mantenido" data-mantener="¿Quitar «{{ a.nombre }}» de la cotización?"
+                    hx-post="{% url 'cotizaciones:anexo-quitar' a.pk %}">Mantén para quitar</button>
             {% endif %}
         </li>
         {% endfor %}

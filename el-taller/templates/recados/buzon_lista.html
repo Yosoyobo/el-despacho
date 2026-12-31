@@ -30,7 +30,7 @@
     <form method="get" class="campo-form flex items-center gap-2">
         {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
         {% if tipo_filtro %}<input type="hidden" name="tipo" value="{{ tipo_filtro }}">{% endif %}
-        <div class="min-w-0 flex-1">
+        <div class="busca-abre min-w-0 flex-1">
             <label for="mibzn-q" class="sr-only">Buscar</label>
             <input type="search" id="mibzn-q" name="q" value="{{ q }}" placeholder="Buscar en asunto o texto…">
         </div>
@@ -38,17 +38,21 @@
     </form>
     <div class="flex flex-wrap items-center gap-1.5">
         <span class="mr-1 w-12 text-xs font-medium text-gray-400 dark:text-gray-500">Estado</span>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="bzn-estado">
         {% for c in estado_chips %}
-        <a href="{{ c.link }}" class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition {% if c.activo %}border-brand-500 bg-brand-500 text-white{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">
+        <a href="{{ c.link }}" class="pill-filtro gap-1.5 px-3 py-1 text-xs {% if c.activo %}pill-filtro-on{% endif %}"{% if c.activo %} aria-current="true"{% endif %}>
             {% if c.color %}<span class="h-2 w-2 rounded-full" style="background:{{ c.color }}"></span>{% endif %}{{ c.label }}
         </a>
         {% endfor %}
+        </div>
     </div>
     <div class="flex flex-wrap items-center gap-1.5">
         <span class="mr-1 w-12 text-xs font-medium text-gray-400 dark:text-gray-500">Tipo</span>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="bzn-tipo">
         {% for c in tipo_chips %}
-        <a href="{{ c.link }}" class="rounded-full border px-3 py-1 text-xs font-medium transition {% if c.activo %}border-brand-500 bg-brand-500 text-white{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">{{ c.label }}</a>
+        <a href="{{ c.link }}" class="pill-filtro gap-1.5 px-3 py-1 text-xs {% if c.activo %}pill-filtro-on{% endif %}"{% if c.activo %} aria-current="true"{% endif %}>{{ c.label }}</a>
         {% endfor %}
+        </div>
         {% if tiene_filtros %}<a href="?" class="ml-auto text-xs text-gray-500 hover:text-brand-600 dark:text-gray-400">Limpiar</a>{% endif %}
     </div>
 </div>

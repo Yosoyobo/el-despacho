@@ -89,9 +89,9 @@
                 <input type="text" inputmode="decimal" name="valor" value="{{ f.meta.valor.normalize }}" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm tabular-nums dark:border-gray-700 dark:bg-gray-900">
             </label>
             <div class="flex items-center gap-3">
-                <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200"><input type="checkbox" name="activa" value="1" class="rounded" {% if f.meta.activa %}checked{% endif %}> Activa</label>
+                <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200"><input type="checkbox" name="activa" value="1" class="interruptor" {% if f.meta.activa %}checked{% endif %}> Activa</label>
                 <button type="submit" class="btn-secundario text-xs">Guardar</button>
-                <button type="submit" name="borrar" value="1" class="btn-secundario text-xs text-error-600" onclick="return confirm('¿Borrar esta meta?')">Borrar</button>
+                <button type="button" name="borrar" value="1" class="btn-secundario text-xs text-error-600" data-mantener="¿Borrar esta meta?">Mantén para borrar</button>
             </div>
         </form>
         {% endwith %}

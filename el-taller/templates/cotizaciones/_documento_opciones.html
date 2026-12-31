@@ -19,7 +19,7 @@ JS ni tocar el resto de la página.
         <input type="checkbox" name="valor_incluir_desglose" value="on" {% if cot.incluir_desglose %}checked{% endif %}
                hx-post="{% url 'cotizaciones:documento-opciones' cot.pk %}" hx-trigger="change"
                hx-vals='{"campo": "incluir_desglose"}'
-               class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 dark:border-gray-700">
+               class="interruptor">
         <span class="text-sm text-gray-700 dark:text-gray-200">
             Incluir desglose y montos
             <span class="mt-0.5 block text-xs text-gray-400 dark:text-gray-500">Agrega al final la tabla de conceptos y el cálculo de impuestos.</span>
@@ -27,10 +27,10 @@ JS ni tocar el resto de la página.
     </label>
     <div class="mt-4">
         <span class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Forma de pago</span>
-        <div class="flex flex-wrap gap-2">
+        <div class="desliza-pastilla inline-flex flex-wrap gap-2" data-desliza="pago">
             {% for valor, etiqueta in cot.FORMAS_PAGO %}
             <button type="button"
-                    class="pill-filtro {% if cot.forma_pago == valor %}pill-filtro-on{% endif %}"
+                    class="pill-filtro {% if cot.forma_pago == valor %}pill-filtro-on{% endif %}"{% if cot.forma_pago == valor %} aria-current="true"{% endif %}
                     hx-post="{% url 'cotizaciones:documento-opciones' cot.pk %}"
                     hx-vals='{"campo": "forma_pago", "valor_forma_pago": "{{ valor }}"}'>
                 {{ etiqueta }}
@@ -52,7 +52,7 @@ JS ni tocar el resto de la página.
                 <input type="checkbox" name="valor_nota" value="on" {% if n.incluida %}checked{% endif %}
                        hx-post="{% url 'cotizaciones:documento-opciones' cot.pk %}" hx-trigger="change"
                        hx-vals='{"campo": "nota", "nota_id": "{{ n.id }}"}'
-                       class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 dark:border-gray-700">
+                       class="interruptor">
                 <span class="text-xs text-gray-600 dark:text-gray-300">{{ n.texto }}</span>
             </label>
             {% endfor %}

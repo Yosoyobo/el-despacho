@@ -104,7 +104,7 @@ def test_la_ficha_muestra_el_recuadro_y_quien_tiene_acceso(client, usuario_facto
     assert 'id="portal-recuadro"' in html
     assert "Con acceso" in html and "Todavía no entra" in html
     assert "Invitar al portal" in html          # compras@ (el correo de siempre) no tiene
-    assert "Revocar acceso" in html
+    assert "Mantén para revocar" in html
     assert "Sin correo" not in html.split('id="portal-recuadro"')[1].split("</section>")[0]
 
 

@@ -50,7 +50,7 @@
                 {% endif %}
                 {% endif %}
                 {% if puede_cancelar %}
-                <form method="post" action="{% url 'compras:estado' orden.pk %}" onsubmit="return confirm('¿Cancelar esta orden de compra?');">{% csrf_token %}<input type="hidden" name="estado" value="cancelada"><button class="min-h-[44px] rounded-lg border border-error-300 px-4 text-sm text-error-600">Cancelar orden</button></form>
+                <form method="post" action="{% url 'compras:estado' orden.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="cancelada"><button type="button" data-mantener="¿Cancelar esta orden de compra?" class="min-h-[44px] rounded-lg border border-error-300 px-4 text-sm text-error-600">Mantén para cancelar la orden</button></form>
                 {% endif %}
             </div>
         </section>

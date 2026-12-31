@@ -18,13 +18,13 @@
         </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs dark:border-gray-800 dark:bg-gray-900" role="group" aria-label="Ordenar mensajes">
+        <div class="desliza-pastilla inline-flex gap-1" data-desliza="bzn-orden" role="group" aria-label="Ordenar mensajes">
             <a href="{{ link_orden_prioridad }}"
-               class="rounded-md px-3 py-1.5 font-medium transition {% if orden_actual == 'prioridad' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">
+               class="pill-filtro text-xs {% if orden_actual == 'prioridad' %}pill-filtro-on{% endif %}"{% if orden_actual == 'prioridad' %} aria-current="true"{% endif %}>
                 Por prioridad
             </a>
             <a href="{{ link_orden_fecha }}"
-               class="rounded-md px-3 py-1.5 font-medium transition {% if orden_actual == 'fecha' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">
+               class="pill-filtro text-xs {% if orden_actual == 'fecha' %}pill-filtro-on{% endif %}"{% if orden_actual == 'fecha' %} aria-current="true"{% endif %}>
                 Por fecha
             </a>
         </div>
@@ -52,7 +52,7 @@ En móvil colapsa a una columna: lista arriba, detalle abajo.{% endcomment %}
         {% if tipo_filtro %}<input type="hidden" name="tipo" value="{{ tipo_filtro }}">{% endif %}
         {% if adjunto_filtro %}<input type="hidden" name="adjunto" value="{{ adjunto_filtro }}">{% endif %}
         {% if orden_actual != 'fecha' %}<input type="hidden" name="orden" value="{{ orden_actual }}">{% endif %}
-        <div class="min-w-0 flex-1">
+        <div class="busca-abre min-w-0 flex-1">
             <label for="bzn-q" class="sr-only">Buscar</label>
             <input type="search" id="bzn-q" name="q" value="{{ q }}" placeholder="Buscar asunto, texto o remitente…">
         </div>
@@ -60,17 +60,21 @@ En móvil colapsa a una columna: lista arriba, detalle abajo.{% endcomment %}
     </form>
     <div class="flex flex-wrap items-center gap-1.5">
         <span class="mr-1 w-12 text-xs font-medium text-gray-400 dark:text-gray-500">Estado</span>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="bzn-estado">
         {% for c in estado_chips %}
-        <a href="{{ c.link }}" class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition {% if c.activo %}border-brand-500 bg-brand-500 text-white{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">
+        <a href="{{ c.link }}" class="pill-filtro gap-1.5 px-3 py-1 text-xs {% if c.activo %}pill-filtro-on{% endif %}"{% if c.activo %} aria-current="true"{% endif %}>
             {% if c.color %}<span class="h-2 w-2 rounded-full" style="background:{{ c.color }}"></span>{% endif %}{{ c.label }}
         </a>
         {% endfor %}
+        </div>
     </div>
     <div class="flex flex-wrap items-center gap-1.5">
         <span class="mr-1 w-12 text-xs font-medium text-gray-400 dark:text-gray-500">Tipo</span>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="bzn-tipo">
         {% for c in tipo_chips %}
-        <a href="{{ c.link }}" class="rounded-full border px-3 py-1 text-xs font-medium transition {% if c.activo %}border-brand-500 bg-brand-500 text-white{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">{{ c.label }}</a>
+        <a href="{{ c.link }}" class="pill-filtro gap-1.5 px-3 py-1 text-xs {% if c.activo %}pill-filtro-on{% endif %}"{% if c.activo %} aria-current="true"{% endif %}>{{ c.label }}</a>
         {% endfor %}
+        </div>
         <span class="mx-1 h-4 w-px bg-gray-200 dark:bg-gray-700"></span>
         <a href="{{ adjunto_chip.link }}" class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition {% if adjunto_chip.activo %}border-brand-500 bg-brand-500 text-white{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" stroke-linecap="round" stroke-linejoin="round"/></svg>Con adjunto

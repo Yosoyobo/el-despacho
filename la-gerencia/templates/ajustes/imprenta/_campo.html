@@ -70,7 +70,7 @@ casillas ocupan las dos columnas; lo demás, una.{% endcomment %}
         <li class="flex items-start gap-2 rounded-lg border border-gray-200 p-2 dark:border-gray-700" data-nota>
             <input type="hidden" name="{{ f.nombre }}__id" value="{{ n.id }}">
             <input type="checkbox" name="{{ f.nombre }}__activa" value="{{ n.id }}" {% if n.activa %}checked{% endif %}
-                   class="mt-2 h-5 w-5 shrink-0" aria-label="Nota activa">
+                   class="interruptor" aria-label="Nota activa">
             <textarea name="{{ f.nombre }}__texto" rows="2" maxlength="400" class="min-w-0 flex-1" aria-label="Texto de la nota">{{ n.texto }}</textarea>
             <span class="flex shrink-0 flex-col gap-1">
                 <button type="button" data-nota-subir class="h-9 w-9 rounded border border-gray-200 text-sm dark:border-gray-700" aria-label="Subir">↑</button>

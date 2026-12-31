@@ -15,13 +15,15 @@
 
 {# Filtros #}
 <div class="mb-4 flex flex-wrap items-center gap-2">
-    <a href="?{{ qs_agrupar }}{% if solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if not estado_filtro %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Activas</a>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="tar-estado">
+    <a href="?{{ qs_agrupar }}{% if solo_mias %}asignado=mio{% endif %}" class="pill-filtro {% if not estado_filtro %}pill-filtro-on{% endif %}"{% if not estado_filtro %} aria-current="true"{% endif %}>Activas</a>
     {% for slug, label in estados %}
-    <a href="?{{ qs_agrupar }}estado={{ slug }}{% if solo_mias %}&asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if estado_filtro == slug %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">{{ label }}</a>
+    <a href="?{{ qs_agrupar }}estado={{ slug }}{% if solo_mias %}&asignado=mio{% endif %}" class="pill-filtro {% if estado_filtro == slug %}pill-filtro-on{% endif %}"{% if estado_filtro == slug %} aria-current="true"{% endif %}>{{ label }}</a>
     {% endfor %}
+        </div>
     <span class="mx-1 text-gray-300 dark:text-gray-700">·</span>
-    <a href="?{{ qs_agrupar }}{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if not solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if solo_mias %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Solo mías</a>
-    <a href="?{% if not por_proyecto %}agrupar=proyecto&{% endif %}{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if solo_mias %}asignado=mio{% endif %}" class="rounded-lg border px-3 py-1.5 text-sm {% if por_proyecto %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Por proyecto</a>
+    <a href="?{{ qs_agrupar }}{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if not solo_mias %}asignado=mio{% endif %}" class="pill-filtro {% if solo_mias %}pill-filtro-on{% endif %}">Solo mías</a>
+    <a href="?{% if not por_proyecto %}agrupar=proyecto&{% endif %}{% if estado_filtro %}estado={{ estado_filtro }}&{% endif %}{% if solo_mias %}asignado=mio{% endif %}" class="pill-filtro {% if por_proyecto %}pill-filtro-on{% endif %}">Por proyecto</a>
 </div>
 
 <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">

@@ -25,7 +25,7 @@
 </header>
 
 <form method="get" class="campo-form mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
-    <div class="flex-1 min-w-[200px]">
+    <div class="busca-abre flex-1 min-w-[200px]">
         <label for="cat-q" class="sr-only">Buscar</label>
         <input id="cat-q" name="q" type="text" value="{{ q }}" placeholder="Buscar por nombre...">
     </div>
@@ -38,7 +38,7 @@
     </div>
     {% if puede_archivar %}
     <label class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-        <input type="checkbox" name="archivados" value="1" {% if incluir_archivados %}checked{% endif %} class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+        <input type="checkbox" name="archivados" value="1" {% if incluir_archivados %}checked{% endif %} class="interruptor">
         Incluir archivados
     </label>
     {% endif %}
@@ -51,10 +51,12 @@ nombre, núm. de usos, costo, precio y margen». Sirve igual en fichas y en tabl
 invierte el orden.{% endcomment %}
 <div class="mb-5 flex flex-wrap items-center gap-2">
     <span class="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Ordenar por</span>
+    <div class="desliza-pastilla inline-flex flex-wrap items-center gap-2" data-desliza="orden">
     {% for o in ordenamientos %}
     <a href="?{% if querystring_base %}{{ querystring_base }}&amp;{% endif %}orden={{ o.orden }}"
-       class="pill-filtro{% if o.activo %} pill-filtro-on{% endif %}">{{ o.label }}{% if o.activo %} {{ o.flecha }}{% endif %}</a>
+       class="pill-filtro{% if o.activo %} pill-filtro-on{% endif %}"{% if o.activo %} aria-current="true"{% endif %}>{{ o.label }}{% if o.activo %} {{ o.flecha }}{% endif %}</a>
     {% endfor %}
+</div>
 </div>
 
 {% if editar_inline %}<p class="mb-3 text-xs text-gray-500 dark:text-gray-400">✎ Edición rápida activa — escribe en las celdas y se guardan solas al salir del campo. El margen se recalcula al momento.</p>{% endif %}

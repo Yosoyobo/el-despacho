@@ -25,7 +25,7 @@ días puede tener su constancia fiscal.
             cliente, y desde ahí mismo se le puede cambiar el enlace o quitar el acceso.
         </p>
         <label class="flex items-start gap-3">
-            <input type="checkbox" name="google_activo" value="1" {% if cfg.google_activo %}checked{% endif %}>
+            <input type="checkbox" class="interruptor" name="google_activo" value="1" {% if cfg.google_activo %}checked{% endif %}>
             <span class="text-sm">
                 <span class="block text-gray-900 dark:text-gray-100">Enseñar también «Entrar con Google»</span>
                 <span class="block text-xs text-gray-500 dark:text-gray-400">
@@ -54,7 +54,7 @@ días puede tener su constancia fiscal.
             {% if docs_por_revisar %}<strong class="text-gray-900 dark:text-white">Hoy hay {{ docs_por_revisar }} por revisar.</strong>{% endif %}
         </p>
         <label class="flex items-start gap-3">
-            <input type="checkbox" name="documentos_activo" value="1" {% if cfg.documentos_activo %}checked{% endif %}>
+            <input type="checkbox" class="interruptor" name="documentos_activo" value="1" {% if cfg.documentos_activo %}checked{% endif %}>
             <span class="text-sm text-gray-900 dark:text-gray-100">Enseñar la sección «Documentos» en el portal</span>
         </label>
 

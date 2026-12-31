@@ -4,12 +4,12 @@
 {% include "_componentes_tailadmin/_page_header.html" with titulo="Conocimiento del negocio" subtitulo="Observaciones durables que El Chalán destiló del negocio. Las que apruebes alimentan sus opiniones (finanzas, cobranza, ventas, márgenes)." breadcrumb_items=breadcrumb_items back_url=back_url back_label=back_label %}
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <nav class="flex flex-wrap gap-1 text-sm">
+    <nav class="desliza-pastilla flex flex-wrap gap-1 text-sm" data-desliza="conoc">
         {% with totales as t %}
-        <a href="?filtro=propuestos" class="rounded-lg px-3 py-1 {% if filtro == 'propuestos' %}bg-brand-500 text-white{% else %}border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">🤖 Propuestas del Chalán ({{ t.propuestos }})</a>
-        <a href="?filtro=activos"    class="rounded-lg px-3 py-1 {% if filtro == 'activos' %}bg-brand-500 text-white{% else %}border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">Activos ({{ t.activos }})</a>
-        <a href="?filtro=inactivos"  class="rounded-lg px-3 py-1 {% if filtro == 'inactivos' %}bg-brand-500 text-white{% else %}border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">Inactivos ({{ t.inactivos }})</a>
-        <a href="?filtro=todos"      class="rounded-lg px-3 py-1 {% if filtro == 'todos' %}bg-brand-500 text-white{% else %}border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">Todos ({{ t.todos }})</a>
+        <a href="?filtro=propuestos" class="pill-filtro {% if filtro == 'propuestos' %}pill-filtro-on{% endif %}"{% if filtro == 'propuestos' %} aria-current="true"{% endif %}>🤖 Propuestas del Chalán ({{ t.propuestos }})</a>
+        <a href="?filtro=activos"    class="pill-filtro {% if filtro == 'activos' %}pill-filtro-on{% endif %}"{% if filtro == 'activos' %} aria-current="true"{% endif %}>Activos ({{ t.activos }})</a>
+        <a href="?filtro=inactivos"  class="pill-filtro {% if filtro == 'inactivos' %}pill-filtro-on{% endif %}"{% if filtro == 'inactivos' %} aria-current="true"{% endif %}>Inactivos ({{ t.inactivos }})</a>
+        <a href="?filtro=todos"      class="pill-filtro {% if filtro == 'todos' %}pill-filtro-on{% endif %}"{% if filtro == 'todos' %} aria-current="true"{% endif %}>Todos ({{ t.todos }})</a>
         {% endwith %}
     </nav>
 </div>

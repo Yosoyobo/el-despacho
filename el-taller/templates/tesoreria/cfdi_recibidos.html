@@ -17,13 +17,13 @@ Chalán y el modal de «Nuevo egreso».
 {% breadcrumb_items "Tesorería" "/tesoreria/" "CFDI recibidos" as breadcrumb_items %}
 {% include "_componentes_tailadmin/_page_header.html" with titulo="CFDI recibidos" subtitulo="Comprobantes que llegaron por correo y esperan dueño" breadcrumb_items=breadcrumb_items back_url="/tesoreria/" back_label="Tesorería" %}
 
-<div class="mb-5 flex flex-wrap items-center gap-2">
-    <a href="?estado=pendiente" class="pill-filtro {% if filtro == 'pendiente' %}pill-filtro-on{% endif %}">
+<div class="desliza-pastilla mb-5 inline-flex flex-wrap items-center gap-2" data-desliza="cfdi">
+    <a href="?estado=pendiente" class="pill-filtro {% if filtro == 'pendiente' %}pill-filtro-on{% endif %}"{% if filtro == 'pendiente' %} aria-current="true"{% endif %}>
         Pendientes{% if pendientes %} ({{ pendientes }}){% endif %}
     </a>
-    <a href="?estado=ligado" class="pill-filtro {% if filtro == 'ligado' %}pill-filtro-on{% endif %}">Ligados</a>
-    <a href="?estado=ignorado" class="pill-filtro {% if filtro == 'ignorado' %}pill-filtro-on{% endif %}">Ignorados</a>
-    <a href="?estado=todos" class="pill-filtro {% if filtro == 'todos' %}pill-filtro-on{% endif %}">Todos</a>
+    <a href="?estado=ligado" class="pill-filtro {% if filtro == 'ligado' %}pill-filtro-on{% endif %}"{% if filtro == 'ligado' %} aria-current="true"{% endif %}>Ligados</a>
+    <a href="?estado=ignorado" class="pill-filtro {% if filtro == 'ignorado' %}pill-filtro-on{% endif %}"{% if filtro == 'ignorado' %} aria-current="true"{% endif %}>Ignorados</a>
+    <a href="?estado=todos" class="pill-filtro {% if filtro == 'todos' %}pill-filtro-on{% endif %}"{% if filtro == 'todos' %} aria-current="true"{% endif %}>Todos</a>
 </div>
 
 {% if not tarjetas %}

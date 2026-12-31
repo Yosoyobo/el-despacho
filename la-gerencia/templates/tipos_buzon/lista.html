@@ -42,9 +42,9 @@
                         <button type="submit" class="text-xs font-medium text-gray-500 hover:underline dark:text-gray-400" title="{% if t.activo %}Ocúltalo del selector y filtros (los tickets que lo usan lo conservan){% else %}Vuélvelo a mostrar{% endif %}">{% if t.activo %}Ocultar{% else %}Mostrar{% endif %}</button>
                     </form>
                     {% if not t.sistema and t.tickets_usando == 0 %}
-                    <form method="post" action="{% url 'tipos-buzon-borrar' t.slug %}" class="ml-2 inline" onsubmit="return confirm('¿Borrar el tipo «{{ t.label|escapejs }}»?');">
+                    <form method="post" action="{% url 'tipos-buzon-borrar' t.slug %}" class="ml-2 inline">
                         {% csrf_token %}
-                        <button type="submit" class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Borrar</button>
+                        <button type="button" data-mantener="¿Borrar el tipo «{{ t.label }}»?" class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Mantén para borrar</button>
                     </form>
                     {% endif %}
                 </td>

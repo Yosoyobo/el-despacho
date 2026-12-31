@@ -1,4 +1,4 @@
-/* Transiciones del UI (Dic 2026). Copia idéntica en El Taller y La Gerencia;
+/* Transiciones del UI (Dic 2026). Copia idéntica en las tres apps;
    el comportamiento está en js/transiciones.js. */
 :root { --t-resorte: cubic-bezier(.34, 1.56, .64, 1); --t-suave: cubic-bezier(.2, .8, .2, 1); }
 
@@ -8,7 +8,18 @@ label:active .peer:not(:disabled) ~ .interruptor-bola { width: 1.65rem; }
 label:active .peer:checked:not(:disabled) ~ .interruptor-bola { margin-left: -.4rem; }
 label:active .peer:not(:disabled) ~ .interruptor-chica { width: 1.3rem; }
 label:active .peer:checked:not(:disabled) ~ .interruptor-chica { margin-left: -.3rem; }
-.interruptor-bola.salta { animation: bola-aplasta .36s ease-out; }
+/* El mismo interruptor sobre una casilla suelta: basta class="interruptor" */
+input.interruptor { appearance: none; -webkit-appearance: none; flex: none; display: inline-block; vertical-align: middle; width: 2.25rem; height: 1.25rem; margin: 0; padding: 2px; border: 0; border-radius: 99px; background: #d0d5dd; box-shadow: none; cursor: pointer; transition: background .2s; }
+.dark input.interruptor { background: #475467; }
+input.interruptor::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgb(16 24 40 / .2); transition: transform .32s var(--t-resorte), width .16s ease-out, margin .16s ease-out; }
+input.interruptor:checked, .dark input.interruptor:checked { background: #465fff; }
+input.interruptor:checked::before { transform: translateX(1rem); }
+label:active > input.interruptor:not(:disabled)::before, input.interruptor:active:not(:disabled)::before { width: 1.3rem; }
+label:active > input.interruptor:checked:not(:disabled)::before, input.interruptor:checked:active:not(:disabled)::before { margin-left: -.3rem; }
+.campo-form label:has(> input.interruptor) { display: flex; align-items: center; gap: .75rem; margin-bottom: 0; }
+input.interruptor:focus-visible { outline: 2px solid #465fff; outline-offset: 2px; }
+input.interruptor:disabled { opacity: .5; cursor: not-allowed; }
+.interruptor.salta::before, .interruptor-bola.salta { animation: bola-aplasta .36s ease-out; }
 @keyframes bola-aplasta { 35% { scale: 1.28 .76; } 70% { scale: .93 1.07; } }
 
 /* Mantener presionado para confirmar */
@@ -34,7 +45,7 @@ label:active .peer:checked:not(:disabled) ~ .interruptor-chica { margin-left: -.
 .desliza-linea > .desliza-ind { border-bottom: 2px solid #465fff; }
 .desliza-pastilla.desliza-listo { padding: 4px; border-radius: 22px; background: #f2f4f7; }
 .dark .desliza-pastilla.desliza-listo { background: #272727; }
-.desliza-pastilla.desliza-listo > .pill-filtro { border-color: transparent; background: transparent; }
+.desliza-pastilla.desliza-listo > :is(.pill-filtro, .pestana) { border-color: transparent; background: transparent; }
 .desliza-pastilla > .desliza-ind { border: 1px solid #465fff; border-radius: 99px; background: #fff; }
 .dark .desliza-pastilla > .desliza-ind { background: #171717; }
 
@@ -46,30 +57,32 @@ label:active .peer:checked:not(:disabled) ~ .interruptor-chica { margin-left: -.
 @keyframes llega { from { opacity: 0; filter: blur(5px); } }
 
 /* El menú nace de donde lo picas */
-.nace, [data-color-popover]:not([hidden]), [data-rol-panel]:not(.hidden) { animation: nace .22s var(--t-suave); }
+.nace, [data-color-popover]:not([hidden]), [data-rol-panel]:not(.hidden), [data-dropdown-menu]:not([hidden]) { animation: nace .22s var(--t-suave); }
 [data-color-popover], [data-rol-panel] { transform-origin: 1.25rem top; }
+[data-dropdown-menu] { transform-origin: right top; }
+.nace-modal { animation: nace-modal .24s var(--t-suave); }
 @keyframes nace { from { opacity: 0; scale: .7; } }
+@keyframes nace-modal { from { opacity: 0; scale: .86; } }
 
-/* El buscador del Inicio se abre. En celular ya tiene su propio renglón. */
-.busca-abre { position: relative; }
-.busca-abre > svg { display: none; }
+/* El buscador es una lupa que se abre. En celular se queda abierto. */
+.busca-abre > input { width: 100%; padding-left: 2.375rem !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: .6875rem center !important; background-size: 18px !important; }
 @media (min-width: 640px) {
   .busca-abre { flex: 0 1 2.5rem; min-width: 2.5rem; transition: flex-grow .34s var(--t-suave); }
   .busca-abre:focus-within, .busca-abre:has(input:not(:placeholder-shown)) { flex-grow: 1; }
-  .busca-abre > svg { display: block; position: absolute; left: .6875rem; top: 50%; translate: 0 -50%; pointer-events: none; }
-  .busca-abre > input { padding-left: 2.375rem; }
-  .busca-abre:not(:focus-within) > input:placeholder-shown { cursor: pointer; padding-right: 0; }
-  .busca-abre:not(:focus-within) > input:placeholder-shown::placeholder { color: transparent; }
+  .busca-abre:not(:focus-within) > input:placeholder-shown { cursor: pointer; padding-right: 0 !important; }
+  .busca-abre:not(:focus-within) > input:placeholder-shown::placeholder { color: transparent !important; }
 }
 
 /* La tarjeta se inclina con la velocidad (arrastrar.js) */
 .arr-vuela { position: fixed !important; left: 0; top: 0; z-index: 70; margin: 0 !important; pointer-events: none; transition: none !important; box-shadow: 0 12px 24px -6px rgb(16 24 40 / .28); }
+table.arr-vuela { background: #fff; border-radius: 8px; }
+.dark table.arr-vuela { background: #1f1f1f; }
 
-/* El botón principal atrae al ratón */
-.iman { transition: translate .4s var(--t-resorte), background-color .15s; }
-.iman-cerca { transition: translate .1s ease-out, background-color .15s; }
+/* Los botones principales atraen al ratón */
+.iman:not(.boton-barra) { transition: translate .4s var(--t-resorte), background-color .15s; }
+.iman-cerca:not(.boton-barra) { transition: translate .1s ease-out, background-color .15s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .interruptor-bola, [data-mantener], .boton-barra, .boton-barra::before, .desliza-ind, .busca-abre { transition: none !important; }
-  .salta, .boton-barra-lista::after, .llega > *, .nace, [data-color-popover], [data-rol-panel] { animation: none !important; }
+  .interruptor-bola, .interruptor, .interruptor::before, [data-mantener], .boton-barra, .boton-barra::before, .desliza-ind, .busca-abre { transition: none !important; }
+  .salta, .salta::before, .nace-modal, [data-dropdown-menu], .boton-barra-lista::after, .llega > *, .nace, [data-color-popover], [data-rol-panel] { animation: none !important; }
 }

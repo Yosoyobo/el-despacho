@@ -26,7 +26,7 @@ dark:border-gray-800` con `style="border-top-color: …"`, quitar `kanban-tab` d
     mover una tarjeta no tendría sentido (LC 2026-08-13).{% endcomment %}
     <div class="kanban-dropzone space-y-2.5 min-h-[20px]"
          {% if not solo_lectura %}
-         data-arr-zona data-arr-inclina data-arr-grupo="proyectos"
+         data-arr-zona data-arr-grupo="proyectos"
          data-arr-orden-url="{% url 'proyectos-reordenar-kanban' %}"
          data-arr-mover-url="/proyectos/{id}/cambiar-estado"
          data-arr-mover-campo="estado" data-arr-mover-valor="{{ col.slug }}"

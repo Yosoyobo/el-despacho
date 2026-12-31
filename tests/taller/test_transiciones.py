@@ -79,7 +79,7 @@ def test_la_copia_que_vuela_no_ensucia_el_tablero(navegador, tarea):  # noqa: F8
     pag.add_style_tag(content="[data-arr-zona] { min-height: 120px; }")   # lo pone Tailwind
     tarjeta = pag.locator(f'[data-arr-item="{tarea.pk}"]')
     origen = tarjeta.evaluate("e => e.parentElement.dataset.arrMoverValor")
-    destino = pag.locator(f'[data-arr-inclina]:not([data-arr-mover-valor="{origen}"])').first
+    destino = pag.locator(f'[data-arr-zona][data-arr-mover-valor]:not([data-arr-mover-valor="{origen}"])').first
     valor = destino.get_attribute("data-arr-mover-valor")
     x, y = _centro(tarjeta)
     dx, dy = _centro(destino)
@@ -108,23 +108,24 @@ def test_el_boton_se_vuelve_barra_y_el_mensaje_llega(navegador, monkeypatch):  #
     pag.evaluate("""() => { window.top.vistos = [];
       document.addEventListener('subida:avance', e => vistos.push(e.detail.boton.className));
       document.addEventListener('subida:lista', () => sessionStorage.setItem('lista', '1')); }""")
-    for campo in pag.locator("form[data-upload-progress] :is(input[type=text], textarea):visible").all():
+    for campo in pag.locator("form[enctype] :is(input[type=text], textarea):visible").all():
         campo.fill("Prueba de subida")
-    for sel in pag.locator("form[data-upload-progress] select").all():
+    for sel in pag.locator("form[enctype] select").all():
         sel.evaluate("s => { s.selectedIndex = s.options.length - 1; }")
     pag.locator('input[type="file"]').set_input_files(
         {"name": "nota.txt", "mimeType": "text/plain", "buffer": b"x" * 200_000})
     with pag.expect_navigation():
-        pag.locator('form[data-upload-progress] button[type="submit"]').click()
+        pag.locator('form[enctype] button[type="submit"]').click()
     assert pag.evaluate("sessionStorage.getItem('lista')") == "1"
     assert MensajeBuzon.objects.count() == 1
     assert pag.errores == []
 
 
 @navegable
-def test_el_buscador_del_inicio_se_abre_y_se_cierra(navegador):  # noqa: F811
+@pytest.mark.parametrize("ruta", ["/", "/proyectos/kanban/"])
+def test_el_buscador_se_abre_y_se_cierra(navegador, ruta):  # noqa: F811
     pag, url = navegador
-    pag.goto(url + "/")
+    pag.goto(url + ruta)
     pag.add_style_tag(content=":has(> .busca-abre) { display: flex; width: 900px; }")   # lo pone Tailwind
     caja, campo = pag.locator(".busca-abre"), pag.locator("#kanban-buscar")
 
@@ -194,4 +195,56 @@ def test_la_silueta_es_el_unico_aviso_y_la_falla_se_dice(navegador, proyecto_fac
     pendientes[0].abort()
     pag.locator("[data-toast-fallo]").wait_for(timeout=3000)
     assert hueco.locator(".animate-pulse").count() == 0
+    assert pag.errores == []
+
+
+@navegable
+def test_si_se_cae_la_subida_no_se_reenvia_y_se_puede_reintentar(navegador):  # noqa: F811
+    """El respaldo viejo volvía a mandar el formulario solo: podía quedar doble."""
+    from buzon.models import MensajeBuzon
+
+    pag, url = navegador
+    pag.goto(url + reverse("buzon-nuevo"))
+    for campo in pag.locator("form[enctype] :is(input[type=text], textarea):visible").all():
+        campo.fill("Prueba de subida")
+    for sel in pag.locator("form[enctype] select").all():
+        sel.evaluate("s => { s.selectedIndex = s.options.length - 1; }")
+    pag.locator('input[type="file"]').set_input_files({"name": "n.txt", "mimeType": "text/plain", "buffer": b"x"})
+    intentos = []
+    pag.route("**/*", lambda r: (intentos.append(1), r.abort()) if r.request.method == "POST" else r.continue_())
+    boton = pag.locator('form[enctype] button[type="submit"]')
+    boton.click()
+    pag.locator("form [data-subida-estado]", has_text="No se pudo subir").wait_for(timeout=4000)
+    pag.wait_for_timeout(300)
+    assert len(intentos) == 1 and boton.is_enabled()
+    pag.unroute("**/*")
+    with pag.expect_navigation():
+        boton.click()
+    assert MensajeBuzon.objects.count() == 1
+
+
+@navegable
+def test_eliminar_un_proyecto_se_mantiene(navegador, proyecto_factory):  # noqa: F811
+    """El reporte de Oscar: abrió «eliminar proyecto» y no pasó la animación."""
+    from apps.los_proyectos.models import Proyecto
+
+    proyecto = proyecto_factory()
+    pag, url = navegador
+    pag.goto(url + reverse("proyectos-detalle", args=[proyecto.pk]))
+    pag.evaluate("u => htmx.ajax('GET', u, {target: '#modal-slot', swap: 'innerHTML'})",
+                 reverse("proyectos-eliminar", args=[proyecto.pk]))
+    boton = pag.locator("#modal-slot [data-mantener]")
+    boton.wait_for()
+    pag.wait_for_timeout(400)                         # la ventana termina de nacer
+    pag.mouse.move(*_centro(boton))
+    pag.mouse.down()
+    pag.wait_for_timeout(300)
+    assert pag.locator(".mantener-capa").count() == 1
+    pag.mouse.up()
+    pag.wait_for_timeout(700)
+    assert Proyecto.objects.filter(pk=proyecto.pk).exists()
+    pag.mouse.down()
+    pag.wait_for_timeout(1900)
+    pag.mouse.up()
+    assert not Proyecto.objects.filter(pk=proyecto.pk).exists()
     assert pag.errores == []

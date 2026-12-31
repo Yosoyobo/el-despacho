@@ -81,7 +81,7 @@ es por proveedor y SOLO de este proyecto (default prendido).
                 <button type="button" class="pointer-events-auto mt-1 text-xs text-error-600 hover:underline dark:text-error-400"
                         hx-post="{% url 'proyectos-quitar-proveedor' proyecto.pk fila.asignacion.pk %}"
                         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                        hx-confirm="¿Quitar la asignación de este proveedor?">Quitar asignación</button>
+                        hx-trigger="mantenido" data-mantener="¿Quitar la asignación de este proveedor?">Mantén para quitar</button>
                 {% endif %}
                 {% endif %}
             </div>

@@ -65,7 +65,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
 
     {# ── El fierro del NUC ─────────────────────────────────────────────── #}
     <div hx-get="{% url 'site-vivo-fierro' %}"
-         hx-trigger="load, every 15s, refrescar from:body" hx-swap="innerHTML">
+         hx-trigger="load, every 15s, refrescar from:body" hx-swap="innerHTML" data-llega>
         <p class="text-sm vg-4">Midiendo el fierro…</p>
     </div>
 
@@ -76,7 +76,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
     {# ── El equipo ahora — el mismo panel que la pared (2026-09-28) ───────── #}
     <section class="overflow-hidden rounded-2xl border vg-borde vg-tarjeta">
         <div hx-get="{% url 'site-vivo-equipo' %}"
-             hx-trigger="load, every 60s, refrescar from:body" hx-swap="innerHTML">
+             hx-trigger="load, every 60s, refrescar from:body" hx-swap="innerHTML" data-llega>
             <p class="p-4 text-sm vg-4">Viendo quién está conectado…</p>
         </div>
     </section>
@@ -85,7 +85,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
         {# ── Lo que está pasando ahora mismo ───────────────────────────── #}
         <section class="flex min-h-[20rem] flex-col overflow-hidden rounded-2xl border vg-borde vg-tarjeta xl:col-span-2">
             <div hx-get="{% url 'site-vivo-peticiones' %}"
-                 hx-trigger="load, every 10s, refrescar from:body" hx-swap="innerHTML"
+                 hx-trigger="load, every 10s, refrescar from:body" hx-swap="innerHTML" data-llega
                  class="flex min-h-0 flex-1 flex-col">
                 <p class="p-4 text-sm vg-4">Escuchando el tráfico…</p>
             </div>
@@ -94,7 +94,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
         {# ── Los Chalanes ──────────────────────────────────────────────── #}
         <section class="min-h-[20rem] overflow-hidden rounded-2xl border vg-borde vg-tarjeta">
             <div hx-get="{% url 'site-vivo-chalanes' %}"
-                 hx-trigger="load, every 60s, refrescar from:body" hx-swap="innerHTML">
+                 hx-trigger="load, every 60s, refrescar from:body" hx-swap="innerHTML" data-llega>
                 <p class="p-4 text-sm vg-4">Consultando a Los Chalanes…</p>
             </div>
         </section>
@@ -104,7 +104,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
         {# ── Quién usa la máquina ──────────────────────────────────────── #}
         <section class="flex min-h-[16rem] flex-col overflow-hidden rounded-2xl border vg-borde vg-tarjeta">
             <div hx-get="{% url 'site-vivo-procesos' %}"
-                 hx-trigger="load, every 30s, refrescar from:body" hx-swap="innerHTML"
+                 hx-trigger="load, every 30s, refrescar from:body" hx-swap="innerHTML" data-llega
                  class="flex min-h-0 flex-1 flex-col">
                 <p class="p-4 text-sm vg-4">Viendo quién trabaja…</p>
             </div>
@@ -113,7 +113,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
         {# ── Las piezas que corren ─────────────────────────────────────── #}
         <section class="min-h-[16rem] overflow-hidden rounded-2xl border vg-borde vg-tarjeta">
             <div hx-get="{% url 'site-vivo-contenedores' %}"
-                 hx-trigger="load, every 20s, refrescar from:body" hx-swap="innerHTML">
+                 hx-trigger="load, every 20s, refrescar from:body" hx-swap="innerHTML" data-llega>
                 <p class="p-4 text-sm vg-4">Contando las piezas…</p>
             </div>
         </section>
@@ -121,7 +121,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
         {# ── El trabajo del despacho ───────────────────────────────────── #}
         <section class="min-h-[16rem] overflow-hidden rounded-2xl border vg-borde vg-tarjeta">
             <div hx-get="{% url 'site-vivo-negocio' %}"
-                 hx-trigger="load, every 60s, refrescar from:body" hx-swap="innerHTML">
+                 hx-trigger="load, every 60s, refrescar from:body" hx-swap="innerHTML" data-llega>
                 <p class="p-4 text-sm vg-4">Revisando el trabajo…</p>
             </div>
         </section>
@@ -129,7 +129,7 @@ al final — decisión de Oscar: son otra cosa, se pican y no se miran.
         {# ── La ventana (el droplet que da la cara a internet) ─────────── #}
         <section class="min-h-[16rem] overflow-hidden rounded-2xl border vg-borde vg-tarjeta">
             <div hx-get="{% url 'site-vivo-ventana' %}"
-                 hx-trigger="load, every 120s, refrescar from:body" hx-swap="innerHTML">
+                 hx-trigger="load, every 120s, refrescar from:body" hx-swap="innerHTML" data-llega>
                 <p class="p-4 text-sm vg-4">Tocando la ventana…</p>
             </div>
         </section>
