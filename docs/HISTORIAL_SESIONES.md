@@ -11668,3 +11668,20 @@ precio salía bloqueado sin `editar_precios` y, como es obligatorio, no se podí
 `nuevo()` ya no manda `precio_readonly`; las tres altas (página, rápida y El Chalán) piden
 sólo `catalogo.crear`. La ficha, la edición rápida y El Chalán siguen pidiendo
 `editar_precios` para cambiarlos. Sin migraciones ni permisos nuevos.
+
+### S-Proteger-Main ✅ — sin cambio de VERSION (31 de diciembre de 2026)
+
+Fase 1 del plan de tickets. Oscar: «déjalo público y protege main», «Jorge también».
+- **Ruleset «main: PR y pruebas»**: PR obligatorio, `Tests (pytest)` y `Ruff` en verde, sin push
+  forzado ni borrado. Sólo la salta la deploy key del pin de digests; el administrador no.
+- **Ruleset «main: aprueba Oscar»**: una aprobación, que se pierde con cada push nuevo. El
+  administrador la salta dentro de un PR (no puede aprobarse a sí mismo).
+- **`actualizar_digests`** ya no usa `GITHUB_TOKEN`: escribe con `DIGESTS_DEPLOY_KEY`, secreto del
+  environment `produccion`, limitado a `main`. Se descartó dar el paso a GitHub Actions entero:
+  cualquier rama con un workflow propio habría podido escribir en `main`.
+- **Historial revisado** (gitleaks + búsqueda propia, todas las ramas y PR): una llave de MiMo con
+  pinta de real en `tests/test_chalanes_panel.py`, pública desde el 2026-05-22. Se quitó del
+  archivo; sigue en el historial, así que hay que cancelarla en MiMo.
+
+**Deuda:** los secretos `SEDE_*` siguen a nivel repositorio: quien tiene escritura podría usarlos
+desde un workflow en su rama. Moverlos al environment `produccion`.

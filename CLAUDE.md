@@ -475,8 +475,13 @@ renglones, el más viejo sale al entrar uno nuevo):
 
 ## 9. Decisiones operativas tomadas
 
-- **Repo:** `Yosoyobo/el-despacho` (privado). Imágenes en GHCR
+- **Repo:** `Yosoyobo/el-despacho` (**PÚBLICO**, decisión Oscar 2026-12-31: nada de llaves,
+  datos de clientes ni texto de tickets en commits, PRs o pruebas). Imágenes en GHCR
   `ghcr.io/yosoyobo/el-despacho-{gerencia,taller,recepcion}`.
+- **`main` protegido (rulesets de GitHub):** sólo entra por PR con Tests y Ruff en verde, y con
+  aprobación de Oscar si el PR es de otra persona. Sus propios PR se integran con
+  `gh pr merge --merge --admin` (no salta las pruebas). El pin de digests entra con
+  `DIGESTS_DEPLOY_KEY` (environment `produccion`, sólo desde `main`).
 - **Dominios productivos (2026-06-07):** `taller.learningcenter.mx` (El Taller),
   `gerencia.learningcenter.mx` (La Gerencia), `recepcion.learningcenter.mx`
   (La Recepción, apagada hasta S5). El dominio raíz `learningcenter.mx` no

@@ -13744,3 +13744,8 @@ migraciones.
 
 Quien puede crear productos pone su primer costo y precio, también en la página de alta.
 Cambiarlos después sigue pidiendo «Editar precios». Sin migraciones.
+
+## 2026-12-31 — S-Proteger-Main (sin cambio de VERSION)
+
+`main` protegido: PR y pruebas obligatorios, y aprobación de Oscar para PR ajenos. El repositorio
+se queda público. Se quitó de las pruebas una llave de MiMo que parecía real; falta cancelarla.
