@@ -71,9 +71,10 @@ def test_costo_y_precio_piden_editar_precios(client, usuario_factory, servicio):
     EJECUTORES["actualizar_servicio"](
         _accion({"servicio": servicio.nombre, "descripcion": "Nueva"}), u, {})
 
+    client.force_login(usuario_factory(rol="super_admin"))
+    assert 'id="id_costo"' in client.get(f"/catalogo/{servicio.pk}/editar").content.decode()
     client.force_login(u)
-    html = client.get(f"/catalogo/{servicio.pk}/editar").content.decode()
-    assert 'name="costo"' not in html and "data-calc-box" not in html
+    assert 'id="id_costo"' not in client.get(f"/catalogo/{servicio.pk}/editar").content.decode()
     r = client.post(f"/catalogo/{servicio.pk}/editar", {
         "nombre": "Playera dos", "categoria": servicio.categoria_id, "costo": "1", "precio_base": "2"})
     assert r.status_code == 302
