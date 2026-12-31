@@ -11598,8 +11598,9 @@ Cambio de efecto: sin proyecto ni esquema queda IVA 16 %, antes exento.
   y flatpickr de La Gerencia siguen en unpkg. Se borró `uv.lock` (stub vacío).
 - **ApexCharts vuelve de 8.3.1 a 3.54.1** (Oscar): la 8 dejó MIT y cobra según ingresos.
 
-**Espera decisión de Oscar:** si «Registrar pago» guarda el IVA (hoy guarda la base);
-correr `limpiar_egresos_automaticos` (simulacro primero); si el Director edita la ficha de
+**Decidido (Oscar, 2026-12-30):** «Registrar pago» se queda como está: el egreso guarda la
+base y el interruptor de IVA es informativo.
+**Espera decisión de Oscar:** correr `limpiar_egresos_automaticos` (simulacro primero); si el Director edita la ficha de
 un proveedor (hoy sólo lo crea); Django 6.1 no es LTS.
 **Sin probar:** PDF real de Google/Gotenberg dentro de la página, Safari, teléfono real, y
 que el modelo llene bien `regimen_fiscal` (sólo se probó el ejecutor).
