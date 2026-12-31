@@ -103,7 +103,8 @@ def crear_servicio(accion, usuario, contexto=None):
 @registrar("actualizar_servicio")
 def actualizar_servicio(accion, usuario, contexto=None):
     """Edita un producto del Catálogo (LC #153). El Chalán solo edita productos
-    ya existentes — modificar el catálogo requiere permiso `catalogo.editar`.
+    ya existentes — modificar el catálogo requiere permiso `catalogo.editar`, y
+    el costo o el precio además `catalogo.editar_precios`.
 
     Payload: servicio (nombre o @accion_N), y los campos a cambiar:
     nombre_nuevo?, precio_base?, costo?, descripcion?, disponible?.
@@ -111,6 +112,8 @@ def actualizar_servicio(accion, usuario, contexto=None):
     """
     _gate(usuario, "puede_editar_catalogo", "editar productos del Catálogo")
     payload = accion.payload or {}
+    if any(payload.get(c) not in (None, "") for c in ("costo", "precio_base")):
+        _gate(usuario, "puede_editar_precios_catalogo", "cambiar costos o precios del Catálogo")
     srv = _resolver_servicio(payload.get("servicio") or payload.get("nombre") or "", contexto)
     cambios = []
     if payload.get("nombre_nuevo"):

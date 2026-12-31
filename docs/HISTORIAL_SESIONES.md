@@ -11610,8 +11610,19 @@ Checador, CFDI recibidos, «Registrar pago», alta rápida e impresión).
 **Permiso `editar_precios` (Oscar):** la edición rápida ya lo exige para costo y precio
 (antes bastaba `editar` + `ver_precios`). En la ficha el campo va `disabled` en el
 form: antes llegaba vacío, era obligatorio y sin ese permiso no se podía guardar nada; y un
-precio colado en el POST sí entraba (la «restauración» leía el objeto ya pisado, §14 Bug D). **Sin tocar:** El
-Chalán (`actualizar_servicio`) cambia costo y precio con `catalogo.editar`, y la ficha deja
-cambiar el costo sin `editar_precios`.
+precio colado en el POST sí entraba (la «restauración» leía el objeto ya pisado, §14 Bug D). El Chalán y el costo de la
+ficha quedaron igual en 2026.12.04.
 **Sin probar:** PDF real de Google/Gotenberg dentro de la página, Safari, teléfono real, y
 que el modelo llene bien `regimen_fiscal` (sólo se probó el ejecutor).
+
+### S-Editar-Precios ✅ — VERSION 2026.12.04 (2026-12-30)
+
+Oscar: «exige «Editar precios» también en El Chalán y la ficha». `catalogo.editar_precios`
+manda en las tres puertas que cambian el costo o el precio de algo existente: edición rápida
+(2026.12.03), ficha —costo, precio y calculadora— y El Chalán (`actualizar_servicio`,
+`actualizar_variacion`, con `puede_editar_precios_catalogo`). Sin migraciones ni permisos
+nuevos: super_admin y dueño ya lo traen.
+
+**Sin tocar:** dar de alta pide `catalogo.crear`. En la página de alta, quien crea sin
+`editar_precios` ve el precio bloqueado y no puede guardar (el campo es obligatorio); el alta
+rápida y El Chalán sí lo dejan. Los costos de impresión y procesos de la ficha piden `editar`.
