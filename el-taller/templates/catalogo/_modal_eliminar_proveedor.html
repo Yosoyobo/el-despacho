@@ -18,7 +18,7 @@
             <button type="button" data-modal-slot-close class="btn-secundario">Cancelar</button>
             <form hx-post="{% url 'catalogo-proveedor-eliminar' proveedor.pk %}" hx-target="#modal-slot" hx-swap="innerHTML">
                 {% csrf_token %}
-                <button type="submit" class="inline-flex items-center rounded-lg bg-error-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-error-700">Sí, eliminar permanentemente</button>
+                <button type="button" data-mantener="¿Eliminar permanentemente este proveedor?" class="inline-flex items-center rounded-lg bg-error-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-error-700">Mantén para eliminar</button>
             </form>
         </footer>
     </div>

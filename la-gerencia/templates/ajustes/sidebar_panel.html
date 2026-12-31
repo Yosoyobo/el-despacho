@@ -19,7 +19,7 @@
                 <span class="font-mono text-xs text-gray-500 dark:text-gray-400">{{ item.slug }}</span>
                 <input type="number" name="orden__{{ item.slug }}" value="{{ item.orden }}" min="0" max="9999" class="w-20 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm dark:border-gray-700 dark:bg-gray-900">
                 <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                    <input type="checkbox" name="oculto__{{ item.slug }}" value="1" {% if item.oculto %}checked{% endif %}>
+                    <input type="checkbox" class="interruptor" name="oculto__{{ item.slug }}" value="1" {% if item.oculto %}checked{% endif %}>
                     Ocultar
                 </label>
                 <div class="flex gap-1">

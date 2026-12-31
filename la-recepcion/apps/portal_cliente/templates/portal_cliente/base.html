@@ -26,6 +26,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+    <link rel="stylesheet" href="{% static 'css/transiciones.css' %}">
     <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
     <meta name="theme-color" content="#465fff">
     <link rel="icon" href="{% static 'branding/Icono_LC-32.png' %}" sizes="32x32" type="image/png">
@@ -68,7 +69,7 @@
         </div>
     </div>
     {% if acceso_portal %}
-    <nav aria-label="Secciones del portal" class="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 pb-2">
+    <nav aria-label="Secciones del portal" data-desliza="portal" class="desliza-pastilla mx-auto mb-2 flex w-fit max-w-full gap-1 overflow-x-auto">
         <a href="{% url 'recepcion-inicio' %}" class="pestana {% if seccion == 'inicio' %}pestana-activa{% endif %}"{% if seccion == 'inicio' %} aria-current="page"{% endif %}>Inicio</a>
         <a href="{% url 'recepcion-proyectos' %}" class="pestana {% if seccion == 'proyectos' %}pestana-activa{% endif %}"{% if seccion == 'proyectos' %} aria-current="page"{% endif %}>Proyectos</a>
         <a href="{% url 'recepcion-cotizaciones' %}" class="pestana {% if seccion == 'cotizaciones' %}pestana-activa{% endif %}"{% if seccion == 'cotizaciones' %} aria-current="page"{% endif %}>Cotizaciones</a>
@@ -98,5 +99,6 @@
     <span class="font-mono text-[10px] tracking-tight text-gray-400 dark:text-gray-600" title="Actualizado el {{ app_version_fecha }}">v{{ app_version }}</span>
 </footer>
 <script src="{% static 'js/tema.js' %}" defer></script>
+<script src="{% static 'js/transiciones.js' %}" defer></script>
 </body>
 </html>

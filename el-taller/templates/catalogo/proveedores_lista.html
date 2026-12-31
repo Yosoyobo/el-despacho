@@ -7,7 +7,7 @@
 
 {# ── Barra superior: búsqueda + desactivados + nuevo ── #}
 <form method="get" class="campo-form mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
-    <div class="flex-1 min-w-[240px]">
+    <div class="busca-abre flex-1 min-w-[240px]">
         <label for="prov-q" class="sr-only">Buscar</label>
         <input id="prov-q" name="q" type="search" value="{{ q }}" placeholder="Buscar por nombre, contacto, categoría, subcategoría, producto o proyecto…">
     </div>
@@ -15,7 +15,7 @@
     {% if categoria_id %}<input type="hidden" name="categoria" value="{{ categoria_id }}">{% endif %}
     {% if subcategoria_id %}<input type="hidden" name="subcategoria" value="{{ subcategoria_id }}">{% endif %}
     <label class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-        <input type="checkbox" name="archivados" value="1" {% if incluir_archivados %}checked{% endif %} class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+        <input type="checkbox" name="archivados" value="1" {% if incluir_archivados %}checked{% endif %} class="interruptor">
         Incluir desactivados
     </label>
     <button type="submit" class="btn-secundario">Filtrar</button>
@@ -27,21 +27,25 @@
 <div class="mb-6 space-y-3 rounded-2xl border border-gray-200 bg-white px-4 py-4 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
     <div class="flex flex-wrap items-center gap-2">
         <span class="mr-1 w-20 shrink-0 text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Categorías</span>
-        <a href="?{{ qs_preserva }}" class="rounded-full px-3.5 py-1.5 text-sm transition {% if not categoria_id %}bg-brand-500 font-medium text-white{% else %}border border-gray-300 text-gray-600 hover:border-brand-400 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Todos</a>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="prov-cat">
+        <a href="?{{ qs_preserva }}" class="pill-filtro {% if not categoria_id %}pill-filtro-on{% endif %}"{% if not categoria_id %} aria-current="true"{% endif %}>Todos</a>
         {% for c in categorias %}
         <a href="?{{ qs_preserva }}{% if qs_preserva %}&{% endif %}categoria={{ c.id }}"
-           class="rounded-full px-3.5 py-1.5 text-sm transition {% if categoria_id == c.id|stringformat:'s' %}bg-brand-500 font-medium text-white{% else %}border border-gray-300 text-gray-600 hover:border-brand-400 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300{% endif %}">{{ c.nombre }}</a>
+           class="pill-filtro {% if categoria_id == c.id|stringformat:'s' %}pill-filtro-on{% endif %}"{% if categoria_id == c.id|stringformat:'s' %} aria-current="true"{% endif %}>{{ c.nombre }}</a>
         {% endfor %}
+        </div>
     </div>
     <div class="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
         <span class="mr-1 w-20 shrink-0 text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Subcategorías</span>
-        <a href="?{{ qs_preserva }}{% if qs_preserva %}&{% endif %}{% if categoria_id %}categoria={{ categoria_id }}{% endif %}" class="rounded-full px-3.5 py-1.5 text-sm transition {% if not subcategoria_id %}bg-brand-500 font-medium text-white{% else %}border border-gray-300 text-gray-600 hover:border-brand-400 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300{% endif %}">Todas</a>
+        <div class="desliza-pastilla inline-flex flex-wrap items-center gap-1" data-desliza="prov-sub">
+        <a href="?{{ qs_preserva }}{% if qs_preserva %}&{% endif %}{% if categoria_id %}categoria={{ categoria_id }}{% endif %}" class="pill-filtro {% if not subcategoria_id %}pill-filtro-on{% endif %}"{% if not subcategoria_id %} aria-current="true"{% endif %}>Todas</a>
         {% for s in subcategorias_chips %}
         <a href="?{{ qs_preserva }}{% if qs_preserva %}&{% endif %}categoria={{ s.categoria_id }}&subcategoria={{ s.id }}"
-           class="rounded-full px-3.5 py-1.5 text-sm transition {% if subcategoria_id == s.id|stringformat:'s' %}bg-brand-500 font-medium text-white{% else %}border border-gray-300 text-gray-600 hover:border-brand-400 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300{% endif %}">{{ s.nombre }}</a>
+           class="pill-filtro {% if subcategoria_id == s.id|stringformat:'s' %}pill-filtro-on{% endif %}"{% if subcategoria_id == s.id|stringformat:'s' %} aria-current="true"{% endif %}>{{ s.nombre }}</a>
         {% empty %}
         <span class="text-sm text-gray-400 dark:text-gray-500">Sin subcategorías{% if categoria_id %} en esta categoría{% endif %}.</span>
         {% endfor %}
+        </div>
     </div>
 </div>
 

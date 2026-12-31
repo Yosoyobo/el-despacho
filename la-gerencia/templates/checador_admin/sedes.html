@@ -51,9 +51,9 @@
                 <td class="px-5 py-3 text-right tabular-nums">{{ s.orden }}</td>
                 <td class="px-5 py-3 text-right">
                     <a href="{% url 'checador-admin-sede-editar' s.pk %}" class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">Editar</a>
-                    <form method="post" action="{% url 'checador-admin-sede-borrar' s.pk %}" class="ml-2 inline" onsubmit="return confirm('¿Borrar la sede «{{ s.nombre|escapejs }}»?');">
+                    <form method="post" action="{% url 'checador-admin-sede-borrar' s.pk %}" class="ml-2 inline">
                         {% csrf_token %}
-                        <button type="submit" class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Borrar</button>
+                        <button type="button" data-mantener="¿Borrar la sede «{{ s.nombre }}»?" class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Mantén para borrar</button>
                     </form>
                 </td>
             </tr>

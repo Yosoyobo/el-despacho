@@ -41,7 +41,7 @@
         <div class="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
             <h3 class="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">PTU (estimación)</h3>
             <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                <input type="checkbox" name="ptu_aplica" value="1" {% if cfg.ptu_aplica %}checked{% endif %}>
+                <input type="checkbox" class="interruptor" name="ptu_aplica" value="1" {% if cfg.ptu_aplica %}checked{% endif %}>
                 Estimar PTU (normalmente no aplica en RESICO PF sin empleados)
             </label>
             <div class="mt-3 max-w-[12rem]">

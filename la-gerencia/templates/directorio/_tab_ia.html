@@ -25,12 +25,12 @@ forzar proveedor + presupuesto USD (alertar/topar) + override por estación.{% e
 {# Chips: forzar proveedor en todas las estaciones #}
 <div class="mb-5">
     <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Proveedor IA (atajo: fija todas las estaciones)</p>
-    <div class="flex flex-wrap gap-2">
+    <div class="desliza-pastilla inline-flex flex-wrap gap-1" data-desliza="ia-prov">
         <button type="button" hx-post="{% url 'directorio-ia-forzar' usuario.pk %}" hx-vals='{"proveedor": "auto"}' hx-target="#dir-tab-content" hx-swap="innerHTML"
-                class="rounded-lg border px-3 py-1.5 text-sm font-medium transition {% if ia_efectivo == 'auto' %}border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">Auto</button>
+                class="pill-filtro {% if ia_efectivo == 'auto' %}pill-filtro-on{% endif %}"{% if ia_efectivo == 'auto' %} aria-current="true"{% endif %}>Auto</button>
         {% for ch in chalanes_ia %}
         <button type="button" hx-post="{% url 'directorio-ia-forzar' usuario.pk %}" hx-vals='{"proveedor": "{{ ch.nombre }}"}' hx-target="#dir-tab-content" hx-swap="innerHTML"
-                class="rounded-lg border px-3 py-1.5 text-sm font-medium transition {% if ia_efectivo == ch.nombre %}border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">{{ ch.apodo }}</button>
+                class="pill-filtro {% if ia_efectivo == ch.nombre %}pill-filtro-on{% endif %}"{% if ia_efectivo == ch.nombre %} aria-current="true"{% endif %}>{{ ch.apodo }}</button>
         {% endfor %}
     </div>
     {% if ia_efectivo == 'mixto' %}<p class="mt-1.5 text-xs text-warning-600 dark:text-warning-400">Estaciones con proveedores distintos (mixto). Usa un chip para uniformar, o ajusta abajo por estación.</p>{% endif %}
@@ -57,7 +57,7 @@ forzar proveedor + presupuesto USD (alertar/topar) + override por estación.{% e
             </div>
         </div>
         <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-            <input type="checkbox" name="activo" value="1" {% if presupuesto.activo or not presupuesto.tiene_tope %}checked{% endif %} class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/30">
+            <input type="checkbox" name="activo" value="1" {% if presupuesto.activo or not presupuesto.tiene_tope %}checked{% endif %} class="interruptor">
             Activo
         </label>
         <button type="submit" class="btn-secundario ml-auto">Guardar presupuesto</button>

@@ -24,7 +24,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
         {% if obj %}
-            <button type="submit" form="borrar-sueldo" class="btn-destructivo" onclick="return confirm('¿Borrar este sueldo? Los recibos ya cerrados conservan su copia.');">Borrar</button>
+            <button type="button" form="borrar-sueldo" class="btn-destructivo" data-mantener="¿Borrar este sueldo? Los recibos ya cerrados conservan su copia.">Mantén para borrar</button>
         {% endif %}
         </div>
         <button type="submit" class="btn-primario">Guardar</button>

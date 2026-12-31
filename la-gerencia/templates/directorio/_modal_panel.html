@@ -20,7 +20,7 @@ Los tabs IA y Permisos cargan perezosamente con hx-get; Datos viene precargado.{
             </button>
         </header>
 
-        <nav class="flex gap-1 border-b border-gray-200 px-5 dark:border-gray-800" aria-label="Tabs" id="dir-tabs">
+        <nav data-desliza="dir" class="desliza-linea flex gap-1 border-b border-gray-200 px-5 dark:border-gray-800" aria-label="Tabs" id="dir-tabs">
             <button type="button" class="dir-tab border-b-2 border-brand-500 px-4 py-2.5 text-sm font-medium text-brand-600 dark:border-brand-400 dark:text-brand-300" aria-current="page"
                     hx-get="{% url 'directorio-panel-datos' usuario.pk %}" hx-target="#dir-tab-content" hx-swap="innerHTML">Datos</button>
             <button type="button" class="dir-tab border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"

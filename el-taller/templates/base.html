@@ -80,7 +80,7 @@ allá el Guardar sigue apareciendo sólo al salirse de la pantalla.{% endcomment
         {% comment %}La barra de pestañas: la arma pestanas.js y sólo aparece en escritorio.{% endcomment %}
         <div id="barra-pestanas" data-fuera-de-pestana class="hidden"></div>{% endif %}
         {% block principal %}
-        <main data-iman-auto class="flex-1 px-[max(env(safe-area-inset-left),1rem)] py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main class="flex-1 px-[max(env(safe-area-inset-left),1rem)] py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
             <div class="mx-auto max-w-7xl">
                 {% include "_componentes_tailadmin/alertas_mensajes.html" %}
                 {% block contenido %}{% endblock %}

@@ -13,11 +13,11 @@
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Mensajes de empleados (sugerencias, problemas, otros).</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs dark:border-gray-800 dark:bg-gray-900" role="group" aria-label="Ordenar mensajes">
+        <div class="desliza-pastilla inline-flex gap-1" data-desliza="bzn-orden" role="group" aria-label="Ordenar mensajes">
             <a href="{{ link_orden_prioridad }}"
-               class="rounded-md px-3 py-1.5 font-medium transition {% if orden_actual == 'prioridad' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">Por prioridad</a>
+               class="pill-filtro text-xs {% if orden_actual == 'prioridad' %}pill-filtro-on{% endif %}"{% if orden_actual == 'prioridad' %} aria-current="true"{% endif %}>Por prioridad</a>
             <a href="{{ link_orden_fecha }}"
-               class="rounded-md px-3 py-1.5 font-medium transition {% if orden_actual == 'fecha' %}bg-brand-500 text-white shadow-sm{% else %}text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">Por fecha</a>
+               class="pill-filtro text-xs {% if orden_actual == 'fecha' %}pill-filtro-on{% endif %}"{% if orden_actual == 'fecha' %} aria-current="true"{% endif %}>Por fecha</a>
         </div>
         <a href="/buzon/clientes/" class="btn-secundario">Buzón de clientes →</a>
     </div>

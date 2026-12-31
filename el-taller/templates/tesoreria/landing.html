@@ -14,10 +14,10 @@
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Flujo de dinero real del despacho.</p>
         {% comment %}LC 2026-07-25 (Oscar): botones de periodo — el año en curso
         primero y luego cada mes con información, hacia atrás.{% endcomment %}
-        <div class="mt-3 flex flex-wrap items-center gap-1.5">
+        <div class="desliza-pastilla mt-3 inline-flex flex-wrap items-center gap-1.5" data-desliza="periodo">
             {% for p in periodos %}
             <a href="?periodo={{ p.clave }}"
-               class="pill-filtro{% if p.clave == periodo.clave %} pill-filtro-on{% endif %}{% if p.es_anio %} font-semibold{% endif %}"
+               class="pill-filtro{% if p.clave == periodo.clave %} pill-filtro-on{% endif %}{% if p.es_anio %} font-semibold{% endif %}"{% if p.clave == periodo.clave %} aria-current="true"{% endif %}
                title="{% if p.es_anio %}Todo el año en curso{% else %}Ver {{ p.etiqueta }}{% endif %}">{{ p.etiqueta }}</a>
             {% endfor %}
         </div>

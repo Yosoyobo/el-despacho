@@ -33,21 +33,18 @@
 <form method="get" class="mb-4">
     {% if ver_actual != 'nombre' %}<input type="hidden" name="ver" value="{{ ver_actual }}">{% endif %}
     {% if editar_inline %}<input type="hidden" name="editar" value="1">{% endif %}
-    <div class="relative">
-        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>
-        </span>
-        <input id="cart-q" type="search" name="q" value="{{ q }}"
+    <div class="flex"><div class="busca-abre w-full">
+        <input id="cart-q" type="search" aria-label="Buscar cliente" name="q" value="{{ q }}"
                placeholder="Buscar cliente, contacto, proyecto"
-               class="w-full rounded-xl border border-gray-300 bg-white py-3.5 pl-12 pr-4 text-base text-gray-900 placeholder-gray-400 shadow-theme-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500">
-    </div>
+               class="w-full rounded-xl border border-gray-300 bg-white py-2.5 pr-4 text-sm text-gray-900 placeholder-gray-400 shadow-theme-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500">
+    </div></div>
 </form>
 
 {# Segmented control: ordenar/filtrar. #}
-<div class="mb-5 flex flex-wrap gap-1.5">
+<div class="desliza-pastilla mb-5 inline-flex flex-wrap gap-1.5" data-desliza="cartera">
     {% for val, etiqueta in ver_opciones %}
     <a href="?ver={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if editar_inline %}&editar=1{% endif %}"
-       class="rounded-lg border px-3 py-1.5 text-xs font-medium transition {% if ver_actual == val %}border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300{% else %}border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">{{ etiqueta }}</a>
+       class="pill-filtro {% if ver_actual == val %}pill-filtro-on{% endif %}"{% if ver_actual == val %} aria-current="true"{% endif %}>{{ etiqueta }}</a>
     {% endfor %}
 </div>
 

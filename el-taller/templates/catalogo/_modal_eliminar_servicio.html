@@ -32,7 +32,7 @@
             <form hx-post="{% url 'catalogo-eliminar' servicio.pk %}" hx-target="#modal-slot" hx-swap="innerHTML">
                 {% csrf_token %}
                 {% if request.GET.volver %}<input type="hidden" name="volver" value="{{ request.GET.volver }}">{% endif %}
-                <button type="submit" class="inline-flex items-center rounded-lg bg-error-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-error-700">Sí, eliminar permanentemente</button>
+                <button type="button" data-mantener="¿Eliminar permanentemente este producto?" class="inline-flex items-center rounded-lg bg-error-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-error-700">Mantén para eliminar</button>
             </form>
             {% endif %}
         </footer>

@@ -75,9 +75,9 @@
     </div>
 
     <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <form method="post" action="{% url 'perfil-sidebar-restablecer' %}" onsubmit="return confirm('¿Volver al menú por defecto? Se borra tu personalización.');">
+        <form method="post" action="{% url 'perfil-sidebar-restablecer' %}">
             {% csrf_token %}
-            <button type="submit" class="text-sm font-medium text-gray-500 hover:text-error-600 dark:text-gray-400">Restablecer al menú por defecto</button>
+            <button type="button" data-mantener="¿Volver al menú por defecto? Se borra tu personalización." class="text-sm font-medium text-gray-500 hover:text-error-600 dark:text-gray-400">Mantén para restablecer el menú</button>
         </form>
         <form method="post" action="{% url 'perfil-sidebar-guardar' %}" id="sb-form">
             {% csrf_token %}

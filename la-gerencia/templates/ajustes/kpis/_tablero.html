@@ -11,10 +11,9 @@
                 <button type="submit" class="btn-secundario text-xs">Empezar con el tablero por omisión</button>
             </form>
             {% else %}
-            <form method="post" action="{% url 'ajustes-kpis-tablero-accion' %}" hx-post="{% url 'ajustes-kpis-tablero-accion' %}" hx-target="#tablero-rol"
-                  hx-confirm="¿Vaciar el tablero de este rol? Quien sólo tenga este rol verá el tablero por omisión.">
+            <form method="post" action="{% url 'ajustes-kpis-tablero-accion' %}" hx-post="{% url 'ajustes-kpis-tablero-accion' %}" hx-target="#tablero-rol">
                 {% csrf_token %}<input type="hidden" name="rol" value="{{ rol_valor }}"><input type="hidden" name="accion" value="vaciar">
-                <button type="submit" class="btn-secundario text-xs text-error-600">Vaciar (usar el por omisión)</button>
+                <button type="button" data-mantener="¿Vaciar el tablero de este rol? Quien sólo tenga este rol verá el tablero por omisión." class="btn-secundario text-xs text-error-600">Mantén para vaciar (usar el por omisión)</button>
             </form>
             {% endif %}
         </div>

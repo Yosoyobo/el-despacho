@@ -6,7 +6,7 @@
    Interactividad client-side futura: HTMX puede engancharse a estos links.
 {% endcomment %}
 <div class="mb-5 border-b border-gray-200 dark:border-gray-800">
-    <nav class="-mb-px flex flex-wrap gap-1" aria-label="Tabs">
+    <nav data-desliza="tabs" class="desliza-linea -mb-px flex flex-wrap gap-1" aria-label="Tabs">
         {% for tab in tabs %}
             {% if tab.clave == activo %}
                 <a href="{{ tab.url|default:'?tab='|add:tab.clave }}" aria-current="page"

@@ -54,8 +54,8 @@ Patrón Wave 5 (hx-post → #modal-slot → 204 + HX-Redirect). S-LC-Feedback-V1
                     {% if evento %}
                     <button type="button"
                             hx-post="{% url 'calendario-evento-eliminar' evento.pk %}"
-                            hx-confirm="¿Eliminar el evento «{{ evento.titulo }}»?"
-                            class="text-sm font-medium text-error-600 hover:underline dark:text-error-400">Eliminar</button>
+                            hx-trigger="mantenido" data-mantener="¿Eliminar el evento «{{ evento.titulo }}»?"
+                            class="text-sm font-medium text-error-600 hover:underline dark:text-error-400">Mantén para eliminar</button>
                     {% endif %}
                 </div>
                 <div class="flex gap-2">

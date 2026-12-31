@@ -71,8 +71,8 @@ cómo salió. La respuesta de error también es 200 — HTMX no pinta un 4xx.
                 {% if portal_puede_revocar and f.acceso.activo %}
                 <button type="button" class="btn-destructivo min-h-[44px] text-xs"
                         hx-post="{% url 'portal-revocar' f.acceso.pk %}"
-                        hx-confirm="¿Quitarle el acceso al portal a {{ f.email }}? Si tiene una sesión abierta, se cierra en su siguiente clic."
-                        hx-target="#portal-recuadro" hx-swap="outerHTML">Revocar acceso</button>
+                        hx-trigger="mantenido" data-mantener="¿Quitarle el acceso al portal a {{ f.email }}? Si tiene una sesión abierta, se cierra en su siguiente clic."
+                        hx-target="#portal-recuadro" hx-swap="outerHTML">Mantén para revocar</button>
                 {% endif %}
             </div>
             {% endif %}

@@ -8,10 +8,10 @@
 
     {# ── Selector de periodo + ajuste de día sin checar ─────────── #}
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex w-fit rounded-lg border border-gray-200 bg-white p-0.5 text-sm shadow-theme-xs dark:border-gray-800 dark:bg-gray-900">
+        <div class="desliza-pastilla inline-flex w-fit gap-1" data-desliza="chec">
             {% for slug, etq in periodos %}
             <a href="?periodo={{ slug }}"
-               class="rounded-md px-3 py-1.5 font-medium transition {% if periodo == slug %}bg-brand-500 text-white{% else %}text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">{{ etq }}</a>
+               class="pill-filtro {% if periodo == slug %}pill-filtro-on{% endif %}"{% if periodo == slug %} aria-current="true"{% endif %}>{{ etq }}</a>
             {% endfor %}
         </div>
         <button type="button" hx-get="{% url 'checador:ajuste_jornada_modal' %}" hx-target="#modal-slot" hx-swap="innerHTML"

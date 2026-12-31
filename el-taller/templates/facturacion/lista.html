@@ -20,12 +20,10 @@
 </div>
 
 {# LC 2026-07: filtros por estado como pastillas segmentadas (sin buscador ni dropdown). #}
-<nav class="mb-5 flex flex-wrap gap-2" aria-label="Filtrar por estado">
+<nav class="desliza-pastilla mb-5 inline-flex flex-wrap gap-2" data-desliza="fac-estado" aria-label="Filtrar por estado">
     {% for slug, label in pills_estados %}
     <a href="?{% if slug %}estado={{ slug }}{% endif %}"
-       class="inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition
-              {% if estado_filtro == slug %}border-brand-500 bg-brand-500 text-white shadow-theme-xs
-              {% else %}border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800{% endif %}">
+       class="pill-filtro {% if estado_filtro == slug %}pill-filtro-on{% endif %}"{% if estado_filtro == slug %} aria-current="true"{% endif %}>
         {{ label }}
     </a>
     {% endfor %}

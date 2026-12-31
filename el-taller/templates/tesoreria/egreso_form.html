@@ -6,7 +6,7 @@
 {% if egreso %}{% url 'tesoreria:egreso-detalle' egreso.pk as atras %}{% elif next_url %}{% firstof next_url as atras %}{% else %}{% url 'tesoreria:egresos-lista' as atras %}{% endif %}
 {% include "_componentes_tailadmin/_page_header.html" with titulo=modo|capfirst|add:" egreso" breadcrumb_items=breadcrumb_items back_url=atras %}
 
-<form method="post" enctype="multipart/form-data" class="campo-form grid grid-cols-1 gap-6 xl:grid-cols-3"{% if form_action %} action="{{ form_action }}"{% endif %} data-upload-progress>
+<form method="post" enctype="multipart/form-data" class="campo-form grid grid-cols-1 gap-6 xl:grid-cols-3"{% if form_action %} action="{{ form_action }}"{% endif %}>
     {% csrf_token %}
     {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
     {% if ocr_log_id %}<input type="hidden" name="ocr_log_id" value="{{ ocr_log_id }}">{% endif %}

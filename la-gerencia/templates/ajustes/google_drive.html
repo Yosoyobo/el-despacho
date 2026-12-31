@@ -43,8 +43,8 @@
             <form method="post" action="{% url 'ajustes-google-drive-probar' %}">{% csrf_token %}
                 <button type="submit" class="btn-primario">Probar conexión</button>
             </form>
-            <form method="post" action="{% url 'ajustes-google-drive-desconectar' %}" onsubmit="return confirm('¿Desconectar Google Drive? La carpeta seguirá en tu Drive.');">{% csrf_token %}
-                <button type="submit" class="btn-secundario">Desconectar</button>
+            <form method="post" action="{% url 'ajustes-google-drive-desconectar' %}">{% csrf_token %}
+                <button type="button" data-mantener="¿Desconectar Google Drive? La carpeta seguirá en tu Drive." class="btn-secundario">Mantén para desconectar</button>
             </form>
             {% endif %}
         </div>

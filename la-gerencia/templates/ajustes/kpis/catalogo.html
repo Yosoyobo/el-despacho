@@ -14,11 +14,11 @@
         <li><strong>Umbrales</strong>: con «Más es mejor», amarillo y rojo son pisos (por debajo se pinta); con «Menos es mejor», techos. Vacío = sin umbral. En el Inicio se ve un punto de color junto al título.</li>
         <li><strong>Último valor</strong>: lo que anotó la foto diaria de las 7:00, con la mirada de todo el despacho.</li>
     </ul>
-    <label class="mt-4 block">
+    <div class="mt-4 flex"><label class="busca-abre w-full">
         <span class="sr-only">Buscar KPI</span>
         <input type="search" id="kpi-buscar" placeholder="Buscar un KPI por nombre o descripción…" autocomplete="off"
                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
-    </label>
+    </label></div>
 </section>
 
 {% for g in grupos %}

@@ -831,17 +831,6 @@
     }
     form.setAttribute('data-enviando', '1');
     var esHtmx = form.hasAttribute('hx-post') || form.hasAttribute('hx-get');
-    // Forms de subida con archivos: el IIFE de la barra de progreso (más abajo)
-    // hace preventDefault() para mandar por XHR. Eso NO es una validación
-    // cancelada — el envío SÍ está en curso. Lo detectamos para igual mostrar
-    // el spinner + botones en gris (reporte de Oscar: "al enviar al Buzón con
-    // adjunto no veo el logo ni el botón gris").
-    function formTieneArchivos(f) {
-      var ins = f.querySelectorAll('input[type="file"]');
-      for (var i = 0; i < ins.length; i++) { if (ins[i].files && ins[i].files.length) return true; }
-      return false;
-    }
-    var esSubidaXHR = !esHtmx && form.hasAttribute('data-upload-progress') && formTieneArchivos(form);
     var btns = form.querySelectorAll('button:not([type="button"]):not([data-sin-bloqueo="1"]), input[type="submit"]');
     // SPINNER SÍNCRONO para envíos clásicos. Se enciende YA (no diferido):
     // un POST clásico empieza a navegar de inmediato y el setTimeout(0) puede
@@ -857,7 +846,10 @@
     // el botón-submisor antes de deshabilitarlo, y podemos ver si un validador
     // JS canceló el envío.
     setTimeout(function () {
-      if (!esHtmx && e.defaultPrevented && !esSubidaXHR) {
+      // La subida con barra (transiciones.js) también cancela el envío nativo, pero
+      // SÍ está en curso: no es una validación.
+      var subiendo = form.hasAttribute('data-subiendo');
+      if (!esHtmx && e.defaultPrevented && !subiendo) {
         // Submit clásico cancelado (validación) → no navega: deshaz el bloqueo
         // y apaga el spinner que encendimos.
         form.removeAttribute('data-enviando');
@@ -871,10 +863,14 @@
         // tardar más, así que le damos más margen.
         setTimeout(function () {
           if (form.getAttribute('data-enviando') === '1') { reactivarTodo(); termina(); }
-        }, esSubidaXHR ? 60000 : 12000);
+        }, subiendo ? 60000 : 12000);
       }
     }, 0);
   }, true);
+
+  document.addEventListener('subida:fallo', function (e) {
+    if (e.target !== document && !e.target.hasAttribute('hx-post')) { reactivarTodo(); termina(); }
+  });
 
   // Si el usuario regresa con el botón atrás (bfcache), limpia todo el estado.
   window.addEventListener('pageshow', function () {
@@ -883,11 +879,10 @@
 })();
 
 // ===========================================================================
-// Barra de progreso de subida de adjuntos (S-LC-Feedback-V10).
-// Muestra arriba del todo el progreso REAL del upload (xhr.upload.progress):
-//  • HTMX (Recados chat y cualquier hx-post con archivos): vía htmx:beforeSend.
-//  • Forms clásicos opt-in [data-upload-progress] (Buzón, Egreso): XHR propio.
-// Reporte de Oscar: "barra de progreso de los adjuntos para verificar que suba".
+// Barra de progreso de subida de adjuntos (S-LC-Feedback-V10), arriba del todo.
+// El avance real lo cuenta transiciones.js con `subida:*`, para TODO formulario
+// con archivos. Se queda aunque el botón también sea barra: en formularios
+// largos ese botón puede estar fuera de la pantalla.
 // ===========================================================================
 (function () {
   var barra = document.getElementById('barra-subida');
@@ -895,78 +890,12 @@
   if (!barra || !fill) return;
   var ocultarTimer = null;
   function set(p) { fill.style.width = Math.max(0, Math.min(100, p)) + '%'; }
-  function mostrar() { if (ocultarTimer) { clearTimeout(ocultarTimer); ocultarTimer = null; } barra.classList.remove('hidden'); }
-  function terminar() { set(100); ocultarTimer = setTimeout(function () { barra.classList.add('hidden'); set(0); }, 450); }
-  function reset() { if (ocultarTimer) { clearTimeout(ocultarTimer); ocultarTimer = null; } barra.classList.add('hidden'); set(0); }
-
-  function formConArchivos(elt) {
-    var form = elt && (elt.tagName === 'FORM' ? elt : (elt.closest && elt.closest('form')));
-    if (!form) return false;
-    var inputs = form.querySelectorAll('input[type="file"]');
-    for (var i = 0; i < inputs.length; i++) { if (inputs[i].files && inputs[i].files.length) return true; }
-    return false;
-  }
-
-  // --- HTMX: progreso real del upload ---
-  document.body.addEventListener('htmx:beforeSend', function (evt) {
-    var d = evt.detail || {};
-    var xhr = d.xhr;
-    if (!xhr || !xhr.upload || !formConArchivos(d.elt)) return;
-    mostrar(); set(3);
-    xhr.upload.addEventListener('progress', function (e) {
-      if (e.lengthComputable) set(Math.round((e.loaded / e.total) * 100));
-    });
+  function reset() { clearTimeout(ocultarTimer); barra.classList.add('hidden'); set(0); }
+  document.addEventListener('subida:avance', function (e) {
+    clearTimeout(ocultarTimer); barra.classList.remove('hidden'); set(e.detail.p);
   });
-  document.body.addEventListener('htmx:afterRequest', function (evt) {
-    var d = evt.detail || {};
-    if (d.elt && formConArchivos(d.elt)) terminar();
-  });
-  document.body.addEventListener('htmx:sendError', reset);
-
-  // --- Forms clásicos opt-in: XHR con progreso, sigue el redirect de Django ---
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    if (!form || form.tagName !== 'FORM') return;
-    if (!form.hasAttribute('data-upload-progress')) return;
-    if (form.hasAttribute('hx-post') || form.hasAttribute('hx-get')) return;
-    if (form.getAttribute('data-upload-omitir') === '1') return; // fallback nativo en curso
-    if (!formConArchivos(form)) return; // sin archivos → submit normal del navegador
-    e.preventDefault();
-    var xhr = new XMLHttpRequest();
-    xhr.open(form.method || 'POST', form.action || window.location.href, true);
-    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-    // El propio botón también se vuelve la barra (transiciones.js). La de arriba se
-    // queda: en formularios largos ese botón puede estar fuera de la pantalla.
-    var boton = e.submitter || form.querySelector('button[type="submit"]');
-    function contar(nombre, p) {
-      if (boton) form.dispatchEvent(new CustomEvent('subida:' + nombre, { bubbles: true, detail: { boton: boton, p: p } }));
-    }
-    mostrar(); set(3); contar('avance', 3);
-    xhr.upload.addEventListener('progress', function (ev) {
-      if (!ev.lengthComputable) return;
-      var p = Math.round((ev.loaded / ev.total) * 100);
-      set(p); contar('avance', p);
-    });
-    xhr.onload = function () {
-      terminar();
-      var destino = xhr.responseURL || '';
-      var origen = form.action || window.location.href;
-      if (destino && destino !== origen) {
-        contar('lista');
-        window.location.href = destino;            // POST→redirect→GET (éxito)
-      } else {
-        document.open(); document.write(xhr.responseText); document.close(); // form con errores
-      }
-    };
-    xhr.onerror = function () {
-      reset(); contar('fallo');
-      form.setAttribute('data-upload-omitir', '1');
-      form.removeAttribute('data-enviando');
-      form.submit();                                // fallback: submit nativo (no re-intercepta)
-    };
-    xhr.send(new FormData(form));
-  }, true);
-
+  document.addEventListener('subida:lista', function () { set(100); ocultarTimer = setTimeout(reset, 450); });
+  document.addEventListener('subida:fallo', reset);
   window.addEventListener('pageshow', reset);
 })();
 

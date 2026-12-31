@@ -20,7 +20,7 @@
                 <span class="block font-medium text-gray-900 dark:text-gray-100">Activar Cobranza</span>
                 <span class="block text-xs text-gray-500 dark:text-gray-400">El cron diario manda recordatorios a los clientes. Apagada por defecto.</span>
             </span>
-            <input type="checkbox" name="activa" value="1" {% if cfg.activa %}checked{% endif %} class="h-5 w-5 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
+            <input type="checkbox" name="activa" value="1" {% if cfg.activa %}checked{% endif %} class="interruptor">
         </label>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -42,7 +42,7 @@
         </div>
 
         <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-            <input type="checkbox" name="incluir_pdf" value="1" {% if cfg.incluir_pdf %}checked{% endif %}>
+            <input type="checkbox" class="interruptor" name="incluir_pdf" value="1" {% if cfg.incluir_pdf %}checked{% endif %}>
             Adjuntar el PDF de la factura (requiere Google Drive)
         </label>
 

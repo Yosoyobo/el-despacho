@@ -38,7 +38,7 @@
         </div>
         <div class="sm:col-span-2 flex items-center justify-between gap-4">
             <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                <input type="checkbox" name="activa" class="h-4 w-4 rounded border-gray-300 text-brand-500">
+                <input type="checkbox" name="activa" class="interruptor">
                 Encenderla ya
             </label>
             <button type="submit" class="btn-primario">Crear regla</button>
@@ -71,10 +71,9 @@
                 {% if not r.activa %}<input type="hidden" name="activa" value="1">{% endif %}
                 <button type="submit" class="btn-secundario">{% if r.activa %}Apagar{% else %}Encender{% endif %}</button>
             </form>
-            <form method="post" action="{% url 'ajustes-cartero-regla-borrar' r.pk %}"
-                  onsubmit="return confirm('¿Eliminar esta regla?');">
+            <form method="post" action="{% url 'ajustes-cartero-regla-borrar' r.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-secundario text-error-600" title="Eliminar regla">✕</button>
+                <button type="button" data-mantener="¿Eliminar esta regla?" class="btn-secundario text-error-600">Mantén para eliminar</button>
             </form>
         </div>
     </li>

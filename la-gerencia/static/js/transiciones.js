@@ -1,20 +1,20 @@
 // Transiciones del UI (Dic 2026, maqueta aprobada por Oscar). Copia idéntica en
-// El Taller y La Gerencia; todo se activa por atributos, sin librerías. El
+// El Taller, La Gerencia y La Recepción. Valen para TODA la plataforma: la subida
+// de archivos, el imán y los modales no se marcan; lo demás, por atributos. El
 // movimiento vive en css/transiciones.css, que se apaga con «reducir movimiento».
 //
 //   data-mantener="¿Eliminar…?"  botón que se mantiene presionado (type="button")
 //   data-desliza="nombre"        pestañas; la activa lleva `aria-current`
 //   data-esqueleto="id-molde"    hueco de HTMX que muestra <template id> al esperar
 //   data-llega                   hueco cuya PRIMERA carga entra suave
-//   data-iman-auto               contenedor cuyo botón principal atrae al ratón
 (function () {
   'use strict';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // --- Interruptor: la bolita se aplasta al llegar ---
   document.addEventListener('change', function (e) {
-    if (!e.target.matches('input[type="checkbox"].peer')) return;
-    var bola = e.target.parentElement.querySelector('.interruptor-bola');
+    if (!e.target.matches('input[type="checkbox"]:is(.peer, .interruptor)')) return;
+    var bola = e.target.matches('.interruptor') ? e.target : e.target.parentElement.querySelector('.interruptor-bola');
     if (!bola) return;
     bola.classList.remove('salta');
     void bola.offsetWidth;              // reinicia la animación
@@ -30,6 +30,10 @@
     mant.anim.cancel(); mant.capa.remove(); mant = null;
   }
   function enviarMantenido(boton) {
+    if (boton.hasAttribute('hx-post')) {   // botón suelto de HTMX: hx-trigger="mantenido"
+      boton.dispatchEvent(new CustomEvent('mantenido', { bubbles: true }));
+      return;
+    }
     boton.type = 'submit';
     try { boton.form.requestSubmit(boton); } finally { boton.type = 'button'; }
   }
@@ -90,14 +94,78 @@
   });
   window.addEventListener('pageshow', limpiarMantener);
 
-  // --- El botón se vuelve la barra (lo mueve la subida real, ver ui.js) ---
+  // --- El botón se vuelve la barra, con el avance REAL de la subida ---
+  function traeArchivos(form) {
+    return !!form && Array.prototype.some.call(form.querySelectorAll('input[type="file"]'),
+      function (i) { return i.files && i.files.length; });
+  }
+  function contar(form, nombre, boton, p) {
+    form.dispatchEvent(new CustomEvent('subida:' + nombre, { bubbles: true, detail: { boton: boton, p: p } }));
+  }
+  function medir(xhr, form, boton) {
+    contar(form, 'avance', boton, 3);
+    xhr.upload.addEventListener('progress', function (e) {
+      if (e.lengthComputable) contar(form, 'avance', boton, Math.round((e.loaded / e.total) * 100));
+    });
+  }
+  // Formularios clásicos. En `window` y al final: si la validación de la pantalla
+  // canceló el envío, aquí ya viene cancelado y no se manda nada.
+  window.addEventListener('submit', function (e) {
+    var form = e.target, boton = e.submitter || form.querySelector('button:not([type="button"])');
+    if (form.hasAttribute('data-subiendo')) { e.preventDefault(); return; }
+    if (e.defaultPrevented || !boton || form.method !== 'post' || form.hasAttribute('hx-post')) return;
+    if (form.target || boton.hasAttribute('formtarget') || !traeArchivos(form)) return;
+    e.preventDefault();
+    form.setAttribute('data-subiendo', '');
+    var datos = new FormData(form);
+    if (boton.name) datos.append(boton.name, boton.value);
+    var xhr = new XMLHttpRequest();
+    // `getAttribute`: un campo llamado «action» taparía la propiedad del formulario.
+    var pedida = new URL(boton.getAttribute('formaction') || form.getAttribute('action') || window.location.href, window.location.href);
+    pedida.hash = '';
+    xhr.open('POST', pedida.href);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    medir(xhr, form, boton);
+    xhr.onload = function () {
+      if (xhr.responseURL && xhr.responseURL !== pedida.href) {   // Django redirigió: quedó
+        contar(form, 'lista', boton);
+        window.location.href = xhr.responseURL;
+      } else {
+        document.open(); document.write(xhr.responseText); document.close();   // con errores
+      }
+    };
+    // No se reenvía solo: si lo que se cayó fue la respuesta, quedaría doble.
+    xhr.onerror = function () { form.removeAttribute('data-subiendo'); contar(form, 'fallo', boton); };
+    xhr.send(datos);
+  });
+  // Formularios de HTMX.
+  function subidaHtmx(e) {
+    var form = e.detail.elt && e.detail.elt.closest && e.detail.elt.closest('form');
+    if (!traeArchivos(form)) return null;
+    var ev = e.detail.requestConfig && e.detail.requestConfig.triggeringEvent;
+    var boton = (ev && ev.submitter) || form.querySelector('button:not([type="button"])');
+    return boton && { form: form, boton: boton };
+  }
+  document.addEventListener('htmx:beforeSend', function (e) {
+    var s = subidaHtmx(e);
+    if (s) { e.detail.xhr.despachoSubida = s; medir(e.detail.xhr, s.form, s.boton); }
+  });
+  document.addEventListener('htmx:afterRequest', function (e) {
+    var s = e.detail.xhr && e.detail.xhr.despachoSubida;
+    if (!s) return;
+    var bien = e.detail.successful;
+    if (s.form.isConnected) contar(s.form, bien ? 'lista' : 'fallo', s.boton);
+    else document.dispatchEvent(new CustomEvent('subida:' + (bien ? 'lista' : 'fallo'), { detail: { boton: s.boton } }));
+    if (bien) setTimeout(function () { quitarBarra(s.boton); }, 700);   // el formulario puede seguir ahí
+  });
   function estadoSubida(form, texto) {
     var s = form.querySelector('[data-subida-estado]');
     if (!s) {
       s = document.createElement('span');
-      s.className = 'sr-only'; s.setAttribute('role', 'status'); s.setAttribute('data-subida-estado', '');
+      s.setAttribute('role', 'status'); s.setAttribute('data-subida-estado', '');
       form.appendChild(s);
     }
+    s.className = 'sr-only';
     if (s.textContent !== texto) s.textContent = texto;
   }
   document.addEventListener('subida:avance', function (e) {
@@ -108,15 +176,19 @@
   });
   document.addEventListener('subida:lista', function (e) {
     e.detail.boton.classList.add('boton-barra-lista');
-    estadoSubida(e.target, 'Listo');
+    if (e.target !== document) estadoSubida(e.target, 'Listo');
   });
-  function quitarBarra() {
-    document.querySelectorAll('.boton-barra').forEach(function (b) {
-      b.classList.remove('boton-barra', 'boton-barra-lista');
-    });
-  }
-  document.addEventListener('subida:fallo', quitarBarra);
-  window.addEventListener('pageshow', quitarBarra);
+  function quitarBarra(b) { b.classList.remove('boton-barra', 'boton-barra-lista'); }
+  document.addEventListener('subida:fallo', function (e) {
+    quitarBarra(e.detail.boton);
+    if (e.target === document || e.target.hasAttribute('hx-post')) return;   // HTMX trae su aviso
+    estadoSubida(e.target, 'No se pudo subir. Revisa tu internet y vuelve a intentarlo.');
+    e.target.querySelector('[data-subida-estado]').className = 'mt-2 block text-sm text-error-600 dark:text-error-400';
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('.boton-barra').forEach(quitarBarra);
+    document.querySelectorAll('[data-subiendo]').forEach(function (f) { f.removeAttribute('data-subiendo'); });
+  });
 
   // --- La pestaña activa se desliza ---
   function montarDesliza(nav) {
@@ -153,10 +225,13 @@
     colocar(!!previa);
     nav.classList.add('desliza-listo');
     nav.addEventListener('click', function (e) {
-      if (!e.target.closest('a[href]')) return;
+      if (!e.target.closest('a[href], [hx-get], [hx-post]')) return;
       try { sessionStorage.setItem(clave, JSON.stringify(activa())); } catch (_) { /* noop */ }
     });
-    new MutationObserver(function () { colocar(true); })
+    new MutationObserver(function () {
+      try { sessionStorage.removeItem(clave); } catch (_) { /* noop */ }   // no hubo pestañas nuevas
+      colocar(true);
+    })
       .observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
     // También los hijos: la tipografía carga tarde y les cambia el ancho.
     var ro = new ResizeObserver(function () { if (JSON.stringify(activa()) !== puesta) colocar(false); });
@@ -208,31 +283,60 @@
     finEsqueleto(hueco);
   });
 
-  // --- El botón principal atrae al ratón ---
-  function montarIman() {
-    var caja = document.querySelector('[data-iman-auto]');
-    if (!caja || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    var b = Array.prototype.find.call(caja.querySelectorAll('.btn-primario'), function (x) {
-      return !x.closest('form, table, #modal-slot, [data-modal]');
-    });
-    if (!b) return;
-    b.classList.add('iman');
-    var ox = 0, oy = 0;
+  // --- Los botones principales atraen al ratón ---
+  var iman = null, ox = 0, oy = 0;
+  function soltarIman() {
+    if (!iman) return;
+    iman.classList.remove('iman-cerca'); iman.style.translate = '';
+    iman = null; ox = oy = 0;
+  }
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.addEventListener('pointermove', function (e) {
-      if (quieto.matches || e.pointerType !== 'mouse') return;
-      var r = b.getBoundingClientRect();
-      var dx = e.clientX - (r.left - ox + r.width / 2), dy = e.clientY - (r.top - oy + r.height / 2);
-      var cerca = !e.buttons && Math.abs(dx) < r.width / 2 + 36 && Math.abs(dy) < r.height / 2 + 36;
-      if (!cerca && !ox && !oy) return;
-      ox = cerca ? dx * 0.22 : 0; oy = cerca ? dy * 0.3 : 0;
-      b.classList.toggle('iman-cerca', cerca);
-      b.style.translate = ox + 'px ' + oy + 'px';
+      if (quieto.matches || e.pointerType !== 'mouse' || e.buttons) { soltarIman(); return; }
+      var cerca = null, mejor = Infinity, mx = 0, my = 0;
+      document.querySelectorAll('.btn-primario').forEach(function (b) {
+        if (b.disabled || b.closest('table')) return;
+        var r = b.getBoundingClientRect(), x = b === iman ? ox : 0, y = b === iman ? oy : 0;
+        if (!r.width) return;
+        var dx = e.clientX - (r.left - x + r.width / 2), dy = e.clientY - (r.top - y + r.height / 2);
+        if (Math.abs(dx) > r.width / 2 + 36 || Math.abs(dy) > r.height / 2 + 36) return;
+        var d = Math.hypot(dx, dy);
+        if (d < mejor) { mejor = d; cerca = b; mx = dx; my = dy; }
+      });
+      if (cerca !== iman) soltarIman();
+      if (!cerca) return;
+      iman = cerca; ox = mx * 0.22; oy = my * 0.3;
+      iman.classList.add('iman', 'iman-cerca');
+      iman.style.translate = ox + 'px ' + oy + 'px';
     }, { passive: true });
   }
 
+  // --- La ventana nace de donde la picas ---
+  var clicX = 0, clicY = 0;
+  document.addEventListener('pointerdown', function (e) { clicX = e.clientX; clicY = e.clientY; }, true);
+  document.addEventListener('htmx:beforeSwap', function (e) {
+    var slot = e.detail.target;
+    if (slot && slot.id === 'modal-slot') slot.despachoVacio = !slot.firstElementChild;
+  });
+  document.addEventListener('htmx:afterSwap', function (e) {
+    var slot = e.detail.target;
+    if (!slot || slot.id !== 'modal-slot' || !slot.despachoVacio) return;   // corregir un error no la reabre
+    var panel = slot.querySelector(':scope > .fixed > :not([data-modal-slot-close], script)');   // no el fondo
+    if (!panel) return;
+    if (clicX || clicY) {
+      var r = panel.getBoundingClientRect();
+      panel.style.transformOrigin = (clicX - r.left) + 'px ' + (clicY - r.top) + 'px';
+    }
+    panel.classList.add('nace-modal');
+    panel.addEventListener('animationend', function fin(ev) {
+      if (ev.target !== panel) return;
+      panel.removeEventListener('animationend', fin);
+      panel.classList.remove('nace-modal'); panel.style.transformOrigin = '';
+    });
+  });
+
   function montar() { document.querySelectorAll('[data-desliza]').forEach(montarDesliza); }
-  function iniciar() { montar(); montarIman(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
-  else iniciar();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar);
+  else montar();
   document.addEventListener('htmx:afterSwap', montar);
 })();

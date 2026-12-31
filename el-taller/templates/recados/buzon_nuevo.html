@@ -5,7 +5,7 @@
 {% breadcrumb_items "Mensajes" "/recados/" "Mi Buzón" "/recados/buzon/" "Nuevo" as breadcrumb_items %}
 {% include "_componentes_tailadmin/_page_header.html" with titulo="Escribir al Buzón" subtitulo="Sugerencia, problema o lo que quieras decirle a la administración." breadcrumb_items=breadcrumb_items back_url="/recados/buzon/" back_label="Mi Buzón" %}
 
-<form method="post" enctype="multipart/form-data" class="max-w-3xl" data-upload-progress>
+<form method="post" enctype="multipart/form-data" class="max-w-3xl">
     {% csrf_token %}
     {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
     <section class="campo-form rounded-2xl border border-gray-200 bg-white p-6 shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">

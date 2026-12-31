@@ -26,7 +26,7 @@
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Cero = nunca se enfría sola.</p>
             </div>
             <label class="flex items-start gap-2 pt-6">
-                <input type="checkbox" name="marcar_perdidas_solo" {% if cfg.marcar_perdidas_solo %}checked{% endif %}>
+                <input type="checkbox" class="interruptor" name="marcar_perdidas_solo" {% if cfg.marcar_perdidas_solo %}checked{% endif %}>
                 <span class="text-sm text-gray-700 dark:text-gray-300">Cambiarle el estado sola
                     <span class="block text-xs text-gray-500 dark:text-gray-400">Apagado: sólo se reporta y tú decides.</span>
                 </span>
@@ -88,7 +88,7 @@
                        id="horas_jornada_tope" value="{{ cfg.horas_jornada_tope }}">
             </div>
             <label class="flex items-start gap-2 pt-6">
-                <input type="checkbox" name="prorratear_jornada" {% if cfg.prorratear_jornada %}checked{% endif %}>
+                <input type="checkbox" class="interruptor" name="prorratear_jornada" {% if cfg.prorratear_jornada %}checked{% endif %}>
                 <span class="text-sm text-gray-700 dark:text-gray-300">Repartir la jornada
                     <span class="block text-xs text-gray-500 dark:text-gray-400">Cuando no hay cronómetro, se reparten las horas en partes iguales entre los proyectos que la persona tocó ese día. Sale marcado como estimado.</span>
                 </span>
@@ -100,7 +100,7 @@
         <h2 class="text-theme-xl font-medium text-gray-900 dark:text-gray-100">Qué tanto aprende solo</h2>
         <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3">
             <label class="flex items-start gap-2">
-                <input type="checkbox" name="auto_activar_aprendizajes" {% if cfg.auto_activar_aprendizajes %}checked{% endif %}>
+                <input type="checkbox" class="interruptor" name="auto_activar_aprendizajes" {% if cfg.auto_activar_aprendizajes %}checked{% endif %}>
                 <span class="text-sm text-gray-700 dark:text-gray-300">Activar solo lo que aprenda
                     <span class="block text-xs text-gray-500 dark:text-gray-400">Sólo cuando esté muy seguro. Siempre avisa y siempre se puede revertir.</span>
                 </span>
@@ -117,7 +117,7 @@
             </div>
         </div>
         <label class="mt-4 flex items-start gap-2">
-            <input type="checkbox" name="analisis_diario_activo" {% if cfg.analisis_diario_activo %}checked{% endif %}>
+            <input type="checkbox" class="interruptor" name="analisis_diario_activo" {% if cfg.analisis_diario_activo %}checked{% endif %}>
             <span class="text-sm text-gray-700 dark:text-gray-300">Leer los números cada mañana
                 <span class="block text-xs text-gray-500 dark:text-gray-400">Apagado: la lectura sólo se genera con el botón «Analizar ahora».</span>
             </span>

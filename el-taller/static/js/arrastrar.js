@@ -19,8 +19,8 @@
  *     </article>
  *   </div>
  *
- * Con `data-arr-inclina` en la zona, una copia sigue al puntero y se inclina
- * según la velocidad; el elemento real se queda marcando dónde va a caer.
+ * Una copia sigue al puntero y se inclina según la velocidad; el elemento real
+ * se queda marcando dónde va a caer.
  *
  * Dos zonas se intercambian elementos sólo si comparten `data-arr-grupo`.
  * En `data-arr-mover-url`, `{id}` se sustituye por el `data-arr-item`.
@@ -236,20 +236,27 @@
         if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
     }
 
-    /* ── La copia que vuela (data-arr-inclina) ──────────────────────────── */
+    /* ── La copia que vuela ────────────────────────────────────────────── */
 
     var quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
     var vuelo = null;      // { el, dx, dy, px, angulo, cuadro }
     var ux = 0, uy = 0;    // última posición del puntero
 
     function despegar() {
-        if (!zonaOrigen.hasAttribute('data-arr-inclina')) return;
         var r = item.getBoundingClientRect();
         var copia = item.cloneNode(true);
         // Sin sus atributos: la copia no es un elemento más del tablero.
         [copia].concat(Array.prototype.slice.call(copia.querySelectorAll('*'))).forEach(function (n) {
-            n.removeAttribute('id'); n.removeAttribute('data-arr-item');
+            // `name`/`form`: un radio con el mismo nombre despintaría al original.
+            ['id', 'name', 'form', 'data-arr-item', 'data-arr-zona'].forEach(function (a) { n.removeAttribute(a); });
         });
+        if (copia.tagName === 'TR') {   // un renglón suelto no se pinta: va en su tabla, con sus anchos
+            var tabla = document.createElement('table'), tb = document.createElement('tbody');
+            Array.prototype.forEach.call(item.cells, function (c, i) { copia.cells[i].style.width = c.offsetWidth + 'px'; });
+            tabla.className = item.closest('table').className;
+            tabla.style.cssText = 'table-layout:fixed;min-width:0';
+            tb.appendChild(copia); tabla.appendChild(tb); copia = tabla;
+        }
         copia.setAttribute('aria-hidden', 'true');
         copia.classList.remove('opacity-50');
         copia.classList.add('arr-vuela');
@@ -257,8 +264,9 @@
         var v = vuelo = { el: copia, dx: x0 - r.left, dy: y0 - r.top, px: ux, angulo: 0 };
         copia.style.transformOrigin = v.dx + 'px ' + v.dy + 'px';
         document.body.appendChild(copia);
+        var tope = Math.min(14, 4200 / r.width);   // un renglón ancho a 14° barre media pantalla
         (function cuadro() {
-            var meta = quieto.matches ? 0 : Math.max(-14, Math.min(14, (ux - v.px) * 0.9));
+            var meta = quieto.matches ? 0 : Math.max(-tope, Math.min(tope, (ux - v.px) * 0.9));
             v.px = ux;
             v.angulo += (meta - v.angulo) * 0.16;
             copia.style.transform = 'translate(' + (ux - v.dx) + 'px,' + (uy - v.dy) + 'px) rotate(' + v.angulo + 'deg)';

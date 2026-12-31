@@ -46,9 +46,9 @@
                         <button type="submit" class="text-xs font-medium text-gray-500 hover:underline dark:text-gray-400" title="{% if e.activo %}Ocúltalo del dropdown (las tareas que lo usan lo conservan){% else %}Vuélvelo a mostrar en el dropdown{% endif %}">{% if e.activo %}Ocultar{% else %}Mostrar{% endif %}</button>
                     </form>
                     {% if not e.sistema and e.tareas_usando == 0 %}
-                    <form method="post" action="{% url 'estados-tarea-borrar' e.slug %}" class="ml-2 inline" onsubmit="return confirm('¿Borrar el estado «{{ e.label|escapejs }}»?');">
+                    <form method="post" action="{% url 'estados-tarea-borrar' e.slug %}" class="ml-2 inline">
                         {% csrf_token %}
-                        <button type="submit" class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Borrar</button>
+                        <button type="button" data-mantener="¿Borrar el estado «{{ e.label }}»?" class="text-xs font-medium text-error-600 hover:underline dark:text-error-400">Mantén para borrar</button>
                     </form>
                     {% endif %}
                 </td>

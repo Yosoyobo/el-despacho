@@ -47,8 +47,8 @@ un enlace dentro del asa.
                 <button type="button" class="text-xs text-gray-400 hover:text-error-600 dark:hover:text-error-400"
                         title="Quitar la liga (no borra el documento del archivo)"
                         hx-post="{% url 'papeleo-desligar' f.pk %}"
-                        hx-confirm="¿Quitar la liga con {{ f.a_quien }}? El documento se queda en el archivo."
-                        hx-params="none">✕</button>
+                        hx-trigger="mantenido" data-mantener="¿Quitar la liga con {{ f.a_quien }}? El documento se queda en el archivo."
+                        hx-params="none">Mantén para quitar</button>
                 {% endif %}
             </span>
         </li>
