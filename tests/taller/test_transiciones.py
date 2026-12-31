@@ -3,48 +3,21 @@ el adorno no rompa la función —borrar, mover, subir archivos, buscar—."""
 
 from __future__ import annotations
 
-import re
-from pathlib import Path
-
 import pytest
 from django.urls import reverse
-
-RAIZ = Path(__file__).resolve().parents[2]
-
-
-@pytest.mark.parametrize("ruta", ["js/transiciones.js", "css/transiciones.css"])
-def test_las_dos_copias_son_identicas(ruta):
-    copias = [(RAIZ / app / "static" / ruta).read_text(encoding="utf-8") for app in ("el-taller", "la-gerencia")]
-    assert copias[0] == copias[1]
-
-
-def test_mantener_nunca_es_submit():
-    """Si el JS no carga, un clic no debe borrar: el botón no puede ser submit."""
-    botones = [
-        b for app in ("el-taller", "la-gerencia")
-        for f in (RAIZ / app / "templates").rglob("*.html")
-        for b in re.findall(r"<button[^>]*data-mantener=[^>]*>", f.read_text(encoding="utf-8"))
-    ]
-    assert len(botones) == 5
-    assert all('type="button"' in b for b in botones)
-
 
 pytest.importorskip("playwright.sync_api")
 from tests.taller.test_producto_select_no_cambia_solo_navegador import navegador  # noqa: E402, F401
 
-navegable = pytest.mark.django_db(transaction=True)
+navegable = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 
 @pytest.fixture
 def tarea(proyecto_factory, usuario_factory):
     from datetime import date
 
-    from apps.el_pizarron.models import ESTADOS_TAREA_BASE, EstadoTarea, Tarea
+    from apps.el_pizarron.models import Tarea
 
-    # Los siembra una migración, y cada prueba transaccional vacía la base al terminar.
-    for slug, label, color, orden, terminal in ESTADOS_TAREA_BASE:
-        EstadoTarea.objects.get_or_create(slug=slug, defaults={
-            "label": label, "color": color, "orden": orden, "terminal": terminal})
     return Tarea.objects.create(titulo="Tarea de prueba", proyecto=proyecto_factory(),
                                 asignada_a=usuario_factory(), fecha_compromiso=date(2027, 1, 15))
 
@@ -96,8 +69,10 @@ def test_un_clic_sin_puntero_pregunta(navegador, tarea, acepta):  # noqa: F811
 @navegable
 def test_la_copia_que_vuela_no_ensucia_el_tablero(navegador, tarea):  # noqa: F811
     pag, url = navegador
+    pag.set_viewport_size({"width": 1400, "height": 6000})   # sin Tailwind las columnas se apilan
     pag.goto(url + reverse("buzon-nuevo"))            # deja la cookie CSRF, como el login real
     pag.goto(url + reverse("tareas-kanban"))
+    pag.add_style_tag(content="[data-arr-zona] { min-height: 120px; }")   # lo pone Tailwind
     tarjeta = pag.locator(f'[data-arr-item="{tarea.pk}"]')
     origen = tarjeta.evaluate("e => e.parentElement.dataset.arrMoverValor")
     destino = pag.locator(f'[data-arr-inclina]:not([data-arr-mover-valor="{origen}"])').first
@@ -146,6 +121,7 @@ def test_el_boton_se_vuelve_barra_y_el_mensaje_llega(navegador, monkeypatch):  #
 def test_el_buscador_del_inicio_se_abre_y_se_cierra(navegador):  # noqa: F811
     pag, url = navegador
     pag.goto(url + "/")
+    pag.add_style_tag(content=":has(> .busca-abre) { display: flex; width: 900px; }")   # lo pone Tailwind
     caja, campo = pag.locator(".busca-abre"), pag.locator("#kanban-buscar")
 
     def ancho():

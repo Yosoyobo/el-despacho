@@ -11540,7 +11540,7 @@ Los FEAT-1…10 NO se construyeron.
 
 Nueve transiciones que Oscar eligió de una lista («donde quepan») y aprobó en maqueta.
 Vanilla, sin librerías nuevas. `static/js/transiciones.js` + `static/css/transiciones.css`,
-dual-copy (candado en `tests/taller/test_transiciones.py`), todo por atributos:
+dual-copy (candado en `tests/taller/test_transiciones_copias.py`), todo por atributos:
 
 - `data-mantener="¿…?"` mantener para eliminar (5 botones). Son `type="button"`: sin JS
   un clic no borra. Un clic sin puntero (lector de pantalla, voz) cae al `confirm`.
@@ -11560,8 +11560,10 @@ dual-copy (candado en `tests/taller/test_transiciones.py`), todo por atributos:
 Todo respeta `prefers-reduced-motion`. La Gerencia lleva interruptores, mantener y
 listas; no tiene formulario con barra de subida. **Fuera:** el corazón líquido (lo
 descartó Oscar). **Sin probar:** Safari y arrastre táctil en un teléfono real.
-**Trampa de pruebas:** las `transaction=True` vacían lo que sembraron las migraciones;
-sin `EstadoTarea` el tablero sale sin columnas.
+**Trampa de pruebas:** las `transaction=True` vacían lo que sembraron las migraciones.
+Van solas en su archivo (así pytest las deja al final; mezcladas con pruebas normales
+tumbaron 35 ajenas) y con `serialized_rollback=True` si necesitan lo sembrado. En CI no
+hay Tailwind compilado: la prueba pone el tamaño o el `flex` que necesite.
 
 ### S-Pendientes-Dic30 ✅ — VERSION 2026.12.03 (2026-12-30)
 
