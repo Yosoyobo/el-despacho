@@ -70,12 +70,14 @@
   document.addEventListener('focusout', function (e) { if (mant && e.target === mant.boton) soltar(); });
   document.addEventListener('contextmenu', function (e) { if (botonMantener(e)) e.preventDefault(); });
   document.addEventListener('keydown', function (e) {
+    // teclado: fuera de campos de texto (sólo corre sobre el botón)
     var b = botonMantener(e);
     if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
     if (!e.repeat && !b.disabled) presionar(b);
   });
   document.addEventListener('keyup', function (e) {
+    // teclado: fuera de campos de texto (sólo corre sobre el botón)
     if (botonMantener(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); soltar(); }
   });
   // Un lector de pantalla o el control por voz mandan sólo el clic: se pregunta.
