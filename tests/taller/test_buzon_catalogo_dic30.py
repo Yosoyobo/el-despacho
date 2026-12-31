@@ -137,6 +137,33 @@ def test_145_sin_editar_productos_no_hay_edicion_rapida(client, usuario_factory)
     assert f"/catalogo/{srv.pk}/celda" not in html and 'href="?editar=1"' not in html
 
 
+def test_costo_y_precio_piden_editar_precios(client, usuario_factory):
+    from cuentas.models import PermisoUsuario
+
+    u = usuario_factory(rol="super_admin")
+    client.force_login(u)
+    srv = _servicio("Termo Bambú")
+    costo, precio = srv.costo, srv.precio_base
+    aviso = "Te falta el permiso Editar precios"
+    assert aviso not in client.get("/catalogo/?editar=1").content.decode()
+
+    PermisoUsuario.objects.update_or_create(
+        usuario=u, modulo="catalogo", permiso="editar_precios", defaults={"activo": False})
+    client.force_login(u)
+    assert client.get("/catalogo/?editar=1").content.decode().count(aviso) == 2
+    for campo in ("costo", "precio_base"):
+        assert client.post(f"/catalogo/{srv.pk}/celda", {"campo": campo, "valor": "999"}).status_code == 403
+    assert client.post(f"/catalogo/{srv.pk}/celda", {"campo": "nombre", "valor": "Termo"}).status_code == 204
+    # La ficha completa no manda el precio (sale bloqueado): igual se guarda, y uno
+    # colado en el POST no entra.
+    datos = {"categoria": srv.categoria_id, "costo": costo}
+    for nombre, extra in (("Termo dos", {}), ("Termo tres", {"precio_base": "999"})):
+        r = client.post(f"/catalogo/{srv.pk}/editar", {**datos, "nombre": nombre, **extra})
+        assert r.status_code == 302
+        srv.refresh_from_db()
+        assert (srv.nombre, srv.costo, srv.precio_base) == (nombre, costo, precio)
+
+
 def test_145_la_miga_termina_en_el_producto_y_sobrevive_a_la_pregunta(client, admin):
     prov = _prov("Maracas Don José")
     srv = _servicio("Termo Bambú", prov)

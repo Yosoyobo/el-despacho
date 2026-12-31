@@ -318,7 +318,9 @@ def servicio_celda(request, pk: int):
     srv = get_object_or_404(Servicio, pk=pk)
     campo = (request.POST.get("campo") or "").strip()
     valor = request.POST.get("valor", "")
-    if campo in {"costo", "precio_base"} and not puede(request.user, "catalogo", "ver_precios"):
+    if campo in {"costo", "precio_base"} and not (
+        puede(request.user, "catalogo", "ver_precios") and puede(request.user, "catalogo", "editar_precios")
+    ):
         return HttpResponseForbidden("Sin permiso para editar precios.")
     if campo == "nombre":
         v = (valor or "").strip()
@@ -563,14 +565,13 @@ def editar(request, pk: int):
     choque = None
     if request.method == "POST":
         form = ServicioForm(request.POST, instance=srv)
+        # Sin editar_precios vale el precio guardado, venga lo que venga en el POST.
+        form.fields["precio_base"].disabled = not puede_editar_precios
         # El Testigo: antes de validar (§14 Bug D).
         ed_srv = _edicion_servicio(srv, form, request)
         choque = ed_srv.revisar(request)
         if choque is None and form.is_valid():
             obj = form.save(commit=False)
-            # Si no tiene editar_precios, restauramos el precio original.
-            if not puede_editar_precios:
-                obj.precio_base = srv.precio_base
             # LC 2026-07-25: impresión + procesos adicionales (plantilla). Solo
             # se reescriben si el form los mandó — un POST sin el campo (otro
             # flujo) NO debe borrar lo capturado.

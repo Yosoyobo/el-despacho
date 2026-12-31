@@ -36,6 +36,8 @@ congela la pantalla.
 **Productos, proveedores y clientes**
 - La **foto** del producto se pone desde que lo das de alta.
 - En la ficha del proveedor, **«✎ Edición rápida»** cambia sus productos sin salir.
+- En la edición rápida, cambiar **costo o precio** ahora pide el permiso **Editar
+  precios**. Si te sale bloqueado, pídeselo a quien administra El Directorio.
 - Busca a un proveedor por **lo que surte**: escribe «playera» y salen los que la venden.
 - En la ficha del cliente se editan ahí mismo las **notas, el estado y los contactos**.
 - Las **categorías de proveedor** también están en La Gerencia → Catálogos.
@@ -7135,7 +7137,8 @@ Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+
 
 **Edición rápida desde el proveedor.** En la ficha, junto a sus productos, «✎ Edición
 rápida» abre la misma tabla del catálogo sólo con lo que surte. Pide poder editar
-proveedores y productos. Es de pantalla: no se usa con El Chalán.
+proveedores y productos. El costo y el precio sólo se pueden cambiar ahí con el permiso
+**Editar precios**; sin él se ven, pero bloqueados. Es de pantalla: no se usa con El Chalán.
 
 **Buscar por lo que surte.** Los selectores de proveedor (proyecto, egreso, orden de
 compra) y la @ de los gastos encuentran por nombre **o por un producto que vende**. Un

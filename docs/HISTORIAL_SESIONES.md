@@ -11605,7 +11605,11 @@ un proveedor (hoy sólo lo crea); Django 6.1 no es LTS.
 **Parcial:** #147 sólo cubre la ficha del cliente; autoguardar ingresos, egresos, facturas y
 compras es decisión de Oscar. #151 no cubre los `<select>` armados a mano (visita del
 Checador, CFDI recibidos, «Registrar pago», alta rápida e impresión).
-**Hueco previo, sin tocar:** la edición rápida de productos (`servicio_celda`) cambia
-costo y precio con `catalogo.editar` + `ver_precios`, sin pedir `editar_precios`.
+**Permiso `editar_precios` (Oscar):** la edición rápida ya lo exige para costo y precio
+(antes bastaba `editar` + `ver_precios`). En la ficha el campo va `disabled` en el
+form: antes llegaba vacío, era obligatorio y sin ese permiso no se podía guardar nada; y un
+precio colado en el POST sí entraba (la «restauración» leía el objeto ya pisado, §14 Bug D). **Sin tocar:** El
+Chalán (`actualizar_servicio`) cambia costo y precio con `catalogo.editar`, y la ficha deja
+cambiar el costo sin `editar_precios`.
 **Sin probar:** PDF real de Google/Gotenberg dentro de la página, Safari, teléfono real, y
 que el modelo llene bien `regimen_fiscal` (sólo se probó el ejecutor).
