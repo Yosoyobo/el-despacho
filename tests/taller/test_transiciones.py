@@ -60,8 +60,12 @@ def test_un_clic_sin_puntero_pregunta(navegador, tarea, acepta):  # noqa: F811
     pag.goto(url + reverse("pizarron-detalle-tarea", args=[tarea.pk]))
     preguntas = []
     pag.on("dialog", lambda d: (preguntas.append(d.message), d.accept() if acepta else d.dismiss()))
-    pag.locator("[data-mantener]").evaluate("b => b.click()")
-    pag.wait_for_timeout(1000)
+    if acepta:
+        with pag.expect_navigation():
+            pag.locator("[data-mantener]").evaluate("b => b.click()")
+    else:
+        pag.locator("[data-mantener]").evaluate("b => b.click()")
+        pag.wait_for_timeout(1000)
     assert len(preguntas) == 1 and "PERMANENTEMENTE" in preguntas[0]
     assert Tarea.objects.filter(pk=tarea.pk).exists() is not acepta
 
