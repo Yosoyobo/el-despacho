@@ -5,6 +5,28 @@
 
 ---
 
+## Novedades — La lupa, el botón que se mantiene y lo demás, ya en todas las pantallas (30 de diciembre de 2026)
+
+La entrega anterior sólo cubría unas cuantas pantallas. Ahora vale en **El Taller, La
+Gerencia y el portal de clientes**.
+
+- **Todos los buscadores de las listas son una lupa.** Proyectos, Clientes, Productos,
+  Proveedores, Órdenes de compra, Ingresos, Egresos, Contaduría, Equipo, Buzón, Papeleo
+  y los KPIs de La Gerencia. Pícala y se abre; si la dejas vacía se guarda. En el celular
+  sigue abierta.
+- **Borrar, quitar o cancelar: mantén picado el botón** cerca de un segundo. También al
+  eliminar un **proyecto**, un producto, un proveedor, una cotización o un evento; al
+  quitar un archivo, un proveedor asignado o un acceso al portal; al cancelar un mandado
+  o una orden de compra, y en los catálogos de La Gerencia.
+- **Al subir cualquier archivo, el botón es la barra de avance.** Si se cae el internet a
+  media subida te avisa y puedes volver a intentar; ya no se manda dos veces.
+- **Los filtros se deslizan** de una opción a otra en Tareas, Clientes, Cotizaciones,
+  Facturas, Tesorería, Buzón, Proveedores y más.
+- **Lo que se prende y se apaga es un interruptor**, sobre todo en Los Ajustes. Donde
+  eliges varias cosas de una lista siguen las casillas.
+- **Las ventanas nacen de donde picaste**, y todo lo que arrastras (tareas de la lista,
+  productos, calendario, paradas, menú) se inclina contigo.
+
 ## Novedades — Cambiar costos y precios pide su permiso en todos lados (30 de diciembre de 2026)
 
 **El costo y el precio de un producto** sólo los cambia quien tiene el permiso **Editar
@@ -5750,6 +5772,13 @@ No se alquila. Está hecho a la medida de cómo trabajan ustedes.
 
 ---
 
+## Cómo se mueve el sistema
+
+- **Buscar:** la **lupa** de cada lista se abre al picarla; vacía, se guarda sola.
+- **Borrar, quitar o cancelar:** los botones que dicen **«Mantén para…»** se dejan picados cerca de un segundo, hasta que se llenan. Si los sueltas antes, no pasa nada.
+- **Subir archivos:** el botón se vuelve la barra de avance. Si falla la conexión te lo dice ahí mismo y vuelves a intentar.
+- **Con El Chalán:** esto es sólo de pantalla; no tiene comando.
+
 ## Roadmap del proyecto
 
 > **Última actualización: 11 de junio de 2026.** Esta sección se revisa y
@@ -6870,7 +6899,7 @@ En la ficha del cliente, el recuadro **«Portal de clientes»**:
   Queda anotado quién lo copió.
 - **Cambiar enlace**: úsalo si el enlace llegó a alguien que no debía. El anterior
   deja de abrir y le llega uno nuevo por correo.
-- **Revocar acceso**: le quita la entrada y le cierra la sesión en ese momento.
+- **Mantén para revocar**: le quita la entrada y le cierra la sesión en ese momento.
 - Ves quién tiene acceso y cuándo entró por última vez.
 
 **Qué ve el cliente:** sus proyectos vivos con su estado y fecha de entrega, sus
@@ -7244,7 +7273,7 @@ documento se busca en su texto a quién menciona. **Sólo liga cuando no hay
 duda**: si menciona a dos clientes, lo deja sin dueño para que una persona
 decida.
 
-Quitar la liga (la ✕) **no borra el documento** del archivo: sólo deja de
+Quitar la liga (mantén picado el botón) **no borra el documento** del archivo: sólo deja de
 aparecer en esa ficha.
 
 ### Preguntárselo a El Chalán

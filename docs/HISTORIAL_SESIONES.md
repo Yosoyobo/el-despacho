@@ -11626,3 +11626,36 @@ nuevos: super_admin y dueño ya lo traen.
 **Sin tocar:** dar de alta pide `catalogo.crear`. En la página de alta, quien crea sin
 `editar_precios` ve el precio bloqueado y no puede guardar (el campo es obligatorio); el alta
 rápida y El Chalán sí lo dejan. Los costos de impresión y procesos de la ficha piden `editar`.
+
+### S-Transiciones-Todas — VERSION 2026.12.05 (30 de diciembre de 2026)
+
+Oscar, al usar la 2026.12.02: «veo como 2 cosas… intenté eliminar un proyecto y no pasó la
+animación», «estas cosas entran a TODA LA PLATAFORMA», «¿cuál lupa?» (en Proyectos). La
+entrega anterior era una muestra; ésta es la regla. Sin migraciones.
+
+**Lo que vale solo, sin marcar nada** (`transiciones.js/css`, ahora **TRES copias**: Taller,
+Gerencia y Recepción):
+- **Subida con barra** en todo formulario clásico o de HTMX con archivos. Se mudó de `ui.js`
+  a `transiciones.js`; `ui.js` sólo pinta la barra de arriba con los eventos `subida:*`. Corre
+  en `window` al final: si la validación canceló el envío, no manda nada. Respeta
+  `formaction`, `formtarget` y el botón con nombre. **Ya no reenvía solo al fallar la red**:
+  si lo que se perdió fue la respuesta, quedaba doble.
+- **Imán** en todo `.btn-primario` fuera de tablas; **ventanas** de `#modal-slot` que nacen
+  del clic (corregir un error no las reabre); **menús** `[data-dropdown-menu]`.
+- **Copia inclinada** en toda `data-arr-zona` (se quitó `data-arr-inclina`). Un `<tr>` vuela
+  dentro de su propia tabla; el ángulo baja con el ancho.
+
+**Con una clase o atributo:** `busca-abre` en la caja del buscador (13 pantallas) ·
+`class="interruptor"` en una casilla de prender/apagar (46) · `data-desliza` +
+`desliza-pastilla`/`desliza-linea` con `aria-current` en la activa · `data-mantener` en
+botones `type="button"` (30); con `hx-post` suelto lleva `hx-trigger="mantenido"` ·
+`data-llega` en paneles que cargan solos (El Site).
+
+**Candados** (`tests/taller/test_transiciones_copias.py`): las tres copias iguales; nada
+destructivo con `confirm`; todo `type="search"` dentro de `busca-abre`.
+
+**Fuera a propósito:** las pastillas de estado con color propio y los filtros combinables
+(varias activas a la vez) no se deslizan; las listas de elegir varios siguen con casillas;
+aplicar, cerrar, archivar y deshacer un cambio conservan su pregunta. La pared de El Vigía
+no carga transiciones (no se pica).
+**Sin probar:** Safari, arrastre con el dedo en un teléfono real y subida lenta de verdad.

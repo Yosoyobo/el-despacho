@@ -382,7 +382,7 @@ ElDespacho/
 > decisiones durables, la deuda diseñada y los gotchas de cada sprint.
 > El cierre detallado por sesión sigue en `BITACORA.md`.
 
-**Estado al 2026-12-30:** producción en `VERSION 2026.12.04` (+ n8n 2.40.7 con MCP
+**Estado al 2026-12-30:** producción en `VERSION 2026.12.05` (+ n8n 2.40.7 con MCP
 nativo en el NUC, PR #111). Sprint de pendientes cerrado (3 deploys): pestañas,
 edición pisada y app Android (TWA) incluidas. Stack: apps + Postgres + Redis + El Mostrador +
 Gotenberg/OSRM/n8n/Paperless en el **NUC** (`/mnt/el-despacho`); **La Sede** es
@@ -394,6 +394,7 @@ renglones, el más viejo sale al entrar uno nuevo):
 
 | VERSION | Sprint | Qué |
 |---|---|---|
+| 2026.12.05 | S-Transiciones-Todas | Las transiciones valen en las tres apps por defecto (`transiciones.js/css`, TRES copias): lupa, mantener, barra al subir, pastillas, interruptores, ventanas que nacen del clic; la subida ya no se reenvía sola; sin migraciones |
 | 2026.12.04 | S-Editar-Precios | `catalogo.editar_precios` manda en ficha, calculadora, edición rápida y El Chalán; sin migraciones |
 | 2026.12.03 | S-Pendientes-Dic30 | 15 tickets del Buzón (tareas en el renglón, calendario directo, duplicar por versión, PDF en la página, foto en el alta, proveedor por lo que surte…); dictado de ingresos con desglose; 13 migraciones al día + candado; estáticos con huella; ApexCharts 3.54.1 |
 | 2026.12.02 | S-Transiciones | Nueve transiciones (`transiciones.js/css`, dual-copy): mantener para eliminar, botón-barra al subir, pestañas que deslizan, silueta al cargar, tarjetas inclinadas, buscador-lupa, listas que abren hacia donde caben; sin migraciones |
@@ -403,7 +404,6 @@ renglones, el más viejo sale al entrar uno nuevo):
 | 2026.10.04 | S-Buzon-166 | El PDF de la cotización por correo se llama igual que la descarga (`nombre_archivo`); estados del Buzón al día |
 | 2026.10.03 | S-Checador-Directores | `checador.ver_equipo` = quien dirige (super_admin/dueño) y abre las horas de todo el equipo; el contador sólo exporta; «Entrada y salida» del día en «Actividad de <persona>» (ambas apps); acceso claro en el tablero |
 | 2026.10.02 | S-Checador-Actividad | Checador por actividad por persona (El Directorio): jornada de la primera a la última actividad en El Taller (corta 23:59, cierre 00:05), ubicación silenciosa, lo manual gana, pausas opcionales |
-| 2026.10.01 | S-Buzon-Oct1 | Cruce del Buzón (30 tickets ya resueltos a «OK»); mandado sobrante de tarea que dejó de ser entrega (#155/#165); contadores de Clientes; fechas por escrito |
 
 **Trampas transversales que ya mordieron** (una línea c/u; el porqué en el historial):
 
