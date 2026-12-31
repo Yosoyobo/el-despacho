@@ -4,6 +4,7 @@ from django import forms
 
 from cuentas.models.usuario import Usuario
 from lib.permisos_defaults import ROLES_SISTEMA as ROLES
+from lib.urls_canonicas import normalizar_url_heredada
 
 AUDIENCIA_OPCIONES = [
     ("todos", "Todos los usuarios activos"),
@@ -19,6 +20,10 @@ class EnvioInterfonoForm(forms.Form):
     titulo = forms.CharField(max_length=80)
     cuerpo = forms.CharField(max_length=300, widget=forms.Textarea(attrs={"data-referencias": "1", "rows": 3}))
     url_destino = forms.URLField(required=False)
+
+    def clean_url_destino(self):
+        # Un enlace pegado con el dominio retirado se guarda ya con el vigente.
+        return normalizar_url_heredada(self.cleaned_data.get("url_destino") or "")
 
     def audiencia_resuelta(self) -> tuple[str, str]:
         """Devuelve (audiencia, label) listos para enviar_a_audiencia/InterfonoEnvio."""

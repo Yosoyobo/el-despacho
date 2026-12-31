@@ -2,7 +2,10 @@
 {% block title %}Categorías de proveedor — Productos{% endblock %}
 {% block contenido %}
 {% load forms_helpers %}
-{% breadcrumb_items "Productos" "/catalogo/" "Proveedores" "/catalogo/proveedores/" "Categorías" as breadcrumb_items %}
+{% comment %}La comparten El Taller y La Gerencia (Buzón #152). La lista de
+proveedores sólo existe en El Taller: en La Gerencia esos tramos salen sin enlace.{% endcomment %}
+{% url 'catalogo-lista' as url_productos %}{% url 'catalogo-proveedores' as url_proveedores %}
+{% breadcrumb_items "Productos" url_productos "Proveedores" url_proveedores "Categorías" as breadcrumb_items %}
 <div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
 <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>

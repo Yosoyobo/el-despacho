@@ -18,6 +18,7 @@ Se salta sin Chromium (el CI). Instalar: `.venv/bin/python -m playwright install
 from __future__ import annotations
 
 import os
+import threading
 from decimal import Decimal
 from pathlib import Path
 
@@ -34,7 +35,17 @@ NOMBRES = ["Almohada", "Bolsa", "Camiseta", "Delantal", "Etiqueta", "Gorra", "Hi
 @pytest.fixture
 def navegador(live_server, usuario_factory, settings, monkeypatch):
     from django.contrib.staticfiles import finders
+    from django.core.handlers.wsgi import WSGIHandler
     from django.test import Client
+
+    # Una petición a la vez: todas comparten la conexión SQLite en memoria, y dos
+    # simultáneas pueden trabarse para siempre (GIL contra el candado de SQLite).
+    original, turno = WSGIHandler.get_response, threading.RLock()
+
+    def de_una_en_una(self, request):
+        with turno:
+            return original(self, request)
+    monkeypatch.setattr(WSGIHandler, "get_response", de_una_en_una)
 
     monkeypatch.setenv("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
     settings.STATICFILES_DIRS = [str(RAIZ / "el-taller/static")]

@@ -25,8 +25,8 @@
 (function () {
   "use strict";
 
-  var LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-  var LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  var LEAFLET_CSS = "/static/vendor/leaflet/leaflet.css";
+  var LEAFLET_JS = "/static/vendor/leaflet/leaflet.js";
   var leafletPedido = false;
 
   var UL_CLASS = "absolute left-0 right-0 z-[1000] mt-1 hidden max-h-56 overflow-y-auto " +

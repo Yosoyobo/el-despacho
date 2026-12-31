@@ -111,10 +111,7 @@ todas las cuentas (`gastos.registrar_pago_grupo`): el JS sólo las muestra.{% en
             </div>
             {% endif %}
 
-            <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Fecha del pago</label>
-                <input type="date" name="fecha" value="{{ hoy }}" required>
-            </div>
+            {% include "tesoreria/_fecha_minical.html" with valor=hoy nombre="fecha" label="Fecha del pago" %}
 
             {# Método de pago — pastillas (LC #16). Default «Tarjeta empresa». #}
             <div>
@@ -144,28 +141,44 @@ todas las cuentas (`gastos.registrar_pago_grupo`): el JS sólo las muestra.{% en
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Categoría / centro de costo</label>
-                    <select name="centro_de_costo">
-                        {% for c in centros %}<option value="{{ c.pk }}" {% if centro_default and c.pk == centro_default.pk %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">¿Quién solicitó?</label>
-                    <select name="solicitado_por">
-                        <option value="">— N/A —</option>
-                        {% for u in usuarios %}<option value="{{ u.pk }}" {% if solicitado_por_default and u.pk == solicitado_por_default %}selected{% endif %}>{{ u.nombre_completo|default:u.email }}</option>{% endfor %}
-                    </select>
+            {# Categoría — pastillas, la más usada primero (#63/#163). #}
+            <div>
+                <span class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Categoría / centro de costo</span>
+                <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Categoría / centro de costo">
+                    {% for c in centros %}
+                    <label class="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition
+                                  has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700
+                                  dark:border-gray-700 dark:text-gray-300 dark:has-[:checked]:bg-brand-500/10 dark:has-[:checked]:text-brand-300">
+                        <input type="radio" name="centro_de_costo" value="{{ c.pk }}" {% if c.pk == centro_default.pk %}checked{% endif %} class="sr-only">{{ c.nombre }}
+                    </label>
+                    {% endfor %}
                 </div>
             </div>
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">¿Quién pagó? <span class="text-xs font-normal text-gray-400">(para reembolsos)</span></label>
-                <select name="pagado_por">
-                    <option value="">— Nadie / N/A —</option>
-                    {% for u in usuarios %}<option value="{{ u.pk }}">{{ u.nombre_completo|default:u.email }}</option>{% endfor %}
+                <label for="rg-solicitado" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">¿Quién solicitó?</label>
+                <select name="solicitado_por" id="rg-solicitado">
+                    <option value="">— N/A —</option>
+                    {% for u in usuarios %}<option value="{{ u.pk }}" {% if solicitado_por_default and u.pk == solicitado_por_default %}selected{% endif %}>{{ u.nombre_completo|default:u.email }}</option>{% endfor %}
                 </select>
+            </div>
+
+            <div>
+                <span class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">¿Quién pagó? <span class="text-xs font-normal text-gray-400">(para reembolsos)</span></span>
+                <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Quién pagó">
+                    <label class="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition
+                                  has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700
+                                  dark:border-gray-700 dark:text-gray-300 dark:has-[:checked]:bg-brand-500/10 dark:has-[:checked]:text-brand-300">
+                        <input type="radio" name="pagado_por" value="" checked class="sr-only">Nadie / N/A
+                    </label>
+                    {% for u in usuarios %}
+                    <label class="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition
+                                  has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700
+                                  dark:border-gray-700 dark:text-gray-300 dark:has-[:checked]:bg-brand-500/10 dark:has-[:checked]:text-brand-300">
+                        <input type="radio" name="pagado_por" value="{{ u.pk }}" class="sr-only">{{ u.nombre_completo|default:u.email }}
+                    </label>
+                    {% endfor %}
+                </div>
             </div>
 
             <div class="flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-gray-800">

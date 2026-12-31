@@ -5,6 +5,47 @@
 
 ---
 
+## Novedades — Los pendientes del Buzón: tareas en su renglón, calendario directo, PDF sin salir y más (30 de diciembre de 2026)
+
+**Tareas**
+- En el proyecto, cambia el título, el responsable y la fecha de una tarea **en su
+  mismo renglón**; se guarda sola.
+- En la lista de Tareas, **«Por proyecto»** las junta bajo el nombre de su proyecto.
+- Cada tarjeta del tablero trae **📦** para archivarla sin abrirla. En el proyecto,
+  **«📦 Archivadas»** muestra las guardadas.
+
+**Calendario.** Pica una tarea, entrega o evento y se abre **su ventana** directo. Para
+ver el día completo, pica el resto del cuadro.
+
+**Proyectos.** Al duplicar uno eliges si copias los productos actuales o los de una
+**versión de cotización** (v1, v2…).
+
+**Cotizaciones.** **«Ver PDF»** lo muestra en la misma página, y «Descargar PDF» ya no
+congela la pantalla.
+
+**Dinero**
+- Al elegir una cotización en una factura, o una factura en un ingreso, **el monto se
+  llena solo**. Lo que escribiste a mano se respeta.
+- **Registrar pago**: la categoría y quién pagó se eligen con un toque, y la fecha en un
+  mini calendario. Las categorías que más usas salen primero.
+- En las listas, cada forma de pago y cada cliente tienen su color.
+- **Ojo si le dictas ingresos a El Chalán:** ahora separa el IVA según el esquema del
+  proyecto. Si no le dices proyecto ni esquema, lo guarda como **IVA 16 % incluido**
+  (antes quedaba sin IVA). Di «sin IVA» o «con retenciones» cuando aplique.
+
+**Productos, proveedores y clientes**
+- La **foto** del producto se pone desde que lo das de alta.
+- En la ficha del proveedor, **«✎ Edición rápida»** cambia sus productos sin salir.
+- En la edición rápida, cambiar **costo o precio** ahora pide el permiso **Editar
+  precios**. Si te sale bloqueado, pídeselo a quien administra El Directorio.
+- Busca a un proveedor por **lo que surte**: escribe «playera» y salen los que la venden.
+- En la ficha del cliente se editan ahí mismo las **notas, el estado y los contactos**.
+- Las **categorías de proveedor** también están en La Gerencia → Catálogos.
+
+**En todo el sistema.** Más pantallas tienen **«← Volver»**, y si vienes de una lista
+regresas con tus filtros puestos. Después de una actualización ya no hace falta recargar
+varias veces para ver los cambios.
+
 ## Novedades — Borrar manteniendo picado, buscador que se abre y tableros más vivos (30 de diciembre de 2026)
 
 **Para borrar, mantén picado el botón.** En tareas, clientes archivados, categorías
@@ -6188,6 +6229,7 @@ Tus clientes B2B (restaurantes, heladerías, cafeterías, etc.).
 - **Nuevo cliente:** nombre, contacto, email y teléfono.
 - **Nombre vs. Razón social:** el **"Nombre"** es con el que operas día a día; las **razones sociales** son los nombres legales para el CFDI.
 - **Datos de facturación (varias razones sociales):** al editar el cliente hay una sección donde agregas **todas las razones sociales con las que factura**, cada una con **su RFC en la misma línea**, y su **régimen fiscal** y **código postal fiscal** (los pide la factura electrónica; El Chalán puede llenarlos desde la constancia fiscal que sube el cliente, ver «Documentos del cliente»). Marca una como **Principal**: es la que se usa por default y la que aparece en su ficha. Una misma razón social puede aplicar para **dos clientes distintos** (el caso de Grupo Lazanto con Cueva y Kari Kari) — el sistema ya no lo bloquea.
+- **Editar en la ficha:** con permiso de editar clientes, en su página cambias el **estado**, las **notas internas** y el nombre, puesto, correo y teléfono de cada **contacto**; se guarda al salir del campo. Con El Chalán: «actualiza el teléfono del cliente X».
 - **Detalle:** ves todos sus proyectos (con el **nombre en azul** para abrir y el **código** en gris) y el recuadro **"Identificación"** con **todas** sus razones sociales y RFC, más su **Referencia** (`$slug`: el nombre con el que se le menciona a El Chalán y con `$` en los textos). Desde aquí editas datos o lo archivas (no se borra, solo desaparece de las listas activas).
 - **Ubicación y dirección fiscal:** el detalle muestra la **última ubicación** del cliente (tomada de las visitas del Checador, con botón 📍 al mapa) y su **dirección**. Al editar hay una casilla **"la dirección fiscal es la misma"**; si la destildas, capturas la **dirección fiscal** por separado.
 - **Arrancarle un proyecto:** en el detalle, el recuadro **Proyectos** trae el botón **"+ Nuevo proyecto"**, que abre el alta con **este cliente ya puesto**. Si todavía no tiene ninguno, el botón aparece en grande debajo del aviso «Sin proyectos todavía».
@@ -6223,6 +6265,11 @@ El corazón del negocio. Cada proyecto tiene código `LC-NNNN`, cliente, product
 cada tarjeta del **Kanban** hay un **⧉** que abre la misma ventana de siempre
 para ponerle nombre a la copia. (Sigue estando, además, al pie de la ficha del
 proyecto.) Sólo se ve si puedes crear proyectos.
+
+En esa ventana eliges **qué productos copiar**: los actuales o los de una versión de
+cotización (v1, v2…). Las versiones salen si puedes editar el proyecto. Si un producto
+de esa versión ya no existe en el catálogo, no se copia y el sistema te dice cuántos
+faltaron. Con El Chalán también puedes duplicar, pero siempre copia los actuales.
 
 Las tarjetas KPI del header (Prospectos / Activos / Pausa / Entregados) son clickeables como filtros.
 
@@ -6565,6 +6612,16 @@ Cada tarea pertenece a un proyecto. Tiene título, descripción, estado, priorid
 - La persona asignada recibe push automático.
 - Diseñadores solo ven tareas de proyectos donde están asignados.
 - Las completas marcando "Completar".
+- **Editar en el renglón.** En la tabla de Tareas del proyecto cambias el título, el
+  responsable, la fecha y el estado sin abrir la tarea; cada cambio se guarda solo. En
+  el celular se editan el título y el estado. La flecha → abre la tarea completa, y
+  «Editar tarea» sigue siendo el lugar para la descripción, el tipo, el lugar y los
+  otros responsables. Con El Chalán: «cambia la fecha de la tarea X al viernes».
+- **Por proyecto.** En la lista de Tareas, la pastilla «Por proyecto» las agrupa bajo
+  cada proyecto y respeta tus filtros. Es una vista: no se usa con El Chalán.
+- **Archivar.** 📦 en la tarjeta del tablero la archiva; 📤, en «Ver archivadas», la
+  regresa. En el proyecto, «📦 Archivadas (N)» las enlista: abre una para
+  desarchivarla. Con El Chalán: «archiva la tarea X».
 
 ---
 
@@ -6714,6 +6771,10 @@ Dos meses lado a lado (actual y siguiente). Cada día muestra hasta 3 chips con 
 
 - 🔵 entregas de proyectos
 - 🟡 tareas (color por prioridad)
+
+**Picar un evento abre su ventana corta** para editarlo ahí mismo. Picar el resto del
+cuadro abre el día completo, donde también puedes agregar algo. Si no puedes editar
+proyectos, picar una entrega abre el día. Es de pantalla: no se usa con El Chalán.
 
 A la derecha hay un panel sticky con los próximos 90 días en lista y un botón "+ Nuevo evento" para agendar una tarea o un proyecto.
 
@@ -6944,6 +7005,8 @@ junto a «Producto» te abre esta ficha en otra pestaña.
 Lo que vendes/produces. Cada producto tiene:
 
 - Nombre y descripción (todo se maneja en **piezas**).
+- **Foto**: la pegas (Ctrl/Cmd + V) o la eliges desde el alta, y se guarda junto con el
+  producto. Si la foto falla, el producto sí se guarda y te avisa. Es de pantalla.
 - **Categoría** (Diseño, Impresión, Producción, Maquila, Bordado, Otros, etc.)
 - **Costo** (lo que te cuesta) + **Precio de venta**. Debajo del precio hay
   cuatro botones —**+30% +50% +70% +100%**— que lo calculan a partir del costo:
@@ -7072,6 +7135,15 @@ Si prefieres preguntarle a El Chalán: «háblame de Simil Cuero Plymouth» o «
 
 Desde el form de un producto puedes crear un proveedor nuevo sin salir: panel "+ Nuevo proveedor", lo creas y queda marcado como pastilla. También hay un botón **"+ Nuevo proveedor"** en la página de Proveedores y otro en el Dashboard. Con El Chalán: «da de alta al proveedor Telas del Norte».
 
+**Edición rápida desde el proveedor.** En la ficha, junto a sus productos, «✎ Edición
+rápida» abre la misma tabla del catálogo sólo con lo que surte. Pide poder editar
+proveedores y productos. El costo y el precio sólo se pueden cambiar ahí con el permiso
+**Editar precios**; sin él se ven, pero bloqueados. Es de pantalla: no se usa con El Chalán.
+
+**Buscar por lo que surte.** Los selectores de proveedor (proyecto, egreso, orden de
+compra) y la @ de los gastos encuentran por nombre **o por un producto que vende**. Un
+producto recién ligado puede tardar un minuto en contar para la búsqueda de los selectores.
+
 **Quién puede qué.** Dar de alta un proveedor pide el permiso **Crear** del Catálogo (El Directorio → la persona → Permisos). Cambiar la ficha de uno que ya existe y administrar las categorías pide **Gestionar categorías**. Si no ves el botón, es que te falta el permiso: pídeselo a quien administra El Directorio.
 
 **Cambiar el proveedor principal (★) de un producto.** Al guardar, si hay
@@ -7082,7 +7154,10 @@ confirma. Si no hay ninguno, no sale nada.
 
 ### Categorías
 
-Listas de referencia que sólo super admin gestiona (Gerencia → Catálogos).
+Listas de referencia que sólo super admin gestiona (Gerencia → Catálogos). Las
+**categorías de proveedor** están en los dos lados —Productos → Proveedores en El
+Taller y Catálogos en La Gerencia— y son las mismas; las ve quien tiene el permiso
+**Gestionar categorías**. No se usan con El Chalán.
 
 ---
 
@@ -7335,6 +7410,11 @@ Propuestas comerciales para tus clientes.
 - **Enviar por correo** manda el correo al cliente con el PDF adjunto y la deja como
   enviada. Si la mandaste por WhatsApp o en mano, usa **«Ya la mandé por fuera»** en
   el proyecto: la marca como enviada sin mandar correo.
+
+- **PDF sin salir de la página:** «📄 Ver PDF» lo arma y lo muestra ahí mismo;
+  «⬇ Descargar PDF» lo baja sin congelar la pantalla. Si falla, sale «Reintentar». En
+  algunos teléfonos no se puede mostrar dentro de la página: ahí usa la descarga. Es de
+  pantalla: no se usa con El Chalán.
 
 ### La lista de Cotizaciones
 
@@ -7612,7 +7692,7 @@ cantidad). El formulario se llena de arriba hacia abajo y se ayuda solo:
 2. **Proyecto:** al elegirlo, el selector de **Cotización origen** solo te muestra las cotizaciones de ese proyecto, con el formato `Proyecto - versión - subtotal`.
 3. **Cotización origen (opcional):** al elegirla, **ya no se agregan solas** las líneas. Aparece un botón **«Sustituir líneas»**: pícalo cuando quieras traer el desglose de la cotización a la factura (así no se van acumulando por accidente).
 4. **Concepto (obligatorio):** describe la factura (se pre-llena con el proyecto/cotización; lo puedes editar).
-5. **Monto:** el importe global **sin impuestos** (base). El IVA y las retenciones se calculan encima según el régimen. Con esto la factura queda con **una sola línea** = tu concepto + monto.
+5. **Monto:** el importe global **sin impuestos** (base). Al elegir la cotización se llena solo con su subtotal y su descuento; lo que escribas a mano no se pisa. El régimen fiscal no se copia: revísalo. El IVA y las retenciones se calculan encima según el régimen. Con esto la factura queda con **una sola línea** = tu concepto + monto.
 6. **Parcialidad a facturar:** botones **100%** (default), **50%** (anticipo) y **Otro…** (escribe el porcentaje que quieras). Escala el monto sin tocar el concepto.
 7. **Estado:** botones (Borrador / Emitida). El cobro y la cancelación se hacen desde el detalle de la factura.
 8. **Vencimiento:** botones rápidos **Fin de mes · 30 días · 45 días · 60 días** además de la fecha manual.
@@ -7712,7 +7792,9 @@ subtotal solo; apágalo si el movimiento no llevó IVA. Todo es en **pesos (MXN)
   - **Cómo se cuenta el dinero:** elige **IVA 16 % incluido**, **RESICO con retenciones** o **Sin IVA**. El número que escribes es **lo que realmente te depositaron**; con RESICO el sistema calcula hacia atrás el subtotal, el IVA y las retenciones, y los ves **antes de guardar**. Si abres el ingreso desde un proyecto, ya sale el esquema que usa ese proyecto. (Con RESICO el subtotal puede variar **un centavo** para que el total cuadre exacto con lo cobrado.)
   - **Registrar lo que falta:** si el proyecto **ya tiene cobros**, aparece el botón **«Registrar lo que falta · $X»** con el saldo exacto y cuánto llevas cobrado. Sólo sale cuando hay cobros previos y saldo pendiente.
   - **Factura que cubre:** al crear el ingreso puedes ligarlo a una factura. El sistema **sugiere hasta dos** según el monto (la que coincide con el saldo, luego la del total…) y hay un selector con las cobrables del proyecto. La factura baja su saldo y se marca como cobrada (parcial o total). No puede exceder el saldo y sólo aparece si tienes permiso de **cobrar facturas**; se liga **al crear** el ingreso.
-  - **Con El Chalán:** el esquema fiscal y el ligar a factura son pantalla. «Registra un ingreso de $X del proyecto Y» sigue funcionando, pero crea el ingreso **sin desglose fiscal** (queda «sin IVA»).
+  - **El monto sigue a la factura:** al elegirla se llena solo; si ya lo escribiste a mano, se respeta.
+  - **Con El Chalán:** «Registra un ingreso de $11,600 del proyecto Y» separa el IVA según el esquema del proyecto; el total no cambia. Si dices «sin IVA» o «con retenciones», eso manda. Sin proyecto ni esquema queda como **IVA 16 % incluido**. Ligarlo a una factura sigue siendo de pantalla.
+- **Registrar pago** (desde el proyecto): la categoría y quién pagó son pastillas, con las más usadas primero, y la fecha se elige en un mini calendario. El egreso guarda el costo **sin IVA**; el interruptor de IVA te muestra el total, no cambia lo que se guarda.
 - **Egresos:** qué gastaste, centro de costo, **proveedor (obligatorio — todo egreso va ligado a un proveedor)**, quién pagó, fecha. Código `EGR-YYYY-NNNN`. El botón **🤖 Sugerir categoría** propone el centro de costo a partir de la descripción. Un egreso **solo se registra cuando el pago se realiza**: los estados posibles son **Pagado (saldado)** o **Por reembolsar**; ya no se registran egresos "por pagar" a mano.
 - **Por cobrar (CxC):** vista unificada de facturas pendientes + anticipos por generar + proyectos legacy con saldo, ordenado por vencimiento. Se muestra el **nombre del proyecto** (con su código en chico) y es un enlace al proyecto.
 - **Por pagar (CxP):** egresos pendientes de pagar + reembolsos pendientes por empleado. Cada egreso pendiente se lee por el **nombre de su proyecto**; el código del egreso queda en la línea de detalle.

@@ -11564,3 +11564,54 @@ descartó Oscar). **Sin probar:** Safari y arrastre táctil en un teléfono real
 Van solas en su archivo (así pytest las deja al final; mezcladas con pruebas normales
 tumbaron 35 ajenas) y con `serialized_rollback=True` si necesitan lo sembrado. En CI no
 hay Tailwind compilado: la prueba pone el tamaño o el `flex` que necesite.
+
+### S-Pendientes-Dic30 ✅ — VERSION 2026.12.03 (2026-12-30)
+
+«Y todos los pendientes que hay en la documentación» (Oscar). Cuatro frentes en worktrees
+propios (proyectos, catálogo, finanzas, técnica) + integración.
+
+**Buzón, por ticket:**
+- **#120** tareas editables en el renglón del proyecto (`_tarea_fila.html`, `POST
+  /tareas/<pk>/campo`, reutiliza `TareaRapidaForm`) y `/tareas/lista/?agrupar=proyecto`.
+  «Editar tarea» NO se retiró: es la única con descripción, tipo, lugar y otros responsables.
+- **#140** picar un evento abre su modal corto. **#154** archivar desde el tablero.
+- **#142** duplicar copia de verdad la versión elegida (`restaurar_en_edicion(proyecto=)`).
+- **#145/#146/#147** edición rápida en la ficha del proveedor, foto desde el alta,
+  notas/estado/contactos en la ficha del cliente (`cliente_celda`).
+- **#151/#152** proveedor por lo que surte (`SelectProveedorBuscable`, caché de 60 s);
+  categorías de proveedor en La Gerencia (`urls_categorias_proveedor.py` compartido) y la
+  lista de proveedores sin una consulta por tarjeta.
+- **#63/#138/#144/#150/#163** centros por uso (`CentroDeCosto.por_uso`), `color_metodo`,
+  monto que sigue a cotización/factura, PDF en la página, «Registrar pago» con pastillas.
+- **#121** «← Volver» en 10 pantallas. **#135** ya estaba (2026.10.03). **#141** descartado:
+  «Equipo» ya tiene ícono.
+
+**Finanzas:** el dictado `registrar_ingreso` usa `desglosar_ingreso` como la pantalla.
+Cambio de efecto: sin proyecto ni esquema queda IVA 16 %, antes exento.
+`EnvioInterfonoForm` guarda el enlace ya con el dominio vigente.
+
+**Técnica:**
+- `makemigrations --check` limpio: 13 migraciones `*_al_dia_con_los_modelos` + candado
+  (`tests/test_migraciones_al_dia.py`). Cinco pasan llaves a `bigint` y reescriben su tabla
+  con un bloqueo breve. Probadas en PostgreSQL 16 desde cero y desde el estado previo.
+- `STORAGES` con el manifest de whitenoise: los estáticos llevan huella. `{% static %}` a un
+  archivo que no existe es 500 en producción; lo revisa `tests/test_estaticos_produccion.py`.
+- htmx, ApexCharts y Leaflet en `static/vendor` (huella en `tests/test_vendor.py`). GrapesJS
+  y flatpickr de La Gerencia siguen en unpkg. Se borró `uv.lock` (stub vacío).
+- **ApexCharts vuelve de 8.3.1 a 3.54.1** (Oscar): la 8 dejó MIT y cobra según ingresos.
+
+**Decidido (Oscar, 2026-12-30):** «Registrar pago» se queda como está: el egreso guarda la
+base y el interruptor de IVA es informativo.
+**Espera decisión de Oscar:** correr `limpiar_egresos_automaticos` (simulacro primero); si el Director edita la ficha de
+un proveedor (hoy sólo lo crea); Django 6.1 no es LTS.
+**Parcial:** #147 sólo cubre la ficha del cliente; autoguardar ingresos, egresos, facturas y
+compras es decisión de Oscar. #151 no cubre los `<select>` armados a mano (visita del
+Checador, CFDI recibidos, «Registrar pago», alta rápida e impresión).
+**Permiso `editar_precios` (Oscar):** la edición rápida ya lo exige para costo y precio
+(antes bastaba `editar` + `ver_precios`). En la ficha el campo va `disabled` en el
+form: antes llegaba vacío, era obligatorio y sin ese permiso no se podía guardar nada; y un
+precio colado en el POST sí entraba (la «restauración» leía el objeto ya pisado, §14 Bug D). **Sin tocar:** El
+Chalán (`actualizar_servicio`) cambia costo y precio con `catalogo.editar`, y la ficha deja
+cambiar el costo sin `editar_precios`.
+**Sin probar:** PDF real de Google/Gotenberg dentro de la página, Safari, teléfono real, y
+que el modelo llene bien `regimen_fiscal` (sólo se probó el ejecutor).

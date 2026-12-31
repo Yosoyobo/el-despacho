@@ -382,7 +382,7 @@ ElDespacho/
 > decisiones durables, la deuda diseñada y los gotchas de cada sprint.
 > El cierre detallado por sesión sigue en `BITACORA.md`.
 
-**Estado al 2026-12-30:** producción en `VERSION 2026.12.02` (+ n8n 2.40.7 con MCP
+**Estado al 2026-12-30:** producción en `VERSION 2026.12.03` (+ n8n 2.40.7 con MCP
 nativo en el NUC, PR #111). Sprint de pendientes cerrado (3 deploys): pestañas,
 edición pisada y app Android (TWA) incluidas. Stack: apps + Postgres + Redis + El Mostrador +
 Gotenberg/OSRM/n8n/Paperless en el **NUC** (`/mnt/el-despacho`); **La Sede** es
@@ -394,6 +394,7 @@ renglones, el más viejo sale al entrar uno nuevo):
 
 | VERSION | Sprint | Qué |
 |---|---|---|
+| 2026.12.03 | S-Pendientes-Dic30 | 15 tickets del Buzón (tareas en el renglón, calendario directo, duplicar por versión, PDF en la página, foto en el alta, proveedor por lo que surte…); dictado de ingresos con desglose; 13 migraciones al día + candado; estáticos con huella; ApexCharts 3.54.1 |
 | 2026.12.02 | S-Transiciones | Nueve transiciones (`transiciones.js/css`, dual-copy): mantener para eliminar, botón-barra al subir, pestañas que deslizan, silueta al cargar, tarjetas inclinadas, buscador-lupa, listas que abren hacia donde caben; sin migraciones |
 | 2026.12.01 | S-Fixes-Dic26 | Alta de proveedor = `catalogo.crear` (`puede_crear_proveedor`); modales no se cierran al arrastrar texto; aviso visible cuando HTMX falla o la sesión venció; alias en pagos pendientes; modal de envío legible y veraz |
 | 2026.10.06 | S-Deps-Oct16 | Todo a las últimas versiones que pasan la suite: Django 6.1.2 (no LTS), gunicorn 26, psycopg 3.3, cryptography 50, Pillow 13, ApexCharts 8, htmx 2.0.11, Tailwind CLI 3.4.19, acciones de CI; sin migraciones |
@@ -403,10 +404,10 @@ renglones, el más viejo sale al entrar uno nuevo):
 | 2026.10.02 | S-Checador-Actividad | Checador por actividad por persona (El Directorio): jornada de la primera a la última actividad en El Taller (corta 23:59, cierre 00:05), ubicación silenciosa, lo manual gana, pausas opcionales |
 | 2026.10.01 | S-Buzon-Oct1 | Cruce del Buzón (30 tickets ya resueltos a «OK»); mandado sobrante de tarea que dejó de ser entrega (#155/#165); contadores de Clientes; fechas por escrito |
 | 2026.09.20 | S-Imprenta · 4 | Órdenes de compra a proveedores (app `compras`, permiso propio, El Testigo) con su PDF; portada de la cotización |
-| 2026.09.19 | S-KPIs-V2 · 2 | Constructor de KPIs en La Gerencia sobre el DSL v2 (entidades, porcentajes, duraciones, agrupar, comparar); KPIs custom con el permiso de su dato |
 
 **Trampas transversales que ya mordieron** (una línea c/u; el porqué en el historial):
 
+- ApexCharts se queda en 3.54.1 (MIT): de la 8 en adelante la licencia es de pago según ingresos.
 - Un `<select>` enfocado cambia de valor con el TECLADO (una letra = type-ahead) y dispara `change`
   sin pasar por el panel buscable: si su `change` copia datos (costo/proveedor del catálogo),
   pisa lo capturado. Los selects así llevan `data-select-protegido` (`form_widgets.js`, dual-copy).
@@ -444,7 +445,7 @@ renglones, el más viejo sale al entrar uno nuevo):
 - `_tabs.html`: pasarle `url` Y `clave` duplica la clave (`?tab=xx`); pasa sólo `clave`. Prueba las pestañas siguiendo los `href` dibujados.
 - `|dinero` recorta los `.00` (`$195`, no `195.00`): una aserción de «no sale el precio» con el literal `195.00` pasa siempre.
 - Medir consultas: armar el formset DENTRO de la medición (el `_result_cache` esconde el N+1).
-- `{% static %}` a un archivo inexistente = 500 en prod (no lo caza la suite). Los settings de prueba NO sirven `la-gerencia/static`: una prueba de navegador (live_server) tiene que ponerlo en `STATICFILES_DIRS` y limpiar `finders.get_finder`.
+- `{% static %}` a un archivo inexistente = 500 en prod (lo revisa `tests/test_estaticos_produccion.py`). Los settings de prueba NO sirven `la-gerencia/static`: una prueba de navegador (live_server) tiene que ponerlo en `STATICFILES_DIRS` y limpiar `finders.get_finder`.
 - El valor de un KPI puede venir pintado («$12,345», «32%»): todo lo que JUZGA (foto diaria, metas, umbrales) lo lee con `kpi_valor.numero_del_resultado()`; con `isinstance(valor, str)` el dinero se quedó meses sin historia.
 - Google Docs → PDF: baja imágenes ANÓNIMO y con poca paciencia (precalentar); ignora
   `page-break-inside` (usar `preventOverflow` por API); tablas sin borde salen con borde.

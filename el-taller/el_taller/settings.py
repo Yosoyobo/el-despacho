@@ -172,7 +172,14 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+# Nombres con huella (`ui.3f2a….js`): el service worker guarda `/static/` primero
+# en caché, así que sin huella un navegador puede quedarse con el JS anterior tras un
+# deploy. Un `{% static %}` a un archivo que no existe es un 500: lo vigila
+# `tests/test_estaticos_produccion.py`.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_RATELIMIT = {"limite": 5, "ventana_seg": 60 * 15}

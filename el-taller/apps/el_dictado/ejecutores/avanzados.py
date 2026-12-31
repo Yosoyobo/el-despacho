@@ -217,8 +217,17 @@ def _descuento_global(payload: dict) -> Decimal:
 
 @registrar("registrar_ingreso")
 def registrar_ingreso(accion, usuario, contexto=None):
-    """Payload: monto, descripcion, cliente_slug?, proyecto_slug?, metodo?, fecha?."""
+    """Payload: monto, descripcion, cliente_slug?, proyecto_slug?, metodo?, fecha?,
+    regimen_fiscal? (iva|honorarios|exento).
+
+    `monto` es lo que se COBRÓ y no cambia; el desglose sale de la misma función
+    que la pantalla «Nuevo ingreso». Sin esquema: el del proyecto, o IVA 16%."""
     _gate(usuario, "puede_ver_finanzas", "registrar ingresos")
+    from apps.tesoreria.forms import (
+        REGIMENES_INGRESO,
+        desglosar_ingreso,
+        regimen_de_proyecto,
+    )
     from apps.tesoreria.models import METODOS_INGRESO, Ingreso
 
     payload = accion.payload or {}
@@ -237,8 +246,14 @@ def registrar_ingreso(accion, usuario, contexto=None):
     if metodo not in dict(METODOS_INGRESO):
         metodo = "transferencia"
 
+    regimen = str(payload.get("regimen_fiscal") or "").strip().lower()
+    if regimen not in dict(REGIMENES_INGRESO):
+        regimen = regimen_de_proyecto(proyecto) if proyecto else "iva"
+    d = desglosar_ingreso(monto, regimen)
+
     ingreso = Ingreso.objects.create(
-        monto=monto, descripcion=descripcion[:300], cliente=cliente,
+        monto=d["monto"], subtotal=d["subtotal"], regimen_fiscal=d["regimen"],
+        incluye_iva=d["regimen"] != "exento", descripcion=descripcion[:300], cliente=cliente,
         proyecto=proyecto, metodo=metodo, fecha=_fecha(payload),
         creado_por=usuario,
     )

@@ -29,6 +29,7 @@ TPL_JS_PRODUCTOS = Path("el-taller/templates/proyectos/_form_productos_js.html")
 TPL_DETALLE = Path("el-taller/templates/proyectos/detalle.html")
 TPL_CHAT = Path("el-taller/templates/el_dictado/_chat_mensajes.html")
 TPL_PANEL_TAREAS = Path("el-taller/templates/proyectos/_tareas_panel.html")
+TPL_FILA_TAREA = Path("el-taller/templates/proyectos/_tarea_fila.html")
 TPL_LISTA_TAREAS = Path("el-taller/templates/pizarron/lista.html")
 JS_TALLER = Path("el-taller/static/js/ui.js")
 JS_GERENCIA = Path("la-gerencia/static/js/ui.js")
@@ -229,8 +230,9 @@ def test_solo_los_botones_que_guardan_se_llevan_arriba():
 
 
 def test_las_dos_tablas_de_tareas_traen_el_arrastre():
-    for tpl in (TPL_PANEL_TAREAS, TPL_LISTA_TAREAS):
-        html = tpl.read_text(encoding="utf-8")
+    # El renglón del panel del proyecto vive en su propio partial (#120).
+    for tpl, fila in ((TPL_PANEL_TAREAS, TPL_FILA_TAREA), (TPL_LISTA_TAREAS, TPL_LISTA_TAREAS)):
+        html = tpl.read_text(encoding="utf-8") + fila.read_text(encoding="utf-8")
         # LC 2026-08-12: el gesto se unificó en El Arrastre (arrastrar.js);
         # las tablas lo declaran por atributos en vez de incluir su propio JS.
         assert "data-arr-zona" in html, tpl

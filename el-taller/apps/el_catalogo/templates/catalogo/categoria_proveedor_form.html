@@ -2,13 +2,11 @@
 {% block title %}Editar categoría de proveedor{% endblock %}
 {% block contenido %}
 {% load forms_helpers %}
-{% breadcrumb_items "Productos" "/catalogo/" "Proveedores" "/catalogo/proveedores/" "Categorías" "/catalogo/categorias-proveedor/" categoria.nombre as breadcrumb_items %}
-<div class="mb-3">{% include "_componentes_tailadmin/_breadcrumb.html" with items=breadcrumb_items %}</div>
-<header class="mb-6">
-    <p class="text-xs font-medium uppercase tracking-wider text-brand-500 dark:text-brand-400">Proveedores · Categorías</p>
-    <h1 class="mt-1 text-title-sm font-semibold tracking-tight text-gray-900 dark:text-gray-100">Editar «{{ categoria.nombre }}»</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">El color se aplica a todas sus subcategorías.</p>
-</header>
+{% comment %}La comparten El Taller y La Gerencia (Buzón #152). La lista de
+proveedores sólo existe en El Taller: en La Gerencia esos tramos salen sin enlace.{% endcomment %}
+{% url 'catalogo-lista' as url_productos %}{% url 'catalogo-proveedores' as url_proveedores %}{% url 'catalogo-categorias-proveedor' as url_categorias %}
+{% breadcrumb_items "Productos" url_productos "Proveedores" url_proveedores "Categorías" url_categorias categoria.nombre as breadcrumb_items %}
+{% include "_componentes_tailadmin/_page_header.html" with titulo="Editar «"|add:categoria.nombre|add:"»" subtitulo="El color se aplica a todas sus subcategorías." breadcrumb_items=breadcrumb_items back_url=url_categorias back_label="Categorías" %}
 
 <form method="post" class="max-w-3xl">
     {% csrf_token %}

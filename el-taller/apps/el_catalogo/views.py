@@ -15,9 +15,10 @@ toggleables individualmente via tabla `cuentas_permiso_usuario`:
 import contextlib
 import json
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 from django.contrib import messages
-from django.db.models import Case, DecimalField, F, Value, When
+from django.db.models import Case, Count, DecimalField, F, Q, Value, When
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -144,6 +145,26 @@ def _gate(request, accion: str):
     return None
 
 
+def _cabeceras_catalogo(ve_precios: bool) -> list[dict]:
+    # #12 unidad consolidada a 'pz' (columna retirada) · #9 columna "Usos"
+    # (veces que el producto ha aparecido en proyectos) · #10 sin "Estado".
+    # Sprint 2 UX: Categoría ordenable (item 6) · Proveedores al 3er lugar (item 11).
+    cabeceras = [
+        {"label": "Nombre"},
+        {"label": "Categoría", "sort_key": "categoria"},
+        {"label": "Proveedores"},
+        {"label": "Usos", "align": "right"},
+    ]
+    if ve_precios:
+        cabeceras.append({"label": "Costo", "align": "right"})
+        cabeceras.append({"label": "Precio", "align": "right"})
+        # LC 2026-08-28: la columna mide MARKUP (lo que se le suma al costo),
+        # no margen sobre el precio. Se llama distinto para que no haya dos
+        # cosas con el mismo nombre y fórmulas distintas.
+        cabeceras.append({"label": "Markup", "align": "right"})
+    return cabeceras
+
+
 def lista(request):
     if (r := _gate(request, "ver_nombres")) is not None:
         return r
@@ -154,8 +175,6 @@ def lista(request):
     puede_archivar = puede(user, "catalogo", "archivar")
     puede_eliminar = puede(user, "catalogo", "eliminar")
     puede_gestionar_cats = puede(user, "catalogo", "gestionar_categorias")
-
-    from django.db.models import Count
 
     q = (request.GET.get("q") or "").strip()
     categoria_id = request.GET.get("categoria") or ""
@@ -247,22 +266,7 @@ def lista(request):
     # rápida se mantiene como opción.» La edición rápida implica tabla.
     vista = (request.GET.get("vista") or "").strip()
     en_tarjetas = vista != "tabla" and not editar_inline
-    # #12 unidad consolidada a 'pz' (columna retirada) · #9 columna "Usos"
-    # (veces que el producto ha aparecido en proyectos) · #10 sin "Estado".
-    # Sprint 2 UX: Categoría ordenable (item 6) · Proveedores al 3er lugar (item 11).
-    cabeceras = [
-        {"label": "Nombre"},
-        {"label": "Categoría", "sort_key": "categoria"},
-        {"label": "Proveedores"},
-        {"label": "Usos", "align": "right"},
-    ]
-    if ve_precios:
-        cabeceras.append({"label": "Costo", "align": "right"})
-        cabeceras.append({"label": "Precio", "align": "right"})
-        # LC 2026-08-28: la columna mide MARKUP (lo que se le suma al costo),
-        # no margen sobre el precio. Se llama distinto para que no haya dos
-        # cosas con el mismo nombre y fórmulas distintas.
-        cabeceras.append({"label": "Markup", "align": "right"})
+    cabeceras = _cabeceras_catalogo(ve_precios)
     # `puede_crear` también: la fila trae el botón de duplicar, y una celda
     # sin su cabecera descuadra la tabla entera.
     if editar_inline or puede_editar or puede_archivar or puede_eliminar or puede_crear:
@@ -314,7 +318,9 @@ def servicio_celda(request, pk: int):
     srv = get_object_or_404(Servicio, pk=pk)
     campo = (request.POST.get("campo") or "").strip()
     valor = request.POST.get("valor", "")
-    if campo in {"costo", "precio_base"} and not puede(request.user, "catalogo", "ver_precios"):
+    if campo in {"costo", "precio_base"} and not (
+        puede(request.user, "catalogo", "ver_precios") and puede(request.user, "catalogo", "editar_precios")
+    ):
         return HttpResponseForbidden("Sin permiso para editar precios.")
     if campo == "nombre":
         v = (valor or "").strip()
@@ -394,12 +400,18 @@ def nuevo(request):
     if (r := _gate(request, "crear")) is not None:
         return r
     # Revisión buzón R2: form-in-modal si es HTMX (#modal-slot); POST HTMX → 204
-    # + HX-Redirect. La imagen sigue disponible solo al editar (Drive necesita
-    # el producto guardado). La página full queda de fallback.
+    # + HX-Redirect. La página full queda de fallback.
     es_htmx = request.headers.get("HX-Request") == "true"
+    foto = request.FILES.get("imagen")  # Buzón #146: la foto desde el alta
     if request.method == "POST":
+        from lib.adjuntos import validar
+
         form = ServicioForm(request.POST)
-        if form.is_valid():
+        valido = form.is_valid()
+        if foto and (error := validar(foto)):
+            form.add_error(None, error)
+            valido = False
+        if valido:
             srv = form.save(commit=False)
             srv.creado_por = request.user
             # LC 2026-07-25: impresión + procesos adicionales (plantilla).
@@ -427,6 +439,8 @@ def nuevo(request):
                 payload={"servicio_id": srv.pk, "nombre": srv.nombre, "categoria": srv.categoria.nombre},
             ))
             messages.success(request, f"Producto «{srv.nombre}» creado.")
+            if foto and (error := _guardar_foto(srv, foto, request.user)):
+                messages.warning(request, f"La foto no se guardó: {error} Súbela desde aquí.")
             # LC 2026-07-25 (Oscar): al crear se abre la PÁGINA DEL PRODUCTO
             # (para seguir con imagen, procesos, proveedores), no la lista.
             destino = reverse("catalogo-editar", args=[srv.pk])
@@ -437,7 +451,7 @@ def nuevo(request):
     else:
         form = ServicioForm()
     ctx = {
-        "form": form, "modo": "nuevo",
+        "form": form, "modo": "nuevo", "repetir_imagen": bool(foto),
         "precio_readonly": not puede(request.user, "catalogo", "editar_precios"),
         "ve_precios": puede(request.user, "catalogo", "ver_precios"),
         # Impresión + procesos adicionales (la página completa los captura; el
@@ -458,7 +472,7 @@ def nuevo(request):
     return render(request, tmpl, ctx)
 
 
-def _navegacion_producto(request) -> dict:
+def _navegacion_producto(request, srv=None) -> dict:
     """Breadcrumb + back_url del form de producto según `?desde=` (Fase 3 §1.2).
 
     Cuando se llega DESDE un proveedor (`?desde=proveedor:<pk>`) la miga preserva
@@ -479,7 +493,7 @@ def _navegacion_producto(request) -> dict:
                     {"label": prov.razon_social, "url": url_prov},
                 ]
                 back_url = url_prov
-    trail.append({"label": "Producto"})
+    trail.append({"label": srv.nombre if srv else "Producto"})
     # LC 2026-08-12: sin `?desde=`, el «← Volver» respeta el `?volver=` con el
     # que llegaste desde la lista, así que regresas con tus filtros puestos.
     if not back_url:
@@ -551,14 +565,13 @@ def editar(request, pk: int):
     choque = None
     if request.method == "POST":
         form = ServicioForm(request.POST, instance=srv)
+        # Sin editar_precios vale el precio guardado, venga lo que venga en el POST.
+        form.fields["precio_base"].disabled = not puede_editar_precios
         # El Testigo: antes de validar (§14 Bug D).
         ed_srv = _edicion_servicio(srv, form, request)
         choque = ed_srv.revisar(request)
         if choque is None and form.is_valid():
             obj = form.save(commit=False)
-            # Si no tiene editar_precios, restauramos el precio original.
-            if not puede_editar_precios:
-                obj.precio_base = srv.precio_base
             # LC 2026-07-25: impresión + procesos adicionales (plantilla). Solo
             # se reescriben si el form los mandó — un POST sin el campo (otro
             # flujo) NO debe borrar lo capturado.
@@ -659,7 +672,7 @@ def editar(request, pk: int):
         "categorias_navegacion": CategoriaServicio.objects.filter(activa=True),
         # LC 2026-09-28: el modal «¿También en estos proyectos?» (se abre solo).
         "propagar_proveedor_url": propagar_url,
-        **_navegacion_producto(request),
+        **_navegacion_producto(request, srv),
         # El Testigo (S-Pendientes-Sep28 · Deploy 3).
         "edicion": ctx_edicion,
     }, status=409 if choque else 200)
@@ -740,6 +753,9 @@ def propagar_proveedor(request, pk: int):
             )
         else:
             messages.info(request, "No se cambió ningún proyecto.")
+        # Buzón #145: la ficha recarga con su `?desde=`/`?volver=` (la miga).
+        if cola := urlsplit(request.headers.get("HX-Current-URL", "")).query:
+            destino = f"{destino}?{cola}"
         return HttpResponse(status=204, headers={"HX-Redirect": destino})
 
     anterior = Proveedor.objects.filter(pk=anterior_id).first() if anterior_id else None
@@ -965,7 +981,7 @@ def proveedores_lista(request):
     acota los proveedores. La búsqueda y los resultados salen en el mismo
     formato de tarjetas.
     """
-    from apps.los_proyectos.models import Proyecto
+    from apps.los_proyectos.models import ProyectoProducto
 
     if (r := _gate(request, "ver_nombres")) is not None:
         return r
@@ -1006,8 +1022,15 @@ def proveedores_lista(request):
             "productos_proyecto__proyecto__nombre",
         ))
     qs = qs.distinct().order_by("razon_social").prefetch_related(
-        "servicios__categoria", "subcategorias__categoria",
+        "servicios", "subcategorias__categoria",
     )
+
+    # Buzón #152: los proyectos de TODOS en una consulta, no una por tarjeta.
+    estados_por_prov: dict[int, dict[int, str]] = {}
+    for prov_id, proy_id, estado in ProyectoProducto.objects.filter(
+        proveedor__in=[p.pk for p in qs],
+    ).values_list("proveedor_id", "proyecto_id", "proyecto__estado"):
+        estados_por_prov.setdefault(prov_id, {})[proy_id] = estado
 
     # ── Arma una tarjeta por proveedor (subcategorías + stats) ──
     # Las subcategorías (con su color heredado) se leen en el template desde
@@ -1016,11 +1039,7 @@ def proveedores_lista(request):
     for prov in qs:
         productos = sum(1 for s in prov.servicios.all() if s.activo)
         # Proyectos ligados vía ProyectoProducto.proveedor (proveedor principal).
-        estados = list(
-            Proyecto.objects.filter(productos__proveedor=prov)
-            .distinct()
-            .values_list("estado", flat=True)
-        )
+        estados = estados_por_prov.get(prov.pk, {}).values()
         ubic = next((ln.strip() for ln in (prov.direccion or "").splitlines() if ln.strip()), "")
         tarjetas.append({
             "obj": prov,
@@ -1093,7 +1112,8 @@ def proveedor_quick_create(request):
 
 def proveedor_buscar(request):
     """Autocomplete de proveedores para el disparador @ en gastos/procesos del
-    proyecto (ticket UX 2026-07). GET ?q=<prefijo> → {resultados:[{id,nombre}]}.
+    proyecto (ticket UX 2026-07). GET ?q=<texto> → {resultados:[{id,nombre}]}.
+    Encuentra por nombre o por un producto que surte (Buzón #151).
     Solo requiere sesión: los nombres de proveedor ya se exponen en la tarjeta
     de producto (select de impresión) a quien edita el proyecto."""
     from django.http import JsonResponse
@@ -1102,8 +1122,13 @@ def proveedor_buscar(request):
     q = (request.GET.get("q") or "").strip()
     qs = Proveedor.objects.filter(activo=True)
     if q:
-        qs = qs.filter(q_texto(q, "razon_social"))
-    qs = qs.order_by("razon_social")[:8]
+        # Primero los que se llaman así; luego los que surten algo que se llama así.
+        qs = qs.filter(
+            q_texto(q, "razon_social") | (q_texto(q, "servicios__nombre") & Q(servicios__activo=True))
+        ).annotate(por_nombre=Case(When(q_texto(q, "razon_social"), then=0), default=1)).distinct()
+        qs = qs.order_by("por_nombre", "razon_social")[:8]
+    else:
+        qs = qs.order_by("razon_social")[:8]
     return JsonResponse({"resultados": [
         {"id": p.pk, "nombre": p.razon_social} for p in qs
     ]})
@@ -1279,16 +1304,35 @@ def proveedor_detalle(request, pk: int):
 
     from papeleo.ligado import contexto_ficha
 
+    puede_gestionar_servicios = puede(request.user, "catalogo", "editar")
+    servicios = prov.servicios.filter(activo=True).select_related("categoria")
+    # Buzón #145: la tabla de edición rápida del catálogo, con lo que surte.
+    editar_inline = request.GET.get("editar") == "1" and puede_editar and puede_gestionar_servicios
+    ctx_rapida = {}
+    if editar_inline:
+        ve_precios = puede(request.user, "catalogo", "ver_precios")
+        servicios = servicios.prefetch_related("proveedores").annotate(
+            usos_count=Count("en_proyectos", distinct=True))
+        ctx_rapida = {
+            "editar_inline": True, "ve_precios": ve_precios,
+            "categorias": CategoriaServicio.objects.filter(activa=True),
+            # Sin orden por columna: aquí no hay a qué lista mandarlo.
+            "cabeceras_catalogo": [
+                {**c, "sort_key": ""} for c in _cabeceras_catalogo(ve_precios)
+            ] + [{"label": "", "align": "right"}],
+        }
+
     return render(request, "catalogo/proveedor_detalle.html", {
         "proveedor": prov,
         "form": form,
         "puede_editar": puede_editar,
-        "servicios": prov.servicios.filter(activo=True).select_related("categoria"),
+        "servicios": servicios,
+        **ctx_rapida,
         "proyectos_involucrados": proyectos_involucrados,
         "ultima_visita": ultima_visita,
         "categorias_prov": _categorias_prov(),
         "subcats_sel": set(prov.subcategorias.values_list("pk", flat=True)),
-        "puede_gestionar_servicios": puede(request.user, "catalogo", "editar"),
+        "puede_gestionar_servicios": puede_gestionar_servicios,
         "puede_eliminar": puede(request.user, "catalogo", "eliminar"),
         # Su papeleo (cotizaciones que mandó, comprobantes sin CFDI). Sale de
         # nuestra base, así que la ficha se pinta igual si el archivo está caído.
@@ -1563,6 +1607,23 @@ def subcategoria_proveedor_editar(request, pk: int):
 
 # ── Imagen de producto (Drive) — pegar/subir (LC 2026-07) ────────────────────
 
+def _guardar_foto(srv, archivo, actor) -> str:
+    """Guarda la foto del producto en El Almacén. Devuelve el error, o ""."""
+    from lib.adjuntos import subir
+    res = subir(archivo, subcarpeta="Productos")
+    if not res.ok:
+        return res.error
+    srv.imagen_file_id = res.data.get("id", "")
+    srv.imagen_url = res.data.get("webViewLink", "") or res.data.get("thumbnailLink", "")
+    srv.save(update_fields=["imagen_file_id", "imagen_url", "actualizado_en"])
+    emitir(EventoPortavoz(
+        tipo="catalogo.servicio_imagen",
+        actor_id=actor.pk, actor_email=actor.email,
+        payload={"servicio_id": srv.pk, "file_id": srv.imagen_file_id},
+    ))
+    return ""
+
+
 @require_http_methods(["POST"])
 def servicio_imagen(request, pk: int):
     """Sube (o reemplaza) la imagen del producto a Drive (subcarpeta «Productos»).
@@ -1595,18 +1656,8 @@ def servicio_imagen(request, pk: int):
     if not archivo:
         return JsonResponse({"ok": False, "error": "No llegó ninguna imagen."}, status=400)
     from lib import almacen
-    from lib.adjuntos import subir
-    res = subir(archivo, subcarpeta="Productos")
-    if not res.ok:
-        return JsonResponse({"ok": False, "error": res.error})
-    srv.imagen_file_id = res.data.get("id", "")
-    srv.imagen_url = res.data.get("webViewLink", "") or res.data.get("thumbnailLink", "")
-    srv.save(update_fields=["imagen_file_id", "imagen_url", "actualizado_en"])
-    emitir(EventoPortavoz(
-        tipo="catalogo.servicio_imagen",
-        actor_id=request.user.pk, actor_email=request.user.email,
-        payload={"servicio_id": srv.pk, "file_id": srv.imagen_file_id},
-    ))
+    if error := _guardar_foto(srv, archivo, request.user):
+        return JsonResponse({"ok": False, "error": error})
     # `imagen_url` de Drive es una PÁGINA, no una imagen: la miniatura se sirve
     # por el proxy autenticado.
     return JsonResponse({

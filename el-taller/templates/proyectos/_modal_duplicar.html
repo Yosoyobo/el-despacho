@@ -19,13 +19,16 @@
                            class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900">
                 </div>
                 <div>
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Versión de productos a copiar</label>
-                    <select name="version" class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900">
-                        <option value="actual" selected>Productos actuales (más reciente)</option>
+                    <label for="dup-version" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Versión de productos a copiar</label>
+                    <select id="dup-version" name="version" class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900">
+                        <option value="actual" selected>Productos actuales (en edición)</option>
+                        {% for c in versiones %}
+                        <option value="{{ c.pk }}">{{ c.version_label }} · {{ c.creado_en|date:"d M Y" }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500 dark:border-gray-800 dark:bg-white/[0.02] dark:text-gray-400">
-                    Se copian cliente, fechas, régimen fiscal y todos los productos (proveedores, costos, precios y procesos).
+                    Se copian cliente, fechas, régimen fiscal y los productos de la versión que elijas (proveedores, costos, precios y procesos).
                     <strong>No</strong> se copian pagos, cobros, cotizaciones ni facturas.
                 </div>
             </div>

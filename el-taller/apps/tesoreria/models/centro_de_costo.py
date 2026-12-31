@@ -37,6 +37,14 @@ class CentroDeCosto(models.Model):
     def __str__(self):
         return self.nombre
 
+    @classmethod
+    def por_uso(cls):
+        """Los activos, del más usado al menos usado (egresos vigentes). Es el
+        orden de los selectores de captura: lo de diario queda a la mano."""
+        return cls.objects.filter(activo=True).annotate(
+            usos=models.Count("egresos", filter=models.Q(egresos__anulado=False)),
+        ).order_by("-usos", "nombre")
+
     def save(self, *args, **kwargs):
         if not self.slug:
             base = slugify(self.nombre)[:80] or "centro"

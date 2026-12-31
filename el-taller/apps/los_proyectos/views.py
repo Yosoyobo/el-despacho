@@ -723,6 +723,8 @@ def detalle(request, pk):
 
     from apps.el_catalogo.models import CategoriaServicio
     from apps.el_pizarron.models.estado_tarea import EstadoTarea
+
+    from cuentas.models.usuario import Usuario
     _anotar_procesos(formset)
     from . import gastos, services_undo
     # LC 2026-07: la alerta pasa a "pagos pendientes sin registrar" y vive
@@ -762,6 +764,8 @@ def detalle(request, pk):
         # Estados de tarea activos para la pastilla-select inline (ticket UX 2026-07).
         "estados_tarea": list(EstadoTarea.objects.filter(activo=True)),
         "tareas": proyecto.tareas.filter(archivada=False).select_related("asignada_a").order_by("estado", "-creado_en"),
+        "tareas_archivadas": proyecto.tareas.filter(archivada=True).select_related("asignada_a").order_by("-creado_en"),
+        "personas_tarea": list(Usuario.objects.filter(is_active=True).order_by("nombre_completo")),
         "comentarios": _comentarios_proyecto_visibles(request.user, proyecto),
         "puede_comentar_interno": puede_comentar_interno(request.user),
         "puede_archivar_proyecto": puede_archivar_proyecto(request.user),
@@ -1231,14 +1235,32 @@ def duplicar(request, pk):
     if not puede_crear_proyecto(request.user):
         return HttpResponseForbidden("Sin permiso para crear proyectos.")
     es_htmx = request.headers.get("HX-Request") == "true"
+    # Las versiones se ofrecen a quien puede abrir sus pestañas (`productos_version`).
+    versiones = proyecto.cotizaciones.none()
+    if puede_editar_proyecto(request.user, proyecto):
+        versiones = proyecto.cotizaciones.filter(
+            version__gt=0, productos_version__isnull=False).distinct().order_by("-version")
     if request.method == "POST":
         from .services_duplicar import duplicar_proyecto
         nombre = (request.POST.get("nombre") or "").strip() or f"Copia de {proyecto.nombre}"
-        nuevo = duplicar_proyecto(proyecto, nombre=nombre, actor=request.user)
+        elegida = request.POST.get("version") or "actual"
+        version = None
+        if elegida != "actual":
+            version = versiones.filter(pk=elegida).first() if elegida.isdecimal() else None
+            if version is None:
+                raise Http404("Esa versión no es de este proyecto.")
+        nuevo = duplicar_proyecto(proyecto, nombre=nombre, actor=request.user, version=version)
+        if version is not None:
+            faltan = version.productos_version.count() - nuevo.productos.count()
+            if faltan:
+                messages.warning(
+                    request, f"{faltan} producto(s) de la {version.version_label} ya no "
+                    "existen en el catálogo y no se copiaron.")
         messages.success(request, f"Proyecto duplicado como {nuevo.codigo} · {nuevo.nombre}.")
         destino = reverse("proyectos-detalle", args=[nuevo.pk])
         return HttpResponse(status=204, headers={"HX-Redirect": destino}) if es_htmx else redirect(destino)
-    return render(request, "proyectos/_modal_duplicar.html", {"proyecto": proyecto})
+    return render(request, "proyectos/_modal_duplicar.html",
+                  {"proyecto": proyecto, "versiones": versiones})
 
 
 @login_required
@@ -2902,10 +2924,13 @@ def _ctx_modal_pago(proyecto, *, info, accion_url, error=None):
     # LC #16: «¿Quién solicitó?» se pre-puebla con el Líder del proyecto.
     lider = (proyecto.asignaciones.filter(rol_en_proyecto="lider")
              .select_related("usuario").first())
+    centros = list(CentroDeCosto.por_uso())
     return {
         "proyecto": proyecto, "info": info, "accion_url": accion_url,
-        "centros": CentroDeCosto.objects.filter(activo=True).order_by("nombre"),
-        "centro_default": CentroDeCosto.objects.filter(slug=gastos.CENTRO_SLUG).first(),
+        "centros": centros,
+        # Siempre una marcada: el centro de insumos o, si lo desactivaron, el más usado.
+        "centro_default": next((c for c in centros if c.slug == gastos.CENTRO_SLUG),
+                               centros[0] if centros else None),
         "metodos": metodos_pares, "estados_pago": ESTADOS_PAGO_UI,
         "metodo_default": METODO_PAGO_DEFAULT,
         "metodos_personales": list(METODOS_REEMBOLSO),

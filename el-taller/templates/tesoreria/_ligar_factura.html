@@ -38,10 +38,11 @@ funcionar inyectado por HTMX.
     let t = null, ctl = null;
     const elegir = (id, regimen) => {
       sel.value = String(id);
-      // Sin monto capturado, el de la factura es lo que falta de ella.
+      // El monto vacío o puesto por el proyecto pasa a ser lo que falta de la factura.
       const op = sel.selectedOptions[0];
-      if (inp && !inp.value && op && op.dataset.saldo) {
+      if (inp && (!inp.value || inp.dataset.autollenado) && op && op.dataset.saldo) {
         inp.value = (Math.round(parseFloat(op.dataset.saldo) * 100) / 100).toFixed(2);
+        inp.dataset.autollenado = "proyecto";
         inp.dispatchEvent(new Event("input"));
       }
       const b = ivaBlock();

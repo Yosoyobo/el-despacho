@@ -18,6 +18,7 @@ from django import forms
 
 CLAVE_CACHE_ALIAS = "catalogo:alias_productos"
 TTL_CACHE_ALIAS = 60
+CLAVE_CACHE_SURTE = "catalogo:productos_por_proveedor"
 
 
 def mapa_alias(*, usar_cache: bool = True) -> dict[int, list[str]]:
@@ -109,4 +110,46 @@ class SelectProductoBuscable(forms.Select):
         return opcion
 
 
-__all__ = ["SelectProductoBuscable", "invalidar_mapa_alias", "mapa_alias"]
+def mapa_surte() -> dict[int, str]:
+    """`{proveedor_id: "Playera, Gorra"}`: los productos vigentes que surte cada
+    quien. UNA consulta, cacheada 60 s por lo mismo que `mapa_alias`: un formset
+    arma un form por tarjeta. Un vínculo nuevo tarda a lo más eso en buscarse."""
+    from django.core.cache import cache
+
+    with contextlib.suppress(Exception):  # Redis caído: se consulta sin caché
+        guardado = cache.get(CLAVE_CACHE_SURTE)
+        if guardado is not None:
+            return guardado
+    from .models import Servicio
+
+    listas: dict[int, list[str]] = {}
+    for prov_id, nombre in Servicio.objects.filter(
+        activo=True, proveedores__isnull=False,
+    ).values_list("proveedores", "nombre"):
+        listas.setdefault(prov_id, []).append(nombre)
+    mapa = {pk: ", ".join(nombres) for pk, nombres in listas.items()}
+    with contextlib.suppress(Exception):
+        cache.set(CLAVE_CACHE_SURTE, mapa, TTL_CACHE_ALIAS)
+    return mapa
+
+
+class SelectProveedorBuscable(forms.Select):
+    """`<select>` de Proveedor que también se encuentra escribiendo un producto
+    de los que surte (Buzón #151; el espejo de `SelectProductoBuscable`)."""
+
+    def optgroups(self, name, value, attrs=None):
+        self._surte = mapa_surte()  # una vez por pintada, no por opción
+        return super().optgroups(name, value, attrs)
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        opcion = super().create_option(name, value, label, selected, index, subindex, attrs)
+        surte = self._surte.get(getattr(value, "value", None))
+        if surte:
+            opcion["attrs"]["data-buscar"] = surte
+        return opcion
+
+
+__all__ = [
+    "SelectProductoBuscable", "SelectProveedorBuscable", "invalidar_mapa_alias",
+    "mapa_alias", "mapa_surte",
+]

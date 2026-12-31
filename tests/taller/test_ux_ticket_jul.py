@@ -142,8 +142,8 @@ def test_archivar_tarea_htmx_quita_fila(client, proyecto_factory, usuario_factor
     assert resp.content == b""  # cuerpo vacío → HTMX quita la fila
     t.refresh_from_db()
     assert t.archivada is True
-    # Ya no aparece en el detalle del proyecto.
-    assert "Archívame" not in client.get(f"/proyectos/{p.pk}/").content.decode()
+    # Ya no es un renglón de la tabla (queda en «Archivadas», #154).
+    assert f'id="tarea-fila-{t.pk}"' not in client.get(f"/proyectos/{p.pk}/").content.decode()
 
 
 # ── #1: Kanban muestra solo productos incluidos con cantidad ─────────────

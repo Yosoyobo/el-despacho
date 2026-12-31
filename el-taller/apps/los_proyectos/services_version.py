@@ -294,8 +294,11 @@ def _indice_lineas(proyecto):
     return por_nombre, por_srv
 
 
-def restaurar_en_edicion(cot, actor=None) -> dict:
+def restaurar_en_edicion(cot, actor=None, *, proyecto=None) -> dict:
     """Repone en las líneas vivas los valores de esta versión.
+
+    `proyecto` es a dónde se reponen; por default, el de la propia cotización.
+    «Duplicar proyecto» pasa el nuevo, que llega sin líneas (#142).
 
     **No borra** lo que el proyecto tenga y la versión no traiga: una línea puede
     tener un egreso ya registrado en Tesorería, y hacerla desaparecer dejaría el
@@ -310,7 +313,7 @@ def restaurar_en_edicion(cot, actor=None) -> dict:
         sincronizar_ventas,
     )
 
-    proyecto = cot.proyecto
+    proyecto = proyecto or cot.proyecto
     filas = list(cot.productos_version.all().order_by("orden", "pk"))
     if proyecto is None or not filas:
         return {"actualizadas": 0, "creadas": 0}
@@ -335,7 +338,10 @@ def restaurar_en_edicion(cot, actor=None) -> dict:
             if pp is None:
                 if not fila.servicio_id:
                     continue  # sin producto del catálogo no hay línea que crear
-                pp = ProyectoProducto(proyecto=proyecto, servicio_id=fila.servicio_id)
+                # La foto va ligada al alias; sin alias se hereda la del catálogo.
+                pp = ProyectoProducto(
+                    proyecto=proyecto, servicio_id=fila.servicio_id,
+                    imagen_file_id=fila.imagen_file_id if fila.nombre_proyecto else "")
                 creadas += 1
             else:
                 actualizadas += 1

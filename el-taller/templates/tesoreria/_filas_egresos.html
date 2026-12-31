@@ -5,11 +5,11 @@ Descripción · Estado. La fila abre YA en modo editable (los anulados van a su
 detalle, que es lo único que admiten).{% endcomment %}
 {% for e in egresos %}
 <tr class="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.02] {% if e.anulado %}opacity-60{% endif %}"
-    data-href="{% if e.anulado %}{% url 'tesoreria:egreso-detalle' e.pk %}{% else %}{% url 'tesoreria:egreso-editar' e.pk %}{% endif %}">
+    data-href="{% if e.anulado %}{% url 'tesoreria:egreso-detalle' e.pk %}{% else %}{% url 'tesoreria:egreso-editar' e.pk %}{% endif %}?volver={{ request.get_full_path|urlencode }}">
     <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300">{{ e.fecha|fecha_corta }}</td>
     <td class="whitespace-nowrap px-5 py-3 text-right font-semibold text-error-600 dark:text-error-400">{{ e.monto|dinero }}</td>
     <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{{ e.proveedor_nombre|default:"—" }}{% if e.proyecto %} · <span class="text-brand-600 dark:text-brand-400">{{ e.proyecto.nombre|default:e.proyecto.codigo|truncatechars:32 }}</span>{% endif %}</td>
-    <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300">{{ e.get_metodo_display }}</td>
+    <td class="whitespace-nowrap px-5 py-3 text-gray-600 dark:text-gray-300"><span class="badge badge-hex" style="--ec: {{ e.metodo|color_metodo }}">{{ e.get_metodo_display }}</span></td>
     <td class="px-5 py-3 text-gray-600 dark:text-gray-300">{{ e.descripcion|truncatechars:60|default:"—" }}</td>
     <td class="px-5 py-3">{% if e.anulado %}<span class="badge badge-gray">Anulado</span>{% else %}<span class="badge {% if e.estado_pago == 'pagado' %}badge-success{% elif e.estado_pago == 'por_reembolsar' %}badge-warning{% else %}badge-gray{% endif %}">{{ e.get_estado_pago_display }}</span>{% endif %}</td>
 </tr>

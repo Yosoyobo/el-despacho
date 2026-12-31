@@ -46,6 +46,8 @@ module.exports = {
     // Hotfix S2b.1.5: las clases generadas dinámicamente en JS (dropdown de
     // referencias.js, ui.js) deben quedar en el CSS compilado.
     "./static/**/*.js",
+    // Las librerías vendoreadas no usan Tailwind: su JS minificado sólo mete clases falsas.
+    "!./static/vendor/**",
     "./apps/**/static/**/*.js",
     "../referencias/static/**/*.js",
     "../interfono/static/**/*.js",
