@@ -104,7 +104,7 @@ def test_tarjetas_incluye_todos_los_chalanes_registrados():
 def test_tarjeta_enmascara_llave():
     from ajustes.models.credencial import Credencial
     from lib.analistas.stats import tarjetas_chalanes
-    Credencial.guardar("chalan_mimo_api_key", "sk-szv4n3w4n1hb031t9p31yroal68m32djtaj6zuv011cj3kf7")
+    Credencial.guardar("chalan_mimo_api_key", "sk-solo-de-prueba-3kf7")
     tarjetas = tarjetas_chalanes(dias=30)
     mimo = next(t for t in tarjetas if t["nombre"] == "mimo")
     assert mimo["configurado"] is True

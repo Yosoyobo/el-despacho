@@ -238,13 +238,16 @@ jobs:
     needs: [smoke_docker]
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
+    # `main` está protegido: sólo esta llave (secreto del environment, usable
+    # únicamente desde main) puede escribir ahí sin PR. GITHUB_TOKEN no puede.
+    environment: produccion
     permissions:
-      contents: write
+      contents: read
       packages: read
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ssh-key: ${{ secrets.DIGESTS_DEPLOY_KEY }}
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
